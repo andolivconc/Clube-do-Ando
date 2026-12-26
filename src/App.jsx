@@ -150,7 +150,7 @@ export default function App() {
   const [newPostText, setNewPostText] = useState('');
   const [newPostSpoiler, setNewPostSpoiler] = useState(false);
 
-  // Eventos
+  // Eventos / Cronograma
   const [events, setEvents] = useState([
     {
       id: 'evt-1',
@@ -190,6 +190,16 @@ export default function App() {
   const triggerBotAlert = (message) => {
     setToast(message);
     setTimeout(() => setToast(null), 4000);
+  };
+
+  const scrollToStreakCalendar = () => {
+    setActiveTab('inicio');
+    setTimeout(() => {
+      const el = document.getElementById('rota-da-ofensiva');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 80);
   };
 
   const scrollShelf = (direction) => {
@@ -384,34 +394,51 @@ export default function App() {
       <header className="max-w-6xl mx-auto px-6 h-20 flex items-center justify-between">
         <button
           onClick={() => setActiveTab('inicio')}
-          className="flex items-center gap-3 text-left group"
+          className="flex items-center gap-3 text-left"
         >
-          <div className="text-[10px] leading-[1.05] font-serif text-white/90 text-right border-r border-white/30 pr-2.5">
-            clube<br />do<br />ando
-          </div>
-          <span className="font-serif italic font-bold text-lg tracking-tight">
-            #ClubeDoAndo
+          <img
+            src="/logo.jpg"
+            alt="Logo Clube do Ando"
+            className="w-11 h-11 rounded-full object-cover border-2 border-white/80 shadow-sm bg-white"
+          />
+          <span className="font-serif italic font-bold text-xl tracking-tight">
+            Clube do Ando
           </span>
         </button>
 
-        <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
-          {[
-            { id: 'comunidade', label: 'Comunidade' },
-            { id: 'ranking', label: 'Ranking & Selos' },
-            { id: 'calendario', label: 'Como funciona' },
-          ].map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`transition ${
-                activeTab === item.id ? 'text-white underline underline-offset-8' : 'text-white/85 hover:text-white'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
           <button
-            onClick={() => setActiveTab('calendario')}
+            onClick={() => setActiveTab('comunidade')}
+            className={`transition ${
+              activeTab === 'comunidade' ? 'text-white underline underline-offset-8' : 'text-white/85 hover:text-white'
+            }`}
+          >
+            Comunidade
+          </button>
+          <button
+            onClick={() => setActiveTab('ranking')}
+            className={`transition ${
+              activeTab === 'ranking' ? 'text-white underline underline-offset-8' : 'text-white/85 hover:text-white'
+            }`}
+          >
+            Ranking & Selos
+          </button>
+          <button
+            onClick={() => setActiveTab('cronograma')}
+            className={`transition ${
+              activeTab === 'cronograma' ? 'text-white underline underline-offset-8' : 'text-white/85 hover:text-white'
+            }`}
+          >
+            Cronograma
+          </button>
+          <button
+            onClick={scrollToStreakCalendar}
+            className="text-white/85 hover:text-white transition"
+          >
+            Calendário
+          </button>
+          <button
+            onClick={() => setActiveTab('cronograma')}
             className="bg-white text-[#8B0000] hover:bg-rose-50 font-semibold px-6 py-2.5 rounded-full transition shadow-sm"
           >
             Quero entrar
@@ -419,7 +446,7 @@ export default function App() {
         </nav>
       </header>
 
-      {/* ABA INÍCIO (HERO + ESTANTE DE LIVROS LIDOS + ROTA DA OFENSIVA JAN/2027) */}
+      {/* ABA INÍCIO (HERO + ESTANTE + ROTA DA OFENSIVA) */}
       {activeTab === 'inicio' && (
         <>
           {/* SEÇÃO 1: HERO EDITORIAL */}
@@ -427,27 +454,27 @@ export default function App() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
               <div className="lg:col-span-6 space-y-6">
                 <h1 className="font-serif italic font-bold text-5xl sm:text-6xl leading-[1.08] tracking-tight">
-                  #ClubeDoAndo,<br />
-                  mas pode chamar<br />
-                  de nosso cantinho!
+                  Boas vindas ao<br />
+                  portal oficial do<br />
+                  ClubeDoAndo
                 </h1>
 
                 <p className="text-base sm:text-lg text-white/90 max-w-md leading-relaxed">
-                  Unindo leitores em Aracaju e no Brasil inteiro. Um espaço para surtar com livros, debater teorias, acompanhar a leitura e fazer amizades.
+                  Esse é o clube que une leitores em Aracaju e no mundo através das linhas, das páginas e de diferentes histórias
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4 pt-2">
                   <button
-                    onClick={() => setActiveTab('calendario')}
+                    onClick={() => setActiveTab('cronograma')}
                     className="inline-flex items-center gap-2 bg-white text-[#8B0000] hover:bg-rose-50 font-semibold px-7 py-3.5 rounded-full transition shadow-md"
                   >
                     Quero entrar <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => setShowMagazine(true)}
+                    onClick={() => setActiveTab('cronograma')}
                     className="inline-flex items-center gap-2 border border-white/60 text-white hover:bg-white/10 font-medium px-7 py-3.5 rounded-full transition"
                   >
-                    Como funciona
+                    Cronograma
                   </button>
                 </div>
 
@@ -528,7 +555,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE (ESTANTE HORIZONTAL) */}
+          {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
           <section className="bg-[#FCE4EC] text-slate-900 py-16">
             <div className="max-w-6xl mx-auto px-6">
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
@@ -571,7 +598,6 @@ export default function App() {
               >
                 {readBooks.map((book) => (
                   <div key={book.id} className="w-40 sm:w-44 shrink-0 flex flex-col">
-                    {/* Capa */}
                     {book.coverUrl ? (
                       <img
                         src={book.coverUrl}
@@ -594,10 +620,8 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* Linha vermelha da prateleira */}
                     <div className="h-1 bg-[#8B0000] w-full mt-2 rounded-full" />
 
-                    {/* Título e mês */}
                     <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
                       {book.title}
                     </p>
@@ -611,7 +635,7 @@ export default function App() {
           </section>
 
           {/* SEÇÃO 3: ROTA DA OFENSIVA (CALENDÁRIO JANEIRO 2027) */}
-          <section className="bg-white text-slate-900 py-16">
+          <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-6">
             <div className="max-w-6xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div className="lg:col-span-5 space-y-4">
@@ -684,7 +708,7 @@ export default function App() {
         </>
       )}
 
-      {/* OUTRAS ABAS (Comunidade, Ranking & Selos, Calendário de Encontros) */}
+      {/* OUTRAS ABAS (Comunidade, Ranking & Selos, Cronograma) */}
       {activeTab !== 'inicio' && (
         <main className="max-w-5xl mx-auto px-6 py-8 pb-20">
           {activeTab === 'comunidade' && (
@@ -838,9 +862,9 @@ export default function App() {
             </div>
           )}
 
-          {activeTab === 'calendario' && (
+          {activeTab === 'cronograma' && (
             <div className="max-w-3xl mx-auto space-y-4">
-              <h2 className="font-serif italic font-bold text-3xl mb-4">Próximos Encontros</h2>
+              <h2 className="font-serif italic font-bold text-3xl mb-4">Cronograma de Encontros</h2>
               {events.map((ev) => (
                 <div key={ev.id} className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
