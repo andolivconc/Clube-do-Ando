@@ -29,7 +29,7 @@ const CLUBS = [
   {
     id: 'clube-do-ando',
     name: 'Clube do Ando',
-    logo: 'logo.jpg',
+    logo: '/logo.jpg',
     fallbackInitials: 'CA',
     features: [
       { icon: '⭐', text: 'Clube Principal' },
