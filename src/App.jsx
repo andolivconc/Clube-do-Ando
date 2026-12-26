@@ -456,7 +456,7 @@ export default function App() {
                 <h1 className="font-serif italic font-bold text-5xl sm:text-6xl leading-[1.08] tracking-tight">
                   Boas vindas ao<br />
                   portal oficial do<br />
-                  ClubeDoAndo
+                  #ClubeDoAndo
                 </h1>
 
                 <p className="text-base sm:text-lg text-white/90 max-w-md leading-relaxed">
