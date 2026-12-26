@@ -494,7 +494,7 @@ export default function App() {
           <section className="max-w-6xl mx-auto px-6 pt-10 pb-20">
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
               <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-6xl leading-tight tracking-tight">
-                Boas vindas ao portal oficial do ClubeDoAndo
+                Boas vindas ao portal oficial do #ClubeDoAndo
               </h1>
               <p className="text-base sm:text-lg text-white/85 leading-relaxed">
                 Esse é o clube que une leitores em Aracaju e no mundo através das linhas, das páginas e de diferentes histórias
