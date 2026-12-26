@@ -29,7 +29,7 @@ const CLUBS = [
   {
     id: 'clube-do-ando',
     name: 'Clube do Ando',
-    logo: '/logo.jpg',
+    logo: 'logo.jpg',
     fallbackInitials: 'CA',
     features: [
       { icon: '⭐', text: 'Clube Principal' },
@@ -86,7 +86,7 @@ const CLUBS = [
   },
   {
     id: 'clube-entre-linhas',
-    name: 'Clube Entre Linhas',
+    name: 'Clube Literário Entre Linhas',
     logo: '/logo-entrelinhas.jpg',
     fallbackInitials: 'EL',
     features: [
@@ -578,7 +578,7 @@ export default function App() {
           <section className="max-w-7xl mx-auto px-6 pt-10 pb-20">
             <div className="text-center max-w-3xl mx-auto mb-12 space-y-4">
               <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-6xl leading-tight tracking-tight">
-                Boas vindas ao portal oficial do ClubeDoAndo
+                Boas vindas ao portal oficial do #ClubeDoAndo
               </h1>
               <p className="text-base sm:text-lg text-white/85 leading-relaxed">
                 Esse é o universo de Andrey Oliveira que reúne leitores em Aracaju/SE e no mundo
