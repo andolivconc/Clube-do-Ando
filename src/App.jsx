@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { db } from './firebase';
+import { db, auth } from './firebase';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   collection,
   addDoc,
@@ -41,7 +42,7 @@ import {
 } from 'lucide-react';
 
 // TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
-const ADMIN_PASSWORD = 'Ad10@Lh03#18';
+const ADMIN_EMAIL = 'andolivconc@gmail.com';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
 
@@ -1255,89 +1256,86 @@ export default function App() {
   };
 
   const handleConfirmAdminDelete = async (e) => {
-    e.preventDefault();
-    if (!deleteTarget) return;
+  e.preventDefault();
+  if (!deleteTarget) return;
 
-    if (adminPasswordInput !== ADMIN_PASSWORD) {
-      setAdminPasswordError('Senha de administrador incorreta.');
-      return;
+  try {
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
+
+    if (deleteTarget.type === 'post') {
+      await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
+      triggerBotAlert('Comentário/resenha removido pelo administrador.');
+    } else if (deleteTarget.type === 'reply') {
+      const updatedReplies = (deleteTarget.post.replies || []).filter(
+        (r) => r.id !== deleteTarget.reply.id
+      );
+      await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
+        replies: updatedReplies,
+      });
+      triggerBotAlert('Resposta removida pelo administrador.');
     }
 
-    try {
-      if (deleteTarget.type === 'post') {
-        await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
-        triggerBotAlert('Comentário/resenha removido pelo administrador.');
-      } else if (deleteTarget.type === 'reply') {
-        const updatedReplies = (deleteTarget.post.replies || []).filter(
-          (r) => r.id !== deleteTarget.reply.id
-        );
-        await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
-          replies: updatedReplies,
-        });
-        triggerBotAlert('Resposta removida pelo administrador.');
-      }
-      setDeleteTarget(null);
-      setAdminPasswordInput('');
-      setAdminPasswordError('');
-   } catch {
-      triggerBotAlert('Erro ao apagar. Tente novamente.');
-    }
-  };
-
+    await signOut(auth);
+    setDeleteTarget(null);
+    setAdminPasswordInput('');
+    setAdminPasswordError('');
+  } catch {
+    setAdminPasswordError('Senha de administrador incorreta.');
+  }
+};
   const handleAddMember = async (e) => {
-    e.preventDefault();
-    if (memberAdminPass !== ADMIN_PASSWORD) {
-      setMemberAdminError('Senha de administrador incorreta.');
-      return;
-    }
-    if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
-      setMemberAdminError('Preencha pelo menos Nome, @ e Senha do participante.');
-      return;
-    }
+  e.preventDefault();
+  if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
+    setMemberAdminError('Preencha pelo menos Nome, @ e Senha do participante.');
+    return;
+  }
 
-    const cleanHandle = newMember.handle.trim().startsWith('@')
-      ? newMember.handle.trim()
-      : `@${newMember.handle.trim()}`;
+  const cleanHandle = newMember.handle.trim().startsWith('@')
+    ? newMember.handle.trim()
+    : `@${newMember.handle.trim()}`;
 
-    try {
-      await addDoc(collection(db, 'participants'), {
-        name: newMember.name.trim(),
-        handle: cleanHandle,
-        password: newMember.password.trim(),
-        platform: newMember.platform,
-        photoUrl: newMember.photoUrl.trim(),
-        mainClub: newMember.mainClub,
-        clubs: [],
-        joinDate: newMember.joinDate.trim() || 'jan/2027',
-        favBook: newMember.favBook.trim() || 'A preencher',
-        favCharacter: newMember.favCharacter.trim() || 'A preencher',
-        favGenre: newMember.favGenre.trim() || 'A preencher',
-        favAuthor: newMember.favAuthor.trim() || 'A preencher',
-        stickers: [],
-        stamps: [],
-      });
+  try {
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      setShowAddMember(false);
-      setMemberAdminPass('');
-      setMemberAdminError('');
-      setNewMember({
-        name: '',
-        handle: '',
-        password: '',
-        platform: 'instagram',
-        photoUrl: '',
-        mainClub: 'Clube do Ando',
-        joinDate: '',
-        favBook: '',
-        favCharacter: '',
-        favGenre: '',
-        favAuthor: '',
-      });
-      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
-    } catch {
-      setMemberAdminError('Erro ao salvar no Firestore. Tente novamente.');
-    }
-  };
+    await addDoc(collection(db, 'participants'), {
+      name: newMember.name.trim(),
+      handle: cleanHandle,
+      password: newMember.password.trim(),
+      platform: newMember.platform,
+      photoUrl: newMember.photoUrl.trim(),
+      mainClub: newMember.mainClub,
+      clubs: [],
+      joinDate: newMember.joinDate.trim() || 'jan/2027',
+      favBook: newMember.favBook.trim() || 'A preencher',
+      favCharacter: newMember.favCharacter.trim() || 'A preencher',
+      favGenre: newMember.favGenre.trim() || 'A preencher',
+      favAuthor: newMember.favAuthor.trim() || 'A preencher',
+      stickers: [],
+      stamps: [],
+    });
+
+    await signOut(auth);
+    setShowAddMember(false);
+    setMemberAdminPass('');
+    setMemberAdminError('');
+    setNewMember({
+      name: '',
+      handle: '',
+      password: '',
+      platform: 'instagram',
+      photoUrl: '',
+      mainClub: 'Clube do Ando',
+      joinDate: '',
+      favBook: '',
+      favCharacter: '',
+      favGenre: '',
+      favAuthor: '',
+    });
+    triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+  } catch {
+    setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
+  }
+};
 
   const scrollToStreakCalendar = () => {
     setActiveTab('rota');
