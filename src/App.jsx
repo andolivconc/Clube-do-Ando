@@ -233,6 +233,23 @@ const MONTHS_2027 = [
   { name: 'Dezembro 2027', monthIndex: 11, days: 31, startWeekday: 3 },
 ];
 
+const getVisibleMonths2027 = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0 = Jan, 1 = Fev, 2 = Mar, 3 = Abr...
+
+  // Antes de 2027 ou até Março/2027: mostra Jan, Fev e Mar
+  if (year < 2027 || (year === 2027 && month <= 2)) {
+    return MONTHS_2027.slice(0, 3);
+  }
+  // A partir de 2028: mostra Out, Nov e Dez
+  if (year > 2027) {
+    return MONTHS_2027.slice(9, 12);
+  }
+  // De Abril a Dezembro/2027: mostra os 2 meses anteriores + o mês atual
+  return MONTHS_2027.slice(month - 2, month + 1);
+};
+
 // Eventos do Cronograma de Janeiro 2027
 // type: 'live' (verde) | 'evento' (roxo)
 const SCHEDULE_JAN_2027 = {
@@ -642,7 +659,7 @@ const STAMPS_CATALOG = [
 ];
 
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma'];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma', 'rota'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -914,16 +931,11 @@ export default function App() {
   };
 
   const scrollToStreakCalendar = () => {
-    setActiveTab('inicio');
+    setActiveTab('rota');
     setClubsMenuOpen(false);
-    setTimeout(() => {
-      const el = document.getElementById('rota-da-ofensiva');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 80);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
-
+  
   const scrollShelf = (direction) => {
     if (!shelfRef.current) return;
     shelfRef.current.scrollBy({
@@ -1552,9 +1564,11 @@ export default function App() {
               Cronograma
             </button>
 
-            <button
+           <button
               onClick={scrollToStreakCalendar}
-              className="hover:opacity-75 transition"
+              className={`hover:opacity-75 transition ${
+                activeTab === 'rota' ? 'underline underline-offset-8 decoration-2' : ''
+              }`}
             >
               Rota da Ofensiva
             </button>
@@ -2389,9 +2403,9 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Grade de todos os meses de 2027 (role para baixo) */}
+             {/* Grade dos 3 meses atuais no painel principal */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {MONTHS_2027.map((month) => (
+                {getVisibleMonths2027().map((month) => (
                   <div
                     key={month.name}
                     className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm"
@@ -2447,9 +2461,19 @@ export default function App() {
                           </button>
                         );
                       })}
-                    </div>
+                  </div>
                   </div>
                 ))}
+              </div>
+
+              <div className="flex justify-center pt-2">
+                <button
+                  type="button"
+                  onClick={scrollToStreakCalendar}
+                  className="inline-flex items-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                >
+                  Ver painel geral (todos os 12 meses de 2027) <ChevronRight className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </section>
@@ -3101,8 +3125,112 @@ export default function App() {
                     <span>
                       <strong className="text-red-900">Vermelho:</strong> Dia já encerrado
                     </span>
+                 </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'rota' && (
+            <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full mb-2">
+                    <Flame className="w-3.5 h-3.5 text-blue-600" /> Painel Geral • 2027
+                  </div>
+                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
+                    Rota da Ofensiva — Ano Completo
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Acompanhe todos os meses de 2027 e registre sua presença diária para subir no ranking.
+                  </p>
+                </div>
+
+                <div className="flex gap-3 shrink-0">
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2 text-center">
+                    <p className="text-[10px] text-blue-700 font-bold uppercase">Dias</p>
+                    <p className="text-xl font-bold text-blue-700">{checkedDates2027.length}</p>
+                  </div>
+                  <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2 text-center">
+                    <p className="text-[10px] text-[#07244b] font-bold uppercase">Seus pts</p>
+                    <p className="text-xl font-bold text-[#07244b]">{checkedDates2027.length * 10}</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                  Seu @ (Instagram ou Twitch) para pontuar no ranking
+                </label>
+                <input
+                  type="text"
+                  value={streakHandle}
+                  onChange={(e) => setStreakHandle(e.target.value)}
+                  placeholder="Ex: @seuuser"
+                  className="w-full max-w-md bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {MONTHS_2027.map((month) => (
+                  <div
+                    key={month.name}
+                    className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm"
+                  >
+                    <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">
+                      {month.name}
+                    </h3>
+
+                    <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2">
+                      {WEEKDAYS.map((wd) => (
+                        <div key={wd}>{wd}</div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {Array.from({ length: month.startWeekday }).map((_, i) => (
+                        <div key={`full-empty-${month.monthIndex}-${i}`} className="h-9" />
+                      ))}
+
+                      {Array.from({ length: month.days }).map((_, i) => {
+                        const day = i + 1;
+                        const dateKey = getDateKey(2027, month.monthIndex, day);
+                        const isChecked = checkedDates2027.includes(dateKey);
+                        const status = getDayStatus2027(month.monthIndex, day);
+
+                        let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+                        if (isChecked) {
+                          btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
+                        } else if (status === 'today') {
+                          btnStyle =
+                            'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold ring-2 ring-[#5ce1e6]/50 hover:bg-[#49cdd2] cursor-pointer';
+                        } else if (status === 'past') {
+                          btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
+                        }
+
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => handleMarkStreakDay(month.monthIndex, day)}
+                            className={`h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${btnStyle}`}
+                            title={
+                              isChecked
+                                ? 'Presença registrada (+10 pts)'
+                                : status === 'today'
+                                ? 'Clique para marcar o dia de hoje (+10 pts)'
+                                : status === 'past'
+                                ? 'Dia encerrado'
+                                : 'Dia bloqueado (ainda não chegou)'
+                            }
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -3120,7 +3248,7 @@ export default function App() {
                 Que tal ler a próxima história com a gente?
               </h2>
               <p className="text-sm sm:text-base text-white/80">
-                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers
+                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
               </p>
             </div>
 
