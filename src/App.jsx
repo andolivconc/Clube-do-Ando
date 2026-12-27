@@ -970,17 +970,25 @@ export default function App() {
                 <X className="w-5 h-5" />
               </button>
 
-              <div className="pr-8">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
-                  {selectedCard.name}
-                </span>
-                <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
-                  {isStickers ? 'Álbum de Figurinhas' : 'Álbum de Selos'}
-                </h3>
-               
+              <div className="pr-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
+                    {selectedCard.name}
+                  </span>
+                  <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+                    {isStickers ? 'Álbum de Figurinhas' : 'Álbum de Selos'}
+                  </h3>
                   <p className="text-xs text-slate-500">
-                  {unlockedIds.length} de 12 desbloqueados
-                </p>
+                    {unlockedIds.length} de 12 desbloqueados
+                  </p>
+                </div>
+
+                {!isStickers && (
+                  <div className="bg-blue-50 border border-blue-200 text-[#07244b] rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug sm:max-w-[230px]">
+                    Você ganha <strong>1 selo</strong> a cada mês como assinante do{' '}
+                    <strong>Catarse</strong>. Avisar no sussurro ou no grupo de suporte da comunidade!
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
