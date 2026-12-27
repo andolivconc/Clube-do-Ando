@@ -568,6 +568,21 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'roberta-brito',
+    name: 'Roberta Brito',
+    handle: '@robertaabritto',
+    password: '5647',
+    photoUrl: '/foto-roberta-brito.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
