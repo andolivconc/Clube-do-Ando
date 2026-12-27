@@ -229,6 +229,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
   id: 'ellen-gallotti',
@@ -241,6 +243,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
    id: 'rayanne-barros',
@@ -253,6 +257,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
   id: 'ivone-dantas',
@@ -265,6 +271,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
    id: 'thais-cardoso',
@@ -277,6 +285,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
   id: 'vanessa-lavigne',
@@ -289,6 +299,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
   id: 'larissa-bomfim',
@@ -301,6 +313,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
    id: 'julya-santana',
@@ -313,6 +327,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
    id: 'julia-souto',
@@ -325,6 +341,8 @@ const PARTICIPANTS = [
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   {
     id: 'isabella-poloniski',
@@ -339,6 +357,8 @@ const PARTICIPANTS = [
     favCharacter: 'Ove - Um Homem Chamado Ove',
     favGenre: 'Romance',
     favAuthor: 'Clarice Lispector',
+    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
+    stamps: [],   // libera o selo 1
   },
   // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
 ];
@@ -392,6 +412,39 @@ const CLUB_CARD_THEMES = {
     footerText: 'text-sky-200/75',
   },
 };
+
+// Catálogo das 10 Figurinhas (coloque as imagens na pasta public/ com esses nomes)
+const STICKERS_CATALOG = [
+  { id: 1, name: 'Figurinha 1', imageUrl: '/figurinha-1.png' },
+  { id: 2, name: 'Figurinha 2', imageUrl: '/figurinha-2.png' },
+  { id: 3, name: 'Figurinha 3', imageUrl: '/figurinha-3.png' },
+  { id: 4, name: 'Figurinha 4', imageUrl: '/figurinha-4.png' },
+  { id: 5, name: 'Figurinha 5', imageUrl: '/figurinha-5.png' },
+  { id: 6, name: 'Figurinha 6', imageUrl: '/figurinha-6.png' },
+  { id: 7, name: 'Figurinha 7', imageUrl: '/figurinha-7.png' },
+  { id: 8, name: 'Figurinha 8', imageUrl: '/figurinha-8.png' },
+  { id: 9, name: 'Figurinha 9', imageUrl: '/figurinha-9.png' },
+  { id: 10, name: 'Figurinha 10', imageUrl: '/figurinha-10.png' },
+  { id: 11, name: 'Figurinha 11', imageUrl: '/figurinha-11.png' },
+  { id: 12, name: 'Figurinha 12', imageUrl: '/figurinha-12.png' },
+];
+
+// Catálogo dos 10 Selos (coloque as imagens na pasta public/ com esses nomes)
+const STAMPS_CATALOG = [
+  { id: 1, name: 'Janeiro', month: 'Janeiro', imageUrl: '/selo-1.png' },
+  { id: 2, name: 'Fevereiro', month: 'Fevereiro', imageUrl: '/selo-2.png' },
+  { id: 3, name: 'Março', month: 'Março', imageUrl: '/selo-3.png' },
+  { id: 4, name: 'Abril', month: 'Abril', imageUrl: '/selo-4.png' },
+  { id: 5, name: 'Maio', month: 'Maio', imageUrl: '/selo-5.png' },
+  { id: 6, name: 'Junho', month: 'Junho', imageUrl: '/selo-6.png' },
+  { id: 7, name: 'Julho', month: 'Julho', imageUrl: '/selo-7.png' },
+  { id: 8, name: 'Agosto', month: 'Agosto', imageUrl: '/selo-8.png' },
+  { id: 9, name: 'Setembro', month: 'Setembro', imageUrl: '/selo-9.png' },
+  { id: 10, name: 'Outubro', month: 'Outubro', imageUrl: '/selo-10.png' },
+  { id: 11, name: 'Novembro', month: 'Novembro', imageUrl: '/selo-11.png' },
+  { id: 12, name: 'Dezembro', month: 'Dezembro', imageUrl: '/selo-12.png' },
+];
+
 export default function App() {
   const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma'];
 
@@ -414,6 +467,7 @@ export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
   const [selectedCard, setSelectedCard] = useState(null);
+  const [activeAlbum, setActiveAlbum] = useState(null); // 'figurinhas' ou 'selos'
   const [selectedClubFilter, setSelectedClubFilter] = useState(null);
   const [points, setPoints] = useState(340);
   const [rankingMode, setRankingMode] = useState('mensal');
@@ -864,15 +918,115 @@ export default function App() {
                   </p>
                   <p className="font-semibold text-sm mt-0.5">{selectedCard.favAuthor}</p>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveAlbum('figurinhas')}
+                  className="bg-white/15 hover:bg-white/25 border border-white/20 rounded-2xl p-3 text-center transition"
+                >
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Álbum de
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">Figurinhas</p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveAlbum('selos')}
+                  className="bg-white/15 hover:bg-white/25 border border-white/20 rounded-2xl p-3 text-center transition"
+                >
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Álbum de
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">Selos</p>
+                </button>
               </div>
 
-              <div className={`px-6 pb-5 text-center text-[10px] ${theme.footerText}`}>
+             <div className={`px-6 pb-5 text-center text-[10px] ${theme.footerText}`}>
                 #ClubeDoAndo • Membro Oficial da Comunidade
               </div>
             </div>
           </div>
         );
       })()}
+
+      {/* Modal Álbum de Figurinhas / Selos */}
+      {selectedCard && activeAlbum && (() => {
+        const isStickers = activeAlbum === 'figurinhas';
+        const catalog = isStickers ? STICKERS_CATALOG : STAMPS_CATALOG;
+        const unlockedIds = isStickers
+          ? selectedCard.stickers || []
+          : selectedCard.stamps || [];
+
+        return (
+          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
+              <button
+                type="button"
+                onClick={() => setActiveAlbum(null)}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+                aria-label="Fechar álbum"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="pr-8">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
+                  {selectedCard.name}
+                </span>
+                <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+                  {isStickers ? 'Álbum de Figurinhas' : 'Álbum de Selos'}
+                </h3>
+               
+                  <p className="text-xs text-slate-500">
+                  {unlockedIds.length} de 12 desbloqueados
+                </p>
+              </div>
+
+              <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
+                {catalog.map((item) => {
+                  const isUnlocked = unlockedIds.includes(item.id);
+                  return (
+                    <div
+                      key={item.id}
+                      className={`aspect-square rounded-2xl border-2 flex flex-col items-center justify-center relative overflow-hidden p-1 text-center ${
+                        isUnlocked
+                          ? 'border-[#07244b] bg-slate-50 shadow-sm'
+                          : 'border-dashed border-slate-300 bg-slate-100 text-slate-400'
+                      }`}
+                    >
+                      <span className="absolute top-1 left-1.5 text-[10px] font-bold z-10 text-slate-500 bg-white/80 px-1 rounded">
+                        {item.id}
+                      </span>
+
+                      {isUnlocked ? (
+                        <img
+                          src={item.imageUrl}
+                          alt={item.name}
+                          className="w-full h-full object-cover rounded-xl"
+                        />
+                      ) : (
+                        <span className="text-[11px] font-semibold leading-tight">
+                          {isStickers ? 'Bloq.' : item.month}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveAlbum(null)}
+                className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Voltar para a carteirinha
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Modal Adicionar Livro Lido */}
       {showAddBook && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
