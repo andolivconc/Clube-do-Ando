@@ -325,6 +325,19 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
+    id: 'isabella-poloniski',
+    name: 'Isabella Poloniski',
+    handle: '@isa_poloniski',
+    photoUrl: '/foto-isa-poloniski.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais','Clube Intergaláctico'],
+    joinDate: '31/03/2023',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+  },
   // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
 ];
 
