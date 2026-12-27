@@ -715,6 +715,14 @@ export default function App() {
 
   const streakDays = checkedDaysJan2027.length;
 
+  // Verifica se um dia de Janeiro/2027 já passou em relação à data de hoje
+  const isPastJan2027 = (day) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const eventDate = new Date(2027, 0, Number(day)); // 0 = Janeiro
+    return eventDate < today;
+  };
+
  // Feed da comunidade em tempo real (Firebase Firestore)
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
@@ -1992,53 +2000,67 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {Object.entries(SCHEDULE_JAN_2027)
+             {(() => {
+                const upcomingEvents = Object.entries(SCHEDULE_JAN_2027)
+                  .filter(([day]) => !isPastJan2027(day))
                   .sort(([a], [b]) => Number(a) - Number(b))
                   .flatMap(([day, events]) =>
                     events.map((ev, idx) => ({ day, idx, ...ev }))
-                  )
-                  .map((item) => {
-                    const isLive = item.type === 'live';
-                    return (
-                      <div
-                        key={`${item.day}-${item.idx}`}
-                        className={`rounded-2xl border-2 p-4 shadow-sm flex items-center gap-4 transition hover:-translate-y-0.5 ${
-                          isLive
-                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                            : 'bg-purple-50 border-purple-400 text-purple-950'
-                        }`}
-                      >
+                  );
+
+                if (upcomingEvents.length === 0) {
+                  return (
+                    <div className="bg-white border border-slate-200 rounded-2xl p-6 text-center text-sm text-slate-600 shadow-sm">
+                      Todos os eventos de Janeiro 2027 já aconteceram. Em breve publicaremos a agenda do próximo mês!
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {upcomingEvents.map((item) => {
+                      const isLive = item.type === 'live';
+                      return (
                         <div
-                          className={`w-14 h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-white font-bold shadow-sm ${
-                            isLive ? 'bg-emerald-600' : 'bg-purple-600'
+                          key={`${item.day}-${item.idx}`}
+                          className={`rounded-2xl border-2 p-4 shadow-sm flex items-center gap-4 transition hover:-translate-y-0.5 ${
+                            isLive
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                              : 'bg-purple-50 border-purple-400 text-purple-950'
                           }`}
                         >
-                          <span className="text-xl leading-none">{item.day}</span>
-                          <span className="text-[10px] uppercase tracking-wider opacity-90">
-                            Jan
-                          </span>
-                        </div>
-
-                        <div className="min-w-0">
-                          <span
-                            className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 ${
-                              isLive
-                                ? 'bg-emerald-200/80 text-emerald-900'
-                                : 'bg-purple-200/80 text-purple-900'
+                          <div
+                            className={`w-14 h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-white font-bold shadow-sm ${
+                              isLive ? 'bg-emerald-600' : 'bg-purple-600'
                             }`}
                           >
-                            {isLive ? 'Live' : 'Encontro / Evento'}
-                          </span>
-                          <p className="font-bold text-sm leading-snug">{item.title}</p>
-                          {item.time && (
-                            <p className="text-xs opacity-80 mt-0.5">{item.time}</p>
-                          )}
+                            <span className="text-xl leading-none">{item.day}</span>
+                            <span className="text-[10px] uppercase tracking-wider opacity-90">
+                              Jan
+                            </span>
+                          </div>
+
+                          <div className="min-w-0">
+                            <span
+                              className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 ${
+                                isLive
+                                  ? 'bg-emerald-200/80 text-emerald-900'
+                                  : 'bg-purple-200/80 text-purple-900'
+                              }`}
+                            >
+                              {isLive ? 'Live' : 'Encontro / Evento'}
+                            </span>
+                            <p className="font-bold text-sm leading-snug">{item.title}</p>
+                            {item.time && (
+                              <p className="text-xs opacity-80 mt-0.5">{item.time}</p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    );
-                  })}
-              </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </div>
           </section>
           
@@ -2743,7 +2765,8 @@ export default function App() {
                     ))}
 
                     {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
-                      const day = i + 1;
+                     const day = i + 1;
+                      const isPast = isPastJan2027(day);
                       const dayEvents = SCHEDULE_JAN_2027[day] || [];
                       const hasLive = dayEvents.some((ev) => ev.type === 'live');
                       const hasEvent = dayEvents.some((ev) => ev.type === 'evento');
@@ -2751,7 +2774,10 @@ export default function App() {
                       let cardStyle = 'bg-slate-50 border-slate-200 text-slate-700';
                       let badgeNumberStyle = 'text-slate-500';
 
-                      if (hasLive && !hasEvent) {
+                      if (isPast) {
+                        cardStyle = 'bg-red-50 border-red-300 text-red-950/75 opacity-80';
+                        badgeNumberStyle = 'bg-red-600 text-white';
+                      } else if (hasLive && !hasEvent) {
                         cardStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm';
                         badgeNumberStyle = 'bg-emerald-600 text-white';
                       } else if (hasEvent && !hasLive) {
@@ -2774,6 +2800,11 @@ export default function App() {
                             >
                               {day}
                             </span>
+                            {isPast && (
+                              <span className="text-[9px] font-bold uppercase tracking-wider text-red-600">
+                                Passou
+                              </span>
+                            )}
                           </div>
 
                           <div className="space-y-1.5 flex-1">
@@ -2781,7 +2812,9 @@ export default function App() {
                               <div
                                 key={idx}
                                 className={`rounded-xl px-2 py-1.5 text-[11px] leading-tight font-semibold ${
-                                  ev.type === 'live'
+                                  isPast
+                                    ? 'bg-red-600/80 text-white line-through'
+                                    : ev.type === 'live'
                                     ? 'bg-emerald-600 text-white'
                                     : 'bg-purple-600 text-white'
                                 }`}
@@ -2818,6 +2851,12 @@ export default function App() {
                     <span className="w-4 h-4 rounded-md bg-purple-600 border border-purple-700 inline-block shrink-0" />
                     <span>
                       <strong className="text-purple-900">Roxo:</strong> Encontro / Evento / Leitura coletiva
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="w-4 h-4 rounded-md bg-red-600 border border-red-700 inline-block shrink-0" />
+                    <span>
+                      <strong className="text-red-900">Vermelho:</strong> Dia já encerrado
                     </span>
                   </div>
                 </div>
