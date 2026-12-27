@@ -230,7 +230,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
     stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stamps: [2 , 12],   // libera o selo 1
   },
   {
   id: 'ellen-gallotti',
