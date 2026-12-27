@@ -2770,69 +2770,62 @@ export default function App() {
             </div>
           )}
           {activeTab === 'conquistas' && (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="font-bold text-lg flex items-center gap-2 font-serif italic">
-                    <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
-                  </h2>
-                  <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
-                    <button
-                      onClick={() => setRankingMode('mensal')}
-                      className={`px-3 py-1 rounded-full transition ${rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'}`}
-                    >
-                      Mensal
-                    </button>
-                    <button
-                      onClick={() => setRankingMode('geral')}
-                      className={`px-3 py-1 rounded-full transition ${rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'}`}
-                    >
-                      Geral
-                    </button>
-                  </div>
+            <div className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="font-bold text-xl flex items-center gap-2 font-serif italic">
+                  <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
+                </h2>
+                <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
+                  <button
+                    onClick={() => setRankingMode('mensal')}
+                    className={`px-3 py-1 rounded-full transition ${
+                      rankingMode === 'mensal'
+                        ? 'bg-white shadow-sm text-[#07244b]'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    Mensal
+                  </button>
+                  <button
+                    onClick={() => setRankingMode('geral')}
+                    className={`px-3 py-1 rounded-full transition ${
+                      rankingMode === 'geral'
+                        ? 'bg-white shadow-sm text-[#07244b]'
+                        : 'text-slate-500'
+                    }`}
+                  >
+                    Geral
+                  </button>
                 </div>
+              </div>
 
-                <div className="space-y-3">
-                  {membersRanking.length === 0 ? (
-                    <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
-                      O ranking está zerado para 2027! Marque sua presença na <strong>Rota da Ofensiva</strong> a partir de 01/01 para pontuar.
-                    </div>
-                  ) : membersRanking.map((m, idx) => (
-                    <div key={m.name} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+              <div className="space-y-3">
+                {membersRanking.length === 0 ? (
+                  <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+                    O ranking está zerado para 2027! Marque sua presença na{' '}
+                    <strong>Rota da Ofensiva</strong> a partir de 01/01 para pontuar.
+                  </div>
+                ) : (
+                  membersRanking.map((m, idx) => (
+                    <div
+                      key={m.name}
+                      className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+                    >
                       <div className="flex items-center gap-3">
-                        <span className="w-6 text-center font-bold text-sm text-slate-400">#{idx + 1}</span>
+                        <span className="w-6 text-center font-bold text-sm text-slate-400">
+                          #{idx + 1}
+                        </span>
                         <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm">
                           {m.avatar}
                         </div>
                         <span className="font-semibold text-sm">{m.name}</span>
                       </div>
-                      <span className="font-bold text-sm text-[#07244b]">{m[rankingMode]} pts</span>
+                      <span className="font-bold text-sm text-[#07244b]">
+                        {m[rankingMode]} pts
+                      </span>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl">
-                <h2 className="font-bold text-lg flex items-center gap-2 mb-4 font-serif italic">
-                  <Award className="w-5 h-5 text-[#07244b]" /> Selos & Conquistas
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {badges.map((b) => (
-                    <div
-                      key={b.id}
-                      className={`p-4 rounded-2xl border transition ${
-                        b.unlocked ? 'bg-blue-50/70 border-blue-200' : 'bg-slate-50 border-slate-200 opacity-60'
-                      }`}
-                    >
-                      <div className="text-2xl mb-2">{b.icon}</div>
-                      <p className="font-bold text-sm text-slate-900">{b.title}</p>
-                      <p className="text-xs text-slate-500 mt-0.5">{b.desc}</p>
-                      <p className="text-[11px] font-semibold mt-2 text-[#07244b]">
-                        {b.unlocked ? 'Desbloqueado ✓' : 'Em breve'}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                  ))
+                )}
               </div>
             </div>
           )}
