@@ -1376,6 +1376,105 @@ export default function App() {
             </div>
           </section>
 
+          {/* SEÇÃO 1.8: #FAMÍLIADOANDO (PARTICIPANTES RECENTES) */}
+          <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Lado Esquerdo: 5 Participantes Mais Recentes */}
+                <div className="lg:col-span-8 bg-slate-50 border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                    <div>
+                      <p className="text-sm font-bold text-[#07244b]">
+                        Mais recentes cadastrados
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Clique em Carteirinha para conferir o perfil literário de cada membro.
+                      </p>
+                    </div>
+                    <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
+                      {PARTICIPANTS.length} {PARTICIPANTS.length === 1 ? 'membro' : 'membros'}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                    {[...PARTICIPANTS]
+                      .reverse()
+                      .slice(0, 5)
+                      .map((p) => (
+                        <div
+                          key={p.id}
+                          className="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:border-[#5ce1e6] transition"
+                        >
+                          <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
+                            {p.photoUrl ? (
+                              <img
+                                src={p.photoUrl}
+                                alt={p.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <span className="font-serif italic font-bold text-3xl">
+                                {p.name?.charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
+                            {p.name}
+                          </p>
+                          <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
+                            {p.handle}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCard(p)}
+                            className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                          >
+                            Carteirinha
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                {/* Lado Direito: Explicação #FamíliaDoAndo + Botão Cadastre-se */}
+                <div className="lg:col-span-4 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-6 shadow-md">
+                  <div className="space-y-3">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                      <Users className="w-3 h-3" /> Membros
+                    </span>
+                    <h2 className="font-serif italic font-bold text-2xl leading-snug">
+                      #FamíliaDoAndo
+                    </h2>
+                    <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                      Aqui estão todos os membros cadastrados da comunidade do Ando. Ter o seu cadastro nos ajuda a manter a comunidade organizada, fortalecer os nossos clubes e conectar leitores que compartilham das mesmas paixões literárias.
+                    </p>
+                    <p className="text-xs text-white/80 leading-relaxed">
+                      Todos os membros cadastrados conseguem acessar sua <strong>carteirinha oficial</strong> personalizada com as cores do seu clube principal!
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5 pt-5">
+                    <a
+                      href={FORM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full text-center bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-xs uppercase tracking-wider py-2.5 rounded-full transition shadow-sm"
+                    >
+                      Cadastre-se aqui
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('participantes')}
+                      className="block w-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-xs py-2 rounded-full transition"
+                    >
+                      Ver todos os participantes
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+          
           {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
           <section className="bg-slate-100 text-slate-900 py-16">
             <div className="max-w-7xl mx-auto px-6">
