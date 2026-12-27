@@ -82,7 +82,7 @@ const HERO_CARDS = [
     coverSrc: '/capa-quarto-622.jpg',
     fallbackGradient: 'from-slate-800 via-sky-900 to-stone-700',
     bookFallbackTitle: 'O ENIGMA DO QUARTO 622',
-    buttonLabel: 'seguir no instagram',
+    buttonLabel: 'Apoiar no Catarse',
     url: 'https://www.catarse.com.br/andolivconc',
   },
 ];
