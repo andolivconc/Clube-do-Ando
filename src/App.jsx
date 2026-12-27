@@ -1556,7 +1556,7 @@ export default function App() {
               onClick={scrollToStreakCalendar}
               className="hover:opacity-75 transition"
             >
-              Calendário
+              Rota da Ofensiva
             </button>
 
            <a
@@ -1669,7 +1669,7 @@ export default function App() {
                 }}
                 className="block w-full text-left font-serif font-bold text-base py-1 text-[#07244b]"
               >
-                Calendário
+                Rota da Ofensiva
               </button>
             </div>
 
