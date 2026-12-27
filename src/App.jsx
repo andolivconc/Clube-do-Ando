@@ -2577,7 +2577,7 @@ export default function App() {
                   <div className="flex items-center gap-2">
                     <span className="w-4 h-4 rounded-md bg-emerald-600 border border-emerald-700 inline-block shrink-0" />
                     <span>
-                      <strong className="text-emerald-900">Verde:</strong> Live na Twitch / YouTube
+                      <strong className="text-emerald-900">Verde:</strong> Live na Twitch / Kick
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
