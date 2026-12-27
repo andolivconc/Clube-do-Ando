@@ -219,9 +219,37 @@ const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 // Eventos do Cronograma de Janeiro 2027
 // type: 'live' (verde) | 'evento' (roxo)
 const SCHEDULE_JAN_2027 = {
+   4: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
   5: [
     {
-      title: 'Live na Twitch',
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  6: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  7: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  8: [
+    {
+      title: 'Live com sorteio de pontinhos',
       time: '',
       type: 'live',
     },
@@ -233,10 +261,87 @@ const SCHEDULE_JAN_2027 = {
       type: 'evento',
     },
   ],
+  10: [
+    {
+      title: 'Sprints exclusivos do catarse',
+      time: '',
+      type: 'evento',
+    },
+  ],
+  11: [
+    {
+      title: 'Dia da raspadinha dos poderes',
+      time: '',
+      type: 'evento',
+    },
+  ],
+  12: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  13: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  14: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  15: [
+    {
+      title: 'Live com sorteio de pontinhos',
+      time: '',
+      type: 'live',
+    },
+  ],
+  16: [
+    {
+      title: 'SabadANDO em Live',
+      time: '',
+      type: 'evento',
+    },
+  ],
+    18: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  19: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  20: [
+    {
+      title: 'Live',
+      time: '',
+      type: 'live',
+    },
+  ],
+  21: [
+    {
+      title: 'Live com sorteio de pontinhos',
+      time: '',
+      type: 'live',
+    },
+  ],
   30: [
     {
-      title: 'Leitura coletiva: Ecos da Floresta',
-      time: 'Meet & Escariz',
+      title: 'Encontro presencial e virtual: Ecos da Floresta',
+      time: '17h-Escariz & 21h-Meet',
       type: 'evento',
     },
   ],
