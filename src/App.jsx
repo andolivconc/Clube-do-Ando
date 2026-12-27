@@ -5,6 +5,7 @@ import {
   addDoc,
   deleteDoc,
   updateDoc,
+  setDoc,
   arrayUnion,
   doc,
   onSnapshot,
@@ -212,9 +213,25 @@ const INITIAL_READ_BOOKS = [
   },
 ];
 
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const JAN_2027_START_WEEKDAY = 5;
 const JAN_2027_DAYS = 31;
-const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+// Todos os meses de 2027 (monthIndex: 0 = Janeiro ... 11 = Dezembro)
+const MONTHS_2027 = [
+  { name: 'Janeiro 2027', monthIndex: 0, days: 31, startWeekday: 5 },
+  { name: 'Fevereiro 2027', monthIndex: 1, days: 28, startWeekday: 1 },
+  { name: 'Março 2027', monthIndex: 2, days: 31, startWeekday: 1 },
+  { name: 'Abril 2027', monthIndex: 3, days: 30, startWeekday: 4 },
+  { name: 'Maio 2027', monthIndex: 4, days: 31, startWeekday: 6 },
+  { name: 'Junho 2027', monthIndex: 5, days: 30, startWeekday: 2 },
+  { name: 'Julho 2027', monthIndex: 6, days: 31, startWeekday: 4 },
+  { name: 'Agosto 2027', monthIndex: 7, days: 31, startWeekday: 0 },
+  { name: 'Setembro 2027', monthIndex: 8, days: 30, startWeekday: 3 },
+  { name: 'Outubro 2027', monthIndex: 9, days: 31, startWeekday: 5 },
+  { name: 'Novembro 2027', monthIndex: 10, days: 30, startWeekday: 1 },
+  { name: 'Dezembro 2027', monthIndex: 11, days: 31, startWeekday: 3 },
+];
 
 // Eventos do Cronograma de Janeiro 2027
 // type: 'live' (verde) | 'evento' (roxo)
@@ -642,7 +659,23 @@ export default function App() {
   const [selectedCard, setSelectedCard] = useState(null);
   const [activeAlbum, setActiveAlbum] = useState(null); // 'figurinhas' ou 'selos'
   const [selectedClubFilter, setSelectedClubFilter] = useState(null);
-  const [points, setPoints] = useState(340);
+  const [points, setPoints] = useState(0);
+  const [streakHandle, setStreakHandle] = useState(() => {
+    try {
+      return localStorage.getItem('clubedoando_streak_handle') || '';
+    } catch {
+      return '';
+    }
+  });
+  const [checkedDates2027, setCheckedDates2027] = useState(() => {
+    try {
+      const saved = localStorage.getItem('clubedoando_streak_dates_2027');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [rankingData, setRankingData] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
@@ -723,6 +756,69 @@ export default function App() {
     return eventDate < today;
   };
 
+  const getDateKey = (year, monthIndex, day) =>
+    `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  // Retorna 'today' (liberado), 'past' (encerrado) ou 'future' (bloqueado)
+  const getDayStatus2027 = (monthIndex, day) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(2027, monthIndex, day);
+    if (target.getTime() === today.getTime()) return 'today';
+    if (target < today) return 'past';
+    return 'future';
+  };
+
+  const handleMarkStreakDay = async (monthIndex, day) => {
+    const status = getDayStatus2027(monthIndex, day);
+    if (status === 'future') {
+      triggerBotAlert('Esse dia ainda não chegou! Volte na data certa (00h00 às 23h59) para marcar.');
+      return;
+    }
+    if (status === 'past') {
+      triggerBotAlert('Esse dia já encerrou e não pode mais ser marcado.');
+      return;
+    }
+
+    const cleanHandle = streakHandle.trim();
+    if (!cleanHandle) {
+      triggerBotAlert('Digite seu @ (Instagram ou Twitch) acima do calendário antes de marcar!');
+      return;
+    }
+
+    const formattedHandle = cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`;
+    const docId = formattedHandle.toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
+    const dateKey = getDateKey(2027, monthIndex, day);
+
+    if (checkedDates2027.includes(dateKey)) {
+      triggerBotAlert('Você já garantiu os +10 pts de hoje!');
+      return;
+    }
+
+    const updatedDates = [...checkedDates2027, dateKey];
+    setCheckedDates2027(updatedDates);
+    setPoints((p) => p + 10);
+    try {
+      localStorage.setItem('clubedoando_streak_handle', formattedHandle);
+      localStorage.setItem('clubedoando_streak_dates_2027', JSON.stringify(updatedDates));
+    } catch {}
+
+    try {
+      await updateDoc(doc(db, 'streaks', docId), {
+        handle: formattedHandle,
+        dates: arrayUnion(dateKey),
+      }).catch(async () => {
+        await setDoc(doc(db, 'streaks', docId), {
+          handle: formattedHandle,
+          dates: [dateKey],
+        });
+      });
+      triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
+    } catch (error) {
+      triggerBotAlert('Presença salva aqui, mas houve um erro ao enviar para o ranking.');
+    }
+  };
+
  // Feed da comunidade em tempo real (Firebase Firestore)
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
@@ -761,13 +857,34 @@ export default function App() {
     return diffDays === 1 ? 'há 1 dia' : `há ${diffDays} dias`;
   };
 
-  const membersRanking = [
-    { name: 'Andrey (@andolivconc)', mensal: points, geral: points + 1240, avatar: 'A' },
-    { name: 'Grazi (@grazicomenta)', mensal: 390, geral: 1510, avatar: 'G' },
-    { name: 'Bruna (@brunixlendo)', mensal: 315, geral: 1180, avatar: 'B' },
-    { name: 'Camila (@leituradacamis)', mensal: 280, geral: 1090, avatar: 'C' },
-    { name: 'Luh (@falaserioluh)', mensal: 245, geral: 980, avatar: 'L' },
-  ].sort((a, b) => b[rankingMode] - a[rankingMode]);
+  const currentMonthKey = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  })();
+
+  useEffect(() => {
+    const q = query(collection(db, 'streaks'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => {
+        const data = docItem.data();
+        const allDates = Array.isArray(data.dates) ? data.dates : [];
+        const monthDates = allDates.filter((d) => d.startsWith(currentMonthKey));
+        return {
+          id: docItem.id,
+          name: data.handle || docItem.id,
+          avatar: (data.handle || '?').replace('@', '').charAt(0).toUpperCase(),
+          mensal: monthDates.length * 10,
+          geral: allDates.length * 10,
+        };
+      });
+      setRankingData(rows);
+    });
+    return () => unsubscribe();
+  }, [currentMonthKey]);
+
+  const membersRanking = [...rankingData].sort(
+    (a, b) => b[rankingMode] - a[rankingMode]
+  );
 
   const badges = [
     { id: 1, title: 'Explorador da Floresta', desc: 'Iniciou a leitura de Ecos da Floresta', unlocked: true, icon: '🌲' },
@@ -2143,66 +2260,129 @@ export default function App() {
             </div>
           </section>
 
-          {/* SEÇÃO 3: ROTA DA OFENSIVA (CALENDÁRIO JANEIRO 2027) */}
+         {/* SEÇÃO 3: ROTA DA OFENSIVA (TODOS OS MESES DE 2027) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-                <div className="lg:col-span-5 space-y-4">
+            <div className="max-w-7xl mx-auto px-6 space-y-10">
+              {/* Cabeçalho e Regras */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <div className="lg:col-span-7 space-y-4">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
-                    <Flame className="w-3.5 h-3.5 text-blue-600" /> Rota da Ofensiva
+                    <Flame className="w-3.5 h-3.5 text-blue-600" /> Desafio 2027
                   </div>
-                  <h2 className="text-3xl font-bold font-serif italic text-slate-900 tracking-tight">
-                    Calendário de Janeiro 2027
+                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                    Rota da Ofensiva 2027
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Clique em qualquer dia do calendário para registrar sua presença de leitura no site. Cada dia registrado fica destacado em <strong className="text-blue-600">azul</strong>!
+                    Assistiu à live, comentou na comunidade ou abriu o site para acompanhar os clubes? Registre sua presença na <strong>Rota da Ofensiva</strong> no dia de hoje e ganhe <strong>+10 pontos</strong> para subir no ranking!
                   </p>
-                  <div className="flex flex-wrap gap-3 pt-2">
-                    <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
-                      <p className="text-xs text-blue-700 font-medium">Dias registrados</p>
-                      <p className="text-2xl font-bold text-blue-700">{streakDays} dias</p>
+
+                  {/* Campo do @ do usuário */}
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                    <div className="flex-1">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                        Seu @ (Instagram ou Twitch) para pontuar no ranking
+                      </label>
+                      <input
+                        type="text"
+                        value={streakHandle}
+                        onChange={(e) => setStreakHandle(e.target.value)}
+                        placeholder="Ex: @seuuser"
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                      />
                     </div>
-                    <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3">
-                      <p className="text-xs text-[#07244b] font-medium">Seus pontos</p>
-                      <p className="text-2xl font-bold text-[#07244b]">{points} pts</p>
+                    <div className="flex gap-3 shrink-0">
+                      <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2 text-center">
+                        <p className="text-[10px] text-blue-700 font-bold uppercase">Dias</p>
+                        <p className="text-xl font-bold text-blue-700">{checkedDates2027.length}</p>
+                      </div>
+                      <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2 text-center">
+                        <p className="text-[10px] text-[#07244b] font-bold uppercase">Seus pts</p>
+                        <p className="text-xl font-bold text-[#07244b]">{checkedDates2027.length * 10}</p>
+                      </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="lg:col-span-7">
-                  <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                      <h3 className="font-bold text-lg text-slate-900">Janeiro 2027</h3>
-                      <div className="flex items-center gap-3 text-xs text-slate-500">
-                        <span className="inline-flex items-center gap-1.5">
-                          <span className="w-3 h-3 rounded-full bg-blue-600 inline-block" /> Presença registrada
-                        </span>
-                      </div>
-                    </div>
+                {/* Card de Regras */}
+                <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
+                  <h3 className="font-serif italic font-bold text-xl">
+                    Como funciona a Rota da Ofensiva
+                  </h3>
+                  <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
+                    <li>
+                      Cada dia marcado vale <strong>+10 pontos</strong> no Ranking Mensal e Geral.
+                    </li>
+                    <li>
+                      Você só pode marcar o <strong>dia de hoje</strong>, entre <strong>00h00 e 23h59</strong>.
+                    </li>
+                    <li>
+                      <strong>Dias futuros</strong> ficam bloqueados até chegarem.
+                    </li>
+                    <li>
+                      <strong>Dias passados</strong> são encerrados à meia-noite e não podem ser marcados depois.
+                    </li>
+                  </ul>
+                  <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+                    <span className="bg-blue-600 text-white px-2.5 py-1 rounded-full">Azul = Marcado</span>
+                    <span className="bg-[#5ce1e6] text-[#07244b] px-2.5 py-1 rounded-full">Ciano = Hoje (liberado)</span>
+                    <span className="bg-white/15 text-white/80 px-2.5 py-1 rounded-full">Cinza = Bloqueado</span>
+                  </div>
+                </div>
+              </div>
 
-                    <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500 mb-2">
+              {/* Grade de todos os meses de 2027 (role para baixo) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {MONTHS_2027.map((month) => (
+                  <div
+                    key={month.name}
+                    className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm"
+                  >
+                    <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">
+                      {month.name}
+                    </h3>
+
+                    <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2">
                       {WEEKDAYS.map((wd) => (
-                        <div key={wd} className="py-1">{wd}</div>
+                        <div key={wd}>{wd}</div>
                       ))}
                     </div>
 
-                    <div className="grid grid-cols-7 gap-2">
-                      {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => (
-                        <div key={`empty-${i}`} className="h-11" />
+                    <div className="grid grid-cols-7 gap-1.5">
+                      {Array.from({ length: month.startWeekday }).map((_, i) => (
+                        <div key={`empty-${month.monthIndex}-${i}`} className="h-9" />
                       ))}
 
-                      {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
+                      {Array.from({ length: month.days }).map((_, i) => {
                         const day = i + 1;
-                        const isChecked = checkedDaysJan2027.includes(day);
+                        const dateKey = getDateKey(2027, month.monthIndex, day);
+                        const isChecked = checkedDates2027.includes(dateKey);
+                        const status = getDayStatus2027(month.monthIndex, day);
+
+                        let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+                        if (isChecked) {
+                          btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
+                        } else if (status === 'today') {
+                          btnStyle =
+                            'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold ring-2 ring-[#5ce1e6]/50 hover:bg-[#49cdd2] cursor-pointer';
+                        } else if (status === 'past') {
+                          btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
+                        }
+
                         return (
                           <button
                             key={day}
-                            onClick={() => handleToggleDay(day)}
-                            className={`h-11 rounded-xl font-semibold text-sm transition flex items-center justify-center ${
+                            type="button"
+                            onClick={() => handleMarkStreakDay(month.monthIndex, day)}
+                            className={`h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${btnStyle}`}
+                            title={
                               isChecked
-                                ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
-                                : 'bg-white text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-blue-50'
-                            }`}
+                                ? 'Presença registrada (+10 pts)'
+                                : status === 'today'
+                                ? 'Clique para marcar o dia de hoje (+10 pts)'
+                                : status === 'past'
+                                ? 'Dia encerrado'
+                                : 'Dia bloqueado (ainda não chegou)'
+                            }
                           >
                             {day}
                           </button>
@@ -2210,7 +2390,7 @@ export default function App() {
                       })}
                     </div>
                   </div>
-                </div>
+                ))}
               </div>
             </div>
           </section>
@@ -2530,7 +2710,11 @@ export default function App() {
                 </div>
 
                 <div className="space-y-3">
-                  {membersRanking.map((m, idx) => (
+                  {membersRanking.length === 0 ? (
+                    <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
+                      O ranking está zerado para 2027! Marque sua presença na <strong>Rota da Ofensiva</strong> a partir de 01/01 para pontuar.
+                    </div>
+                  ) : membersRanking.map((m, idx) => (
                     <div key={m.name} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
                       <div className="flex items-center gap-3">
                         <span className="w-6 text-center font-bold text-sm text-slate-400">#{idx + 1}</span>
