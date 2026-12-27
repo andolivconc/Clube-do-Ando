@@ -18,6 +18,7 @@ import {
   BookOpen,
   Heart,
   Users,
+  Trash2,
 } from 'lucide-react';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -295,6 +296,7 @@ export default function App() {
   const [newPostHandle, setNewPostHandle] = useState('');
   const [newPostText, setNewPostText] = useState('');
   const [newPostSpoiler, setNewPostSpoiler] = useState(false);
+  const [postToDelete, setPostToDelete] = useState(null);
 
   useEffect(() => {
     try {
@@ -411,6 +413,18 @@ export default function App() {
     triggerBotAlert('Seu comentário foi publicado na comunidade!');
   };
 
+  const handleDeletePost = () => {
+    if (!postToDelete) return;
+    setPosts((prev) => prev.filter((post) => post.id !== postToDelete.id));
+    setRevealedSpoilers((prev) => {
+      const updated = { ...prev };
+      delete updated[postToDelete.id];
+      return updated;
+    });
+    setPostToDelete(null);
+    triggerBotAlert('Comentário removido da comunidade.');
+  };
+
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
       {/* Notificação */}
@@ -461,7 +475,40 @@ export default function App() {
           </div>
         </div>
       )}
-
+{/* Modal Confirmar Exclusão de Comentário */}
+      {postToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-center space-y-4">
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
+                Apagar comentário?
+              </h3>
+              <p className="text-sm text-slate-600">
+                Tem certeza que deseja excluir o comentário de <strong>{postToDelete.author}</strong>? Essa ação não pode ser desfeita.
+              </p>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setPostToDelete(null)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleDeletePost}
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Apagar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Modal Adicionar Livro Lido */}
       {showAddBook && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1068,11 +1115,21 @@ export default function App() {
                               </p>
                             </div>
                           </div>
-                          {post.spoiler && (
-                            <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
-                              Spoiler
-                            </span>
-                          )}
+                         <div className="flex items-center gap-2">
+                            {post.spoiler && (
+                              <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                                Spoiler
+                              </span>
+                            )}
+                            <button
+                             onClick={() => setPostToDelete(post)}
+                              title="Apagar comentário"
+                              aria-label="Apagar comentário"
+                              className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </div>
 
                         {isHidden ? (
