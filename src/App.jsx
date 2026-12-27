@@ -2095,16 +2095,150 @@ export default function App() {
             </div>
           </section>
 
-         const shelfRef = useRef(null);
-  const eventsShelfRef = useRef(null);
+       {/* SEÇÃO 1.9: PRÓXIMOS EVENTOS DA COMUNIDADE (ESTILO #FAMÍLIADOANDO) */}
+          <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                {/* Lado Esquerdo: Quadrado Azul Explicativo */}
+                <div className="lg:col-span-4 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-6 shadow-md">
+                  <div className="space-y-3">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                      <Calendar className="w-3 h-3" /> Eventos
+                    </span>
+                    <h2 className="font-serif italic font-bold text-2xl leading-snug">
+                      Agenda da Comunidade
+                    </h2>
+                    <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                      Acompanhar os eventos da comunidade é o melhor jeito de não perder nenhuma discussão de livro, sprint exclusivo do Catarse ou encontro especial em Aracaju e no Meet.
+                    </p>
+                    <p className="text-xs text-white/80 leading-relaxed">
+                      Os cards ao lado são <strong>somente eventos</strong> e somem automaticamente assim que a data passa. Para ver também as lives da semana, acesse o cronograma completo!
+                    </p>
+                  </div>
 
-  const scrollEventsShelf = (direction) => {
-    if (!eventsShelfRef.current) return;
-    eventsShelfRef.current.scrollBy({
-      left: direction === 'left' ? -260 : 260,
-      behavior: 'smooth',
-    });
-  };
+                  <div className="space-y-2.5 pt-5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('cronograma')}
+                      className="block w-full text-center bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-xs uppercase tracking-wider py-2.5 rounded-full transition shadow-sm"
+                    >
+                      Ver cronograma completo
+                    </button>
+                  </div>
+                </div>
+
+                {/* Lado Direito: Carrossel Horizontal de Cards Verticais (só eventos) */}
+                <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between min-w-0">
+                  {(() => {
+                    const upcomingEventos = Object.entries(SCHEDULE_JAN_2027)
+                      .filter(([day]) => !isPastJan2027(day))
+                      .sort(([a], [b]) => Number(a) - Number(b))
+                      .flatMap(([day, events]) =>
+                        events
+                          .filter((ev) => ev.type === 'evento')
+                          .map((ev, idx) => ({ day, idx, ...ev }))
+                      );
+
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+                          <div>
+                            <p className="text-sm font-bold text-[#07244b]">
+                              Próximos eventos de Janeiro 2027
+                            </p>
+                            <p className="text-xs text-slate-500">
+                              Use as setas ao lado para ver todos os eventos do mês.
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold bg-purple-100 text-purple-900 px-3 py-1 rounded-full mr-1">
+                              {upcomingEventos.length}{' '}
+                              {upcomingEventos.length === 1 ? 'evento' : 'eventos'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => scrollEventsShelf('left')}
+                              aria-label="Evento anterior"
+                              className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
+                            >
+                              <ChevronLeft className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => scrollEventsShelf('right')}
+                              aria-label="Próximo evento"
+                              className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
+                            >
+                              <ChevronRight className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        {upcomingEventos.length === 0 ? (
+                          <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <Calendar className="w-6 h-6 text-[#07244b]/40 mb-2" />
+                            <p className="text-sm font-semibold text-slate-600">
+                              Todos os eventos de Janeiro já aconteceram.
+                            </p>
+                            <p className="text-xs text-slate-400 mt-1">
+                              Em breve publicaremos a próxima agenda!
+                            </p>
+                          </div>
+                        ) : (
+                          <div
+                            ref={eventsShelfRef}
+                            className="flex gap-3.5 overflow-x-auto pb-2 scroll-smooth"
+                          >
+                            {upcomingEventos.map((item) => {
+                              const imgKey = `ev-img-${item.day}-${item.idx}`;
+                              return (
+                                <div
+                                  key={imgKey}
+                                  className="w-40 sm:w-44 shrink-0 bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:border-[#5ce1e6] transition"
+                                >
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full mb-2.5">
+                                    {item.day} JAN
+                                  </span>
+
+                                  <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-purple-700 via-purple-600 to-[#07244b] text-white flex items-center justify-center mb-2.5 shadow-sm">
+                                    {item.imageUrl && !brokenImages[imgKey] ? (
+                                      <img
+                                        src={item.imageUrl}
+                                        alt={item.title}
+                                        onError={() =>
+                                          setBrokenImages((prev) => ({
+                                            ...prev,
+                                            [imgKey]: true,
+                                          }))
+                                        }
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <Calendar className="w-8 h-8 text-white/75" />
+                                    )}
+                                  </div>
+
+                                  <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-2 w-full">
+                                    {item.title}
+                                  </p>
+                                  {item.time && (
+                                    <p className="text-[10px] text-slate-500 mt-1 line-clamp-1 w-full">
+                                      {item.time}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+              </div>
+            </div>
+          </section>
           
           {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
           <section className="bg-slate-100 text-slate-900 py-16">
