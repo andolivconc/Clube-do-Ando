@@ -41,7 +41,7 @@ import {
 } from 'lucide-react';
 
 // TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
-const ADMIN_PASSWORD = 'admin2027';
+const ADMIN_PASSWORD = 'Ad10@Lh03#18';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
 
@@ -334,7 +334,7 @@ const PARTICIPANTS = [
     id: 'andrey-oliveira',
     name: 'Andrey Oliveira',
     handle: '@andolivconc',
-    password: '1234',
+    password: '1018',
     photoUrl: '/foto-andrey.jpg',
     mainClub: 'Clube do Ando',
     clubs: ['Clube Leituras Nacionais', 'Clube Entre Linhas', 'Clube Intergaláctico'],
@@ -350,7 +350,7 @@ const PARTICIPANTS = [
     id: 'ellen-gallotti',
     name: 'Ellen Gallotti',
     handle: '@psi.gallotti',
-    password: '1234',
+    password: '2530',
     photoUrl: '/foto-ellen-gallotti.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -365,7 +365,7 @@ const PARTICIPANTS = [
     id: 'rayanne-barros',
     name: 'Rayanne Barros',
     handle: '@_rayannebarros',
-    password: '1234',
+    password: '5060',
     photoUrl: '/foto-rayanne-barros.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -380,7 +380,7 @@ const PARTICIPANTS = [
     id: 'ivone-dantas',
     name: 'Ivone Dantas',
     handle: '@draivonedantas',
-    password: '1234',
+    password: '7414',
     photoUrl: '/foto-ivone-dantas.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -395,7 +395,7 @@ const PARTICIPANTS = [
     id: 'thais-cardoso',
     name: 'Thais Cardoso',
     handle: '@_thacardosoo',
-    password: '1234',
+    password: '3325',
     photoUrl: '/foto-thais-cardoso.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -410,7 +410,7 @@ const PARTICIPANTS = [
     id: 'vanessa-lavigne',
     name: 'Vanessa Lavigne',
     handle: '@nessa_lavigne',
-    password: '1234',
+    password: '5963',
     photoUrl: '/foto-vanessa-lavigne.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -425,7 +425,7 @@ const PARTICIPANTS = [
     id: 'larissa-bomfim',
     name: 'Larissa Bomfim',
     handle: '@larissabomfiim',
-    password: '1234',
+    password: '1020',
     photoUrl: '/foto-larissa-bomfim.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -440,7 +440,7 @@ const PARTICIPANTS = [
     id: 'julya-santana',
     name: 'Julya Santana',
     handle: '@julyamariia',
-    password: '1234',
+    password: '7852',
     photoUrl: '/foto-julya-santana.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -455,7 +455,7 @@ const PARTICIPANTS = [
     id: 'julia-souto',
     name: 'Júlia Souto',
     handle: '@juliasoutof',
-    password: '1234',
+    password: '4125',
     photoUrl: '/foto-julia-souto.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
@@ -470,7 +470,7 @@ const PARTICIPANTS = [
     id: 'isabella-poloniski',
     name: 'Isabella Poloniski',
     handle: '@isa_poloniski',
-    password: '1234',
+    password: '3962',
     platform: 'twitch',
     photoUrl: '/foto-isa-poloniski.jpg',
     mainClub: 'Clube do Ando',
@@ -483,6 +483,90 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'ana-duarte',
+    name: 'Ana Duarte',
+    handle: '@anacduarte29',
+    password: '3558',
+    photoUrl: '/foto-ana-duarte.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '16/03/2023',
+    favBook: 'O menino, a toupeira, a raposa e o cavalo',
+    favCharacter: 'não decidido',
+    favGenre: 'Ficção histórica',
+    favAuthor: 'Maurício Gomyde',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'denise-ferreira',
+    name: 'Denise Ferreira',
+    handle: '@brisadmf',
+    password: '9632',
+    platform: 'twitch',
+    photoUrl: '/foto-denise-ferreira.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
+    joinDate: '03/01/2024',
+    favBook: 'Triste fim de Policarpo Quaresma',
+    favCharacter: 'Policarpo Quaresma',
+    favGenre: 'Ficção histórica',
+    favAuthor: 'Lima Barreto',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'marcos-souza',
+    name: 'Marcos Souza',
+    handle: '@marxyan',
+    password: '8523',
+    platform: 'twitch',
+    photoUrl: '/foto-marcos-souza.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando', 'Clube Intergaláctico'],
+    joinDate: '06/02/2024',
+    favBook: 'Morte em Veneza',
+    favCharacter: 'Orfeu, de "Sal", da Letícia Wierzchowski',
+    favGenre: 'Drama Contemporâneo',
+    favAuthor: 'Michael Löwi',
+    stickers: [],
+    stamps: [],
+  },
+   {
+    id: 'lucimary-leite',
+    name: 'Lucimary Leite',
+    handle: '@xclans',
+    password: '9842',
+    platform: 'twitch',
+    photoUrl: '/foto-lucimary-leite.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '14/02/2026',
+    favBook: 'Misery',
+    favCharacter: 'Conde de Monte-Cristo',
+    favGenre: 'Suspense',
+    favAuthor: 'Cassandra Clare',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'allan-emanuel',
+    name: 'Allan Emanuel',
+    handle: '@babypuppet_real123',
+    password: '9317',
+    platform: 'twitch',
+    photoUrl: '/foto-allan-emanuel.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '01/08/2024',
+    favBook: 'Jardim secreto',
+    favCharacter: 'Miss Marple',
+    favGenre: 'Ficção de Cura',
+    favAuthor: 'Lucinda Riley',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
@@ -490,6 +574,116 @@ const CLUB_FILTERS = [
   { id: 'Clube Entre Linhas', name: 'Clube Entre Linhas', logo: '/logo-entre-linhas.jpg', fallback: 'EL' },
   { id: 'Clube Leituras Nacionais', name: 'Clube Leituras Nacionais', logo: '/logo-leituras-nacionais.jpg', fallback: 'LN' },
   { id: 'Clube Intergaláctico', name: 'Clube Intergaláctico', logo: '/logo-clube-intergalactico.jpg', fallback: 'CI' },
+];
+
+const CLUB_CARDS = [
+  {
+    id: 'clube-do-ando',
+    name: 'Clube do Ando',
+    description:
+      'Para qualquer pessoa no mundo que fale português conseguir participar e ter uma comunidade literária.',
+    image: '/logo-clube-do-ando.jpg',
+    cardClass: 'border-blue-500/40 bg-blue-950/20',
+    buttonClass: 'bg-blue-600 hover:bg-blue-500 text-white',
+    ctaLabel: 'Quero entrar',
+    ctaUrl: FORM_URL,
+    disabled: false,
+    catalogId: 'catalogo-clube-do-ando',
+  },
+  {
+    id: 'clube-intergalactico',
+    name: 'Clube Intergaláctico',
+    description:
+      'Exclusivo para os apoiadores do Catarse do Clube do Ando.',
+    image: '/logo-clube-intergalactico.jpg',
+    cardClass: 'border-sky-500/40 bg-sky-950/20',
+    buttonClass: 'bg-sky-600 hover:bg-sky-500 text-white',
+    ctaLabel: 'Apoiar no Catarse',
+    ctaUrl: 'https://www.catarse.com.br/andolivconc',
+    disabled: false,
+    catalogId: 'catalogo-clube-intergalactico',
+  },
+  {
+    id: 'clube-leituras-nacionais',
+    name: 'Clube Leituras Nacionais',
+    description:
+      'Para qualquer pessoa falante de português poder se debruçar em leituras nacionais, com encontros presenciais em Aracaju e encontros virtuais pelo Google Meet.',
+    image: '/logo-leituras-nacionais.jpg',
+    cardClass: 'border-purple-500/40 bg-purple-950/20',
+    buttonClass: 'bg-purple-600 hover:bg-purple-500 text-white',
+    ctaLabel: 'Quero entrar',
+    ctaUrl: FORM_URL,
+    disabled: false,
+    catalogId: 'catalogo-clube-leituras-nacionais',
+  },
+  {
+    id: 'clube-entre-linhas',
+    name: 'Clube Entre Linhas',
+    description:
+      'Um clube exclusivo e itinerante em Aracaju, Sergipe.',
+    image: '/logo-entre-linhas.jpg',
+    cardClass: 'border-amber-500/40 bg-amber-950/20',
+    buttonClass: 'bg-red-600/80 text-white cursor-not-allowed',
+    ctaLabel: 'Sem vagas no momento',
+    ctaUrl: null,
+    disabled: true,
+    catalogId: 'catalogo-clube-entre-linhas',
+  },
+];
+
+const CLUB_CATALOGS = [
+  {
+    id: 'catalogo-clube-do-ando',
+    clubName: 'Clube do Ando',
+    accentClass: 'border-blue-500/40 text-blue-300',
+    books: [
+      {
+        title: 'Ecos da Floresta',
+        author: 'Liz Moore',
+        month: 'Janeiro/2027',
+        cover: '/capa-ecos-da-floresta.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-intergalactico',
+    clubName: 'Clube Intergaláctico',
+    accentClass: 'border-sky-500/40 text-sky-300',
+    books: [
+      {
+        title: 'O Enigma do Quarto 622',
+        author: 'Joël Dicker',
+        month: 'Janeiro/2027',
+        cover: '/capa-quarto-622.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-leituras-nacionais',
+    clubName: 'Clube Leituras Nacionais',
+    accentClass: 'border-purple-500/40 text-purple-300',
+    books: [
+      {
+        title: 'Os 12 Signos de Valentina',
+        author: 'Ray Tavares',
+        month: 'Janeiro/2027',
+        cover: '/capa-12-signos-valentina.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-entre-linhas',
+    clubName: 'Clube Entre Linhas',
+    accentClass: 'border-amber-500/40 text-amber-300',
+    books: [
+      {
+        title: 'Um Romance Atípico',
+        author: 'Elle Mcnicoll',
+        month: 'Janeiro/2027',
+        cover: '/capa-um-romance-atipico.jpg',
+      },
+    ],
+  },
 ];
 
 const CLUB_CARD_THEMES = {
@@ -550,6 +744,16 @@ export default function App() {
     return VALID_TABS.includes(hash) ? hash : 'inicio';
   });
 
+  const scrollToSection = (sectionId) => {
+  setActiveTab('inicio');
+  setTimeout(() => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, 80);
+};
+  
   useEffect(() => {
     if (activeTab === 'inicio') {
       window.history.replaceState(null, '', window.location.pathname);
@@ -587,6 +791,25 @@ export default function App() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
+
+  // Participantes extras cadastrados via site (Admin)
+  const [extraParticipants, setExtraParticipants] = useState([]);
+  const [showAddMember, setShowAddMember] = useState(false);
+  const [memberAdminPass, setMemberAdminPass] = useState('');
+  const [memberAdminError, setMemberAdminError] = useState('');
+  const [newMember, setNewMember] = useState({
+    name: '',
+    handle: '',
+    password: '',
+    platform: 'instagram',
+    photoUrl: '',
+    mainClub: 'Clube do Ando',
+    joinDate: '',
+    favBook: '',
+    favCharacter: '',
+    favGenre: '',
+    favAuthor: '',
+  });
 
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
@@ -705,6 +928,20 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const q = query(collection(db, 'participants'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setExtraParticipants(rows);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const allParticipants = [...PARTICIPANTS, ...extraParticipants];
+
   const currentMonthKey = (() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -720,7 +957,7 @@ export default function App() {
         p.reviewBook &&
         (p.authorId === participantId ||
           (p.handle &&
-            PARTICIPANTS.find((pt) => pt.id === participantId)?.handle === p.handle))
+            allParticipants.find((pt) => pt.id === participantId)?.handle === p.handle))
     );
 
     const history = [];
@@ -761,7 +998,7 @@ export default function App() {
     return { total, mensal, history, allDates };
   };
 
-  const membersRanking = PARTICIPANTS.map((p) => {
+ const membersRanking = allParticipants.map((p) => {
     const stats = getParticipantPointsDetails(p.id);
     return {
       id: p.id,
@@ -815,7 +1052,7 @@ export default function App() {
   const filterMembers = (search) => {
     const term = search.trim().toLowerCase();
     if (!term) return [];
-    return PARTICIPANTS.filter(
+   return allParticipants.filter(
       (p) =>
         p.name.toLowerCase().includes(term) ||
         p.handle.toLowerCase().includes(term)
@@ -1042,8 +1279,63 @@ export default function App() {
       setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
-    } catch {
+   } catch {
       triggerBotAlert('Erro ao apagar. Tente novamente.');
+    }
+  };
+
+  const handleAddMember = async (e) => {
+    e.preventDefault();
+    if (memberAdminPass !== ADMIN_PASSWORD) {
+      setMemberAdminError('Senha de administrador incorreta.');
+      return;
+    }
+    if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
+      setMemberAdminError('Preencha pelo menos Nome, @ e Senha do participante.');
+      return;
+    }
+
+    const cleanHandle = newMember.handle.trim().startsWith('@')
+      ? newMember.handle.trim()
+      : `@${newMember.handle.trim()}`;
+
+    try {
+      await addDoc(collection(db, 'participants'), {
+        name: newMember.name.trim(),
+        handle: cleanHandle,
+        password: newMember.password.trim(),
+        platform: newMember.platform,
+        photoUrl: newMember.photoUrl.trim(),
+        mainClub: newMember.mainClub,
+        clubs: [],
+        joinDate: newMember.joinDate.trim() || 'jan/2027',
+        favBook: newMember.favBook.trim() || 'A preencher',
+        favCharacter: newMember.favCharacter.trim() || 'A preencher',
+        favGenre: newMember.favGenre.trim() || 'A preencher',
+        favAuthor: newMember.favAuthor.trim() || 'A preencher',
+        stickers: [],
+        stamps: [],
+      });
+
+      setShowAddMember(false);
+      setMemberAdminPass('');
+      setMemberAdminError('');
+      setNewMember({
+        name: '',
+        handle: '',
+        password: '',
+        platform: 'instagram',
+        photoUrl: '',
+        mainClub: 'Clube do Ando',
+        joinDate: '',
+        favBook: '',
+        favCharacter: '',
+        favGenre: '',
+        favAuthor: '',
+      });
+      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+    } catch {
+      setMemberAdminError('Erro ao salvar no Firestore. Tente novamente.');
     }
   };
 
@@ -1743,11 +2035,166 @@ export default function App() {
                 className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
               />
             </div>
-            <button
+           <button
               type="submit"
               className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
             >
               Salvar na estante
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Cadastrar Participante (Admin) */}
+      {showAddMember && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleAddMember}
+            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-3"
+          >
+            <button
+              type="button"
+              onClick={() => setShowAddMember(false)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+              Cadastrar participante
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-600">Nome *</label>
+                <input
+                  required
+                  value={newMember.name}
+                  onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">@ do perfil *</label>
+                <input
+                  required
+                  placeholder="@usuario"
+                  value={newMember.handle}
+                  onChange={(e) => setNewMember({ ...newMember, handle: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Senha da Rota *</label>
+                <input
+                  required
+                  placeholder="Ex: 1234"
+                  value={newMember.password}
+                  onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Clube Principal</label>
+                <select
+                  value={newMember.mainClub}
+                  onChange={(e) => setNewMember({ ...newMember, mainClub: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white"
+                >
+                  <option value="Clube do Ando">Clube do Ando</option>
+                  <option value="Clube Entre Linhas">Clube Entre Linhas</option>
+                  <option value="Clube Leituras Nacionais">Clube Leituras Nacionais</option>
+                  <option value="Clube Intergaláctico">Clube Intergaláctico</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Rede social</label>
+                <select
+                  value={newMember.platform}
+                  onChange={(e) => setNewMember({ ...newMember, platform: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white"
+                >
+                  <option value="instagram">Instagram</option>
+                  <option value="twitch">Twitch</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Data de entrada</label>
+                <input
+                  placeholder="Ex: jan/2027"
+                  value={newMember.joinDate}
+                  onChange={(e) => setNewMember({ ...newMember, joinDate: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="font-bold text-slate-600">Link da foto (opcional)</label>
+                <input
+                  placeholder="https://... ou /foto-nome.jpg"
+                  value={newMember.photoUrl}
+                  onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Livro favorito</label>
+                <input
+                  value={newMember.favBook}
+                  onChange={(e) => setNewMember({ ...newMember, favBook: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Autor(a) favorito(a)</label>
+                <input
+                  value={newMember.favAuthor}
+                  onChange={(e) => setNewMember({ ...newMember, favAuthor: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Personagem favorito</label>
+                <input
+                  value={newMember.favCharacter}
+                  onChange={(e) => setNewMember({ ...newMember, favCharacter: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Gênero literário</label>
+                <input
+                  value={newMember.favGenre}
+                  onChange={(e) => setNewMember({ ...newMember, favGenre: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100">
+              <label className="block text-xs font-bold text-rose-700 mb-1">
+                Senha do Administrador *
+              </label>
+              <input
+                type="password"
+                required
+                value={memberAdminPass}
+                onChange={(e) => {
+                  setMemberAdminPass(e.target.value);
+                  setMemberAdminError('');
+                }}
+                placeholder="Digite a senha de administrador"
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+              />
+              {memberAdminError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1">{memberAdminError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Salvar participante
             </button>
           </form>
         </div>
@@ -1847,37 +2294,46 @@ export default function App() {
                 <ChevronDown className={`w-4 h-4 transition-transform ${clubsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              {clubsMenuOpen && (
+             {clubsMenuOpen && (
                 <div className="absolute right-0 mt-3 w-72 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
-                  {CLUBS_DROPDOWN.map((club) => (
-                    <a
-                      key={club.id}
-                      href={club.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setClubsMenuOpen(false)}
-                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
-                    >
-                      <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 ring-1 ring-[#07244b]/15">
-                        {!brokenImages[`nav-${club.id}`] ? (
-                          <img
-                            src={club.logo}
-                            alt={club.name}
-                            onError={() =>
-                              setBrokenImages((prev) => ({ ...prev, [`nav-${club.id}`]: true }))
-                            }
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <span className="font-serif italic font-bold text-xs">{club.fallback}</span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-bold text-sm text-[#07244b] truncate">{club.name}</p>
-                        <p className="text-xs text-slate-500 truncate">{club.subtitle}</p>
-                      </div>
-                    </a>
-                  ))}
+                  {CLUBS_DROPDOWN.map((club) => {
+                    const targetId =
+                      club.id === 'entre-linhas'
+                        ? 'clube-entre-linhas'
+                        : club.id === 'leituras-nacionais'
+                        ? 'clube-leituras-nacionais'
+                        : club.id;
+                    return (
+                      <button
+                        key={club.id}
+                        type="button"
+                        onClick={() => {
+                          setClubsMenuOpen(false);
+                          scrollToSection(targetId);
+                        }}
+                        className="w-full text-left flex items-center gap-3 px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                      >
+                        <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 ring-1 ring-[#07244b]/15">
+                          {!brokenImages[`nav-${club.id}`] ? (
+                            <img
+                              src={club.logo}
+                              alt={club.name}
+                              onError={() =>
+                                setBrokenImages((prev) => ({ ...prev, [`nav-${club.id}`]: true }))
+                              }
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="font-serif italic font-bold text-xs">{club.fallback}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-bold text-sm text-[#07244b] truncate">{club.name}</p>
+                          <p className="text-xs text-slate-500 truncate">{club.subtitle}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -1999,35 +2455,44 @@ export default function App() {
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Clubes</p>
-              {CLUBS_DROPDOWN.map((club) => (
-                <a
-                  key={club.id}
-                  href={club.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-2.5 py-1"
-                >
-                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                    {!brokenImages[`mnav-${club.id}`] ? (
-                      <img
-                        src={club.logo}
-                        alt={club.name}
-                        onError={() =>
-                          setBrokenImages((prev) => ({ ...prev, [`mnav-${club.id}`]: true }))
-                        }
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span className="font-serif italic font-bold text-[10px]">{club.fallback}</span>
-                    )}
-                  </div>
-                  <div>
-                    <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
-                    <p className="text-xs text-slate-500">{club.subtitle}</p>
-                  </div>
-                </a>
-              ))}
+              {CLUBS_DROPDOWN.map((club) => {
+                const targetId =
+                  club.id === 'entre-linhas'
+                    ? 'clube-entre-linhas'
+                    : club.id === 'leituras-nacionais'
+                    ? 'clube-leituras-nacionais'
+                    : club.id;
+                return (
+                  <button
+                    key={club.id}
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      scrollToSection(targetId);
+                    }}
+                    className="w-full text-left flex items-center gap-2.5 py-1"
+                  >
+                    <div className="w-8 h-8 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                      {!brokenImages[`mnav-${club.id}`] ? (
+                        <img
+                          src={club.logo}
+                          alt={club.name}
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [`mnav-${club.id}`]: true }))
+                          }
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="font-serif italic font-bold text-[10px]">{club.fallback}</span>
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
+                      <p className="text-xs text-slate-500">{club.subtitle}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
@@ -2230,6 +2695,61 @@ export default function App() {
             </div>
           </section>
 
+{/* 4 QUADRADOS DOS CLUBES */}
+          <section className="bg-[#07244b] border-b border-white/10 py-14">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                {CLUB_CARDS.map((club) => (
+                  <div
+                    key={club.id}
+                    id={club.id}
+                    className={`flex flex-col rounded-3xl border p-5 scroll-mt-24 transition shadow-lg ${club.cardClass}`}
+                  >
+                    <div className="w-full h-44 rounded-2xl overflow-hidden mb-4 bg-black/30">
+                      <img
+                        src={club.image}
+                        alt={club.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+
+                    <h3 className="font-serif italic font-bold text-xl text-white mb-2">
+                      {club.name}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-white/85 leading-relaxed mb-5 flex-1">
+                      {club.description}
+                    </p>
+
+                    {club.disabled ? (
+                      <div
+                        className={`w-full text-center text-xs sm:text-sm font-bold py-2.5 px-4 rounded-full mb-2.5 ${club.buttonClass}`}
+                      >
+                        {club.ctaLabel}
+                      </div>
+                    ) : (
+                      <a
+                        href={club.ctaUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`w-full text-center text-xs sm:text-sm font-bold py-2.5 px-4 rounded-full mb-2.5 transition ${club.buttonClass}`}
+                      >
+                        {club.ctaLabel}
+                      </a>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(club.catalogId)}
+                      className="w-full text-center text-xs font-semibold py-2 px-4 rounded-full border border-white/25 text-white hover:bg-white/10 transition"
+                    >
+                      Veja o catálogo
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
           {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
@@ -2242,13 +2762,13 @@ export default function App() {
                         Clique em Carteirinha para conferir o perfil literário e os pontos de cada membro.
                       </p>
                     </div>
-                    <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
-                      {PARTICIPANTS.length} membros
+                   <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
+                      {allParticipants.length} membros
                     </span>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
-                    {[...PARTICIPANTS]
+                    {[...allParticipants]
                       .reverse()
                       .slice(0, 5)
                       .map((p) => (
@@ -2450,71 +2970,52 @@ export default function App() {
             </div>
           </section>
 
-          {/* LIVROS LIDOS COM O CLUBE */}
+          {/* LIVROS LIDOS COM O CLUBE (4 CATÁLOGOS SEPARADOS) */}
           <section className="bg-slate-100 text-slate-900 py-16">
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-                <div>
-                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
-                    Livros lidos com o clube
-                  </h2>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Veja o que já lemos, do mais recente ao primeiro livro.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setShowAddBook(true)}
-                    className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-2 rounded-full transition shadow-sm mr-2"
-                  >
-                    <Plus className="w-3.5 h-3.5" /> Adicionar livro
-                  </button>
-                  <button
-                    onClick={() => scrollShelf('left')}
-                    className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => scrollShelf('right')}
-                    className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-
-              <div ref={shelfRef} className="flex gap-5 overflow-x-auto pb-4 scroll-smooth">
-                {readBooks.map((book) => (
-                  <div key={book.id} className="w-40 sm:w-44 shrink-0 flex flex-col">
-                    {book.coverUrl ? (
-                      <img src={book.coverUrl} alt={book.title} className="w-full h-60 object-cover rounded-lg shadow-md" />
-                    ) : (
-                      <div
-                        className={`w-full h-60 rounded-lg shadow-md bg-gradient-to-br ${book.color} text-white p-4 flex flex-col justify-between`}
-                      >
-                        <span className="text-[10px] uppercase tracking-wider text-white/75">
-                          #ClubeDoAndo
-                        </span>
-                        <div>
-                          <p className="font-serif italic font-bold text-base leading-snug">
-                            {book.title}
-                          </p>
-                          <p className="text-[11px] text-white/80 mt-1">{book.author}</p>
-                        </div>
-                      </div>
-                    )}
-                    <div className="h-1 bg-[#07244b] w-full mt-2 rounded-full" />
-                    <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
-                      {book.title}
-                    </p>
-                    <p className="text-[11px] text-slate-600 mt-0.5">
-                      {book.month} {book.tag}
+            <div className="max-w-7xl mx-auto px-6 space-y-12">
+              {CLUB_CATALOGS.map((catalog) => (
+                <div key={catalog.id} id={catalog.id} className="scroll-mt-24">
+                  <div className="mb-5">
+                    <h2 className="text-2xl sm:text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                      Livros lidos com o {catalog.clubName}
+                    </h2>
+                    <p className="text-sm text-slate-600 mt-1">
+                      Veja o que já lemos neste clube, do mais recente ao primeiro livro.
                     </p>
                   </div>
-                ))}
-              </div>
+
+                  <div className="flex gap-5 overflow-x-auto pb-4 scroll-smooth">
+                    {catalog.books.map((book, idx) => (
+                      <div key={`${catalog.id}-${idx}`} className="w-40 sm:w-44 shrink-0 flex flex-col">
+                        {book.cover ? (
+                          <img
+                            src={book.cover}
+                            alt={book.title}
+                            className="w-full h-60 object-cover rounded-lg shadow-md"
+                          />
+                        ) : (
+                          <div className="w-full h-60 rounded-lg shadow-md bg-gradient-to-br from-[#07244b] via-blue-900 to-slate-900 text-white p-4 flex flex-col justify-between">
+                            <span className="text-[10px] uppercase tracking-wider text-white/75">
+                              {catalog.clubName}
+                            </span>
+                            <div>
+                              <p className="font-serif italic font-bold text-base leading-snug">
+                                {book.title}
+                              </p>
+                              <p className="text-[11px] text-white/80 mt-1">{book.author}</p>
+                            </div>
+                          </div>
+                        )}
+                        <div className="h-1 bg-[#07244b] w-full mt-2 rounded-full" />
+                        <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
+                          {book.title}
+                        </p>
+                        <p className="text-[11px] text-slate-600 mt-0.5">{book.month}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
 
@@ -3155,7 +3656,7 @@ export default function App() {
 
             {/* ABA PARTICIPANTES (COM "CADASTRE-SE AQUI" + LUPA DE PESQUISA) */}
             {activeTab === 'participantes' && (() => {
-              const orderedParticipants = [...PARTICIPANTS].reverse();
+              const orderedParticipants = [...allParticipants].reverse();
               const byClub = selectedClubFilter
                 ? orderedParticipants.filter(
                     (p) =>
@@ -3204,7 +3705,7 @@ export default function App() {
                         placeholder="Pesquisar participante pelo nome ou @..."
                         className="w-full bg-slate-50 border border-slate-200 rounded-full pl-11 pr-9 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                       />
-                      {participantsSearch && (
+                     {participantsSearch && (
                         <button
                           type="button"
                           onClick={() => setParticipantsSearch('')}
@@ -3215,6 +3716,18 @@ export default function App() {
                         </button>
                       )}
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAddMember(true);
+                        setMemberAdminError('');
+                        setMemberAdminPass('');
+                      }}
+                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-bold px-4 py-2 rounded-full transition shadow-sm"
+                    >
+                      <Lock className="w-3.5 h-3.5" /> + Cadastrar participante (Admin)
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
