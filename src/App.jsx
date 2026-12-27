@@ -1993,6 +1993,17 @@ export default function App() {
                   <p className="text-slate-600 text-sm mt-1">
                     Filtre por clube ou clique em <strong>Carteirinha</strong> para ver o perfil literário completo.
                   </p>
+                  <p className="text-slate-600 text-xs mt-3">
+                    Não tem cadastro?{' '}
+                    <a
+                      href={FORM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-[#07244b] underline underline-offset-4 hover:text-[#0c3a75] transition"
+                    >
+                      Cadastre-se aqui
+                    </a>
+                  </p>
                 </div>
 
                 {/* 4 Quadrados com a logo redonda de cada clube */}
