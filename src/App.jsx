@@ -572,6 +572,7 @@ export default function App() {
   const [showPointsHistory, setShowPointsHistory] = useState(false);
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [selectedClubFilter, setSelectedClubFilter] = useState(null);
+  const [participantsSearch, setParticipantsSearch] = useState('');
 
   // Rota da Ofensiva
   const [streakSearch, setStreakSearch] = useState('');
@@ -583,7 +584,7 @@ export default function App() {
   const [checkedDates2027, setCheckedDates2027] = useState([]);
 
   // Exclusão com senha de Administrador (comentários e respostas)
-  const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'post' | 'reply', post, reply? }
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
@@ -662,7 +663,6 @@ export default function App() {
     } catch {}
   }, [readBooks]);
 
-  // Lista automática de livros disponíveis para resenha (Clubes ativos + estante)
   const availableReviewBooks = (() => {
     const list = [];
     const seen = new Set();
@@ -681,7 +681,6 @@ export default function App() {
     return list;
   })();
 
-  // Firebase Listeners
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -711,7 +710,6 @@ export default function App() {
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   })();
 
-  // Calcula histórico e pontuação total de um participante (Rota + Resenhas)
   const getParticipantPointsDetails = (participantId) => {
     const streakDoc = streaksDocs.find((d) => d.id === participantId);
     const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
@@ -763,7 +761,6 @@ export default function App() {
     return { total, mensal, history, allDates };
   };
 
-  // Monta Ranking dinâmico (Rota da Ofensiva + Resenhas)
   const membersRanking = PARTICIPANTS.map((p) => {
     const stats = getParticipantPointsDetails(p.id);
     return {
@@ -829,7 +826,6 @@ export default function App() {
   const filteredCommentParticipants = filterMembers(commentMemberSearch);
   const filteredReplyParticipants = filterMembers(replyMemberSearch);
 
-  // Verifica se o membro selecionado já resenhou determinado livro
   const hasMemberReviewedBook = (member, bookTitle) => {
     if (!member) return false;
     return posts.some(
@@ -1021,7 +1017,6 @@ export default function App() {
     }
   };
 
-  // Exclusão protegida por senha de administrador
   const handleConfirmAdminDelete = async (e) => {
     e.preventDefault();
     if (!deleteTarget) return;
@@ -1058,6 +1053,140 @@ export default function App() {
     setClubsMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  // Bloco reutilizável da barra de busca da Rota da Ofensiva
+  const renderStreakSearchBox = () => (
+    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+      {!activeStreakUser ? (
+        <div className="relative">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1.5">
+            Pesquisar participante da comunidade
+          </label>
+          <div className="relative">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={streakSearch}
+              onChange={(e) => {
+                setStreakSearch(e.target.value);
+                setStreakDropdownOpen(true);
+              }}
+              onFocus={() => setStreakDropdownOpen(true)}
+              placeholder="Digite seu nome (ex: Vanessa)..."
+              className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+            />
+          </div>
+          {streakDropdownOpen && streakSearch.trim().length > 0 && (
+            <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100">
+              {filteredStreakParticipants.length === 0 ? (
+                <p className="p-3 text-xs text-slate-500 text-center">
+                  Nenhum participante encontrado com "{streakSearch}".
+                </p>
+              ) : (
+                filteredStreakParticipants.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      setPendingParticipant(p);
+                      setPasswordInput('');
+                      setPasswordError('');
+                      setStreakDropdownOpen(false);
+                    }}
+                    className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
+                  >
+                    <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                      {p.photoUrl ? (
+                        <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                      ) : (
+                        <span className="font-serif italic font-bold text-base">
+                          {p.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-[#07244b] truncate">{p.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{p.handle}</p>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
+              {activeStreakUser.photoUrl ? (
+                <img src={activeStreakUser.photoUrl} alt={activeStreakUser.name} className="w-full h-full object-cover" />
+              ) : (
+                <span className="font-serif italic font-bold text-lg">
+                  {activeStreakUser.name.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                Desbloqueado ✓
+              </p>
+              <p className="font-bold text-sm text-[#07244b] truncate">
+                {activeStreakUser.name}{' '}
+                <span className="font-normal text-slate-500">({activeStreakUser.handle})</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl px-3.5 py-1.5 text-center">
+              <p className="text-[10px] text-blue-700 font-bold uppercase">Dias</p>
+              <p className="text-lg font-bold text-blue-700 leading-none">{checkedDates2027.length}</p>
+            </div>
+            <div className="bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5 text-center">
+              <p className="text-[10px] text-[#07244b] font-bold uppercase">Pts</p>
+              <p className="text-lg font-bold text-[#07244b] leading-none">{checkedDates2027.length * 10}</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLockStreak}
+              className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition"
+              title="Trocar participante"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // Bloco reutilizável do card "Como funciona a Rota da Ofensiva"
+  const renderStreakRulesCard = () => (
+    <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
+      <h3 className="font-serif italic font-bold text-xl">
+        Como funciona a Rota da Ofensiva
+      </h3>
+      <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
+        <li>
+          Cada dia marcado vale <strong>+10 pontos</strong> no Ranking Mensal e Geral.
+        </li>
+        <li>
+          Você só pode marcar o <strong>dia de hoje</strong>, entre <strong>00h00 e 23h59</strong>.
+        </li>
+        <li>
+          <strong>Dias futuros</strong> ficam bloqueados até chegarem.
+        </li>
+        <li>
+          <strong>Dias passados</strong> são encerrados à meia-noite e não podem ser marcados depois.
+        </li>
+      </ul>
+      <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+        <span className="bg-blue-600 text-white px-2.5 py-1 rounded-full">Azul = Marcado</span>
+        <span className="bg-[#5ce1e6] text-[#07244b] px-2.5 py-1 rounded-full">Ciano = Hoje (liberado)</span>
+        <span className="bg-white/15 text-white/80 px-2.5 py-1 rounded-full">Cinza = Bloqueado</span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
@@ -1312,7 +1441,6 @@ export default function App() {
               </div>
 
               <div className="p-6 grid grid-cols-2 gap-3 text-xs">
-                {/* Botão de Pontos com clique para abrir extrato */}
                 <button
                   type="button"
                   onClick={() => setShowPointsHistory(true)}
@@ -1412,7 +1540,7 @@ export default function App() {
         );
       })()}
 
-      {/* Modal Extrato de Pontos (Histórico Rolável) */}
+      {/* Modal Extrato de Pontos */}
       {selectedCard && showPointsHistory && (() => {
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
         return (
@@ -1780,7 +1908,7 @@ export default function App() {
               Cronograma
             </button>
 
-            {/* Projetos (Rota da Ofensiva + Desencalhando Estante 2027) */}
+            {/* Projetos */}
             <div className="relative" ref={projectsDropdownRef}>
               <button
                 onClick={() => {
@@ -2164,7 +2292,10 @@ export default function App() {
                       #FamíliaDoAndo
                     </h2>
                     <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-                      Aqui estão todos os membros cadastrados da comunidade do Ando. Ter o seu cadastro nos ajuda a manter a comunidade organizada e conectar leitores.
+                      Aqui estão todos os membros cadastrados da comunidade do Ando. Ter o seu cadastro nos ajuda a manter a comunidade organizada, fortalecer os nossos clubes e conectar leitores que compartilham das mesmas paixões literárias.
+                    </p>
+                    <p className="text-xs text-white/80 leading-relaxed">
+                      Todos os membros cadastrados conseguem acessar sua <strong>carteirinha oficial</strong> personalizada com as cores do seu clube principal!
                     </p>
                   </div>
                   <div className="space-y-2.5 pt-5">
@@ -2189,7 +2320,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* PRÓXIMOS EVENTOS */}
+          {/* PRÓXIMOS EVENTOS (TEXTO COMPLETO RESTAURADO + TÍTULO "Próximos eventos") */}
           <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -2202,10 +2333,14 @@ export default function App() {
                       Agenda da Comunidade
                     </h2>
                     <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-                      Acompanhe os próximos encontros, sprints do Catarse e eventos especiais em Aracaju e no Meet.
+                      Acompanhar os eventos da comunidade é o melhor jeito de não perder nenhuma discussão de livro, sprint exclusivo do Catarse ou encontro especial em Aracaju e no Meet.
+                    </p>
+                    <p className="text-xs text-white/80 leading-relaxed">
+                      Os cards ao lado são <strong>somente eventos</strong> e somem automaticamente assim que a data passa. Para ver também as lives da semana, acesse o cronograma completo!
                     </p>
                   </div>
-                  <div className="pt-5">
+
+                  <div className="space-y-2.5 pt-5">
                     <button
                       type="button"
                       onClick={() => setActiveTab('cronograma')}
@@ -2229,12 +2364,20 @@ export default function App() {
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                           <div>
-                            <p className="text-sm font-bold text-[#07244b]">Próximos eventos de Janeiro 2027</p>
+                            <p className="text-sm font-bold text-[#07244b]">Próximos eventos</p>
+                            <p className="text-xs text-slate-500">
+                              Use as setas ao lado para ver todos os eventos do mês.
+                            </p>
                           </div>
                           <div className="flex items-center gap-2">
+                            <span className="text-[11px] font-semibold bg-purple-100 text-purple-900 px-3 py-1 rounded-full mr-1">
+                              {upcomingEventos.length}{' '}
+                              {upcomingEventos.length === 1 ? 'evento' : 'eventos'}
+                            </span>
                             <button
                               type="button"
                               onClick={() => scrollEventsShelf('left')}
+                              aria-label="Evento anterior"
                               className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
                             >
                               <ChevronLeft className="w-4 h-4" />
@@ -2242,6 +2385,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => scrollEventsShelf('right')}
+                              aria-label="Próximo evento"
                               className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
                             >
                               <ChevronRight className="w-4 h-4" />
@@ -2249,38 +2393,55 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div ref={eventsShelfRef} className="flex gap-3.5 overflow-x-auto pb-2 scroll-smooth">
-                          {upcomingEventos.map((item) => {
-                            const imgKey = `ev-img-${item.day}-${item.idx}`;
-                            return (
-                              <div
-                                key={imgKey}
-                                className="w-40 sm:w-44 shrink-0 bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center"
-                              >
-                                <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full mb-2.5">
-                                  {item.day} JAN
-                                </span>
-                                <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-purple-700 via-purple-600 to-[#07244b] text-white flex items-center justify-center mb-2.5 shadow-sm">
-                                  {item.imageUrl && !brokenImages[imgKey] ? (
-                                    <img
-                                      src={item.imageUrl}
-                                      alt={item.title}
-                                      onError={() =>
-                                        setBrokenImages((prev) => ({ ...prev, [imgKey]: true }))
-                                      }
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
-                                    <Calendar className="w-8 h-8 text-white/75" />
+                        {upcomingEventos.length === 0 ? (
+                          <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                            <Calendar className="w-6 h-6 text-[#07244b]/40 mb-2" />
+                            <p className="text-sm font-semibold text-slate-600">
+                              Todos os eventos de Janeiro já aconteceram.
+                            </p>
+                            <p className="text-xs text-slate-400 mt-1">
+                              Em breve publicaremos a próxima agenda!
+                            </p>
+                          </div>
+                        ) : (
+                          <div ref={eventsShelfRef} className="flex gap-3.5 overflow-x-auto pb-2 scroll-smooth">
+                            {upcomingEventos.map((item) => {
+                              const imgKey = `ev-img-${item.day}-${item.idx}`;
+                              return (
+                                <div
+                                  key={imgKey}
+                                  className="w-40 sm:w-44 shrink-0 bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:border-[#5ce1e6] transition"
+                                >
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full mb-2.5">
+                                    {item.day} JAN
+                                  </span>
+                                  <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-purple-700 via-purple-600 to-[#07244b] text-white flex items-center justify-center mb-2.5 shadow-sm">
+                                    {item.imageUrl && !brokenImages[imgKey] ? (
+                                      <img
+                                        src={item.imageUrl}
+                                        alt={item.title}
+                                        onError={() =>
+                                          setBrokenImages((prev) => ({ ...prev, [imgKey]: true }))
+                                        }
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      <Calendar className="w-8 h-8 text-white/75" />
+                                    )}
+                                  </div>
+                                  <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-2 w-full">
+                                    {item.title}
+                                  </p>
+                                  {item.time && (
+                                    <p className="text-[10px] text-slate-500 mt-1 line-clamp-1 w-full">
+                                      {item.time}
+                                    </p>
                                   )}
                                 </div>
-                                <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-2 w-full">
-                                  {item.title}
-                                </p>
-                              </div>
-                            );
-                          })}
-                        </div>
+                              );
+                            })}
+                          </div>
+                        )}
                       </>
                     );
                   })()}
@@ -2357,7 +2518,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* COMENTÁRIOS & RESENHAS (POSICIONADO AGORA ANTES DA ROTA DA OFENSIVA) */}
+          {/* COMENTÁRIOS & RESENHAS (ANTES DA ROTA DA OFENSIVA) */}
           <section className="bg-slate-50 border-t border-b border-slate-200 text-slate-900 py-12">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -2382,7 +2543,6 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Caixa compacta para publicar comentário / resenha */}
                 <form
                   onSubmit={handleCreatePost}
                   className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between space-y-2.5"
@@ -2471,7 +2631,6 @@ export default function App() {
                   </div>
                 </form>
 
-                {/* Mais recentes */}
                 <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
@@ -2507,7 +2666,7 @@ export default function App() {
             </div>
           </section>
 
-          {/* ROTA DA OFENSIVA (3 MESES) */}
+          {/* ROTA DA OFENSIVA (3 MESES + REGRAS COMPLETAS) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -2519,91 +2678,12 @@ export default function App() {
                     Rota da Ofensiva 2027
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e ganhe <strong>+10 pontos</strong>!
+                    Assistiu à live, comentou na comunidade ou abriu o site para acompanhar os clubes? Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e ganhe <strong>+10 pontos</strong>!
                   </p>
-
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-                    {!activeStreakUser ? (
-                      <div className="relative">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                        <input
-                          type="text"
-                          value={streakSearch}
-                          onChange={(e) => {
-                            setStreakSearch(e.target.value);
-                            setStreakDropdownOpen(true);
-                          }}
-                          onFocus={() => setStreakDropdownOpen(true)}
-                          placeholder="Digite seu nome (ex: Vanessa)..."
-                          className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                        />
-                        {streakDropdownOpen && streakSearch.trim().length > 0 && (
-                          <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100">
-                            {filteredStreakParticipants.map((p) => (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => {
-                                  setPendingParticipant(p);
-                                  setPasswordInput('');
-                                  setPasswordError('');
-                                  setStreakDropdownOpen(false);
-                                }}
-                                className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
-                              >
-                                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                                  {p.photoUrl ? (
-                                    <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                                  ) : (
-                                    <span className="font-serif italic font-bold text-base">
-                                      {p.name.charAt(0).toUpperCase()}
-                                    </span>
-                                  )}
-                                </div>
-                                <div>
-                                  <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
-                                  <p className="text-xs text-slate-500">{p.handle}</p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
-                            {activeStreakUser.photoUrl ? (
-                              <img src={activeStreakUser.photoUrl} alt={activeStreakUser.name} className="w-full h-full object-cover" />
-                            ) : (
-                              activeStreakUser.name.charAt(0).toUpperCase()
-                            )}
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold uppercase text-emerald-700">Desbloqueado ✓</p>
-                            <p className="font-bold text-sm text-[#07244b]">{activeStreakUser.name}</p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={handleLockStreak}
-                          className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
-                        >
-                          <LogOut className="w-4 h-4" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
+                  {renderStreakSearchBox()}
                 </div>
 
-                <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
-                  <h3 className="font-serif italic font-bold text-xl">Como funciona</h3>
-                  <ul className="space-y-2 text-xs sm:text-sm text-white/90 list-disc pl-4">
-                    <li>Cada dia marcado vale <strong>+10 pontos</strong> no Ranking.</li>
-                    <li>Você só pode marcar o <strong>dia de hoje</strong> (00h00 às 23h59).</li>
-                    <li>Dias futuros ficam bloqueados e passados encerram à meia-noite.</li>
-                  </ul>
-                </div>
+                {renderStreakRulesCard()}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -2817,7 +2897,7 @@ export default function App() {
                   </div>
                 </form>
 
-                {/* Feed de comentários e resenhas */}
+                {/* Feed */}
                 <div className="space-y-4">
                   {posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
@@ -3073,10 +3153,10 @@ export default function App() {
               </div>
             )}
 
-            {/* ABA PARTICIPANTES */}
+            {/* ABA PARTICIPANTES (COM "CADASTRE-SE AQUI" + LUPA DE PESQUISA) */}
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...PARTICIPANTS].reverse();
-              const filteredParticipants = selectedClubFilter
+              const byClub = selectedClubFilter
                 ? orderedParticipants.filter(
                     (p) =>
                       p.mainClub === selectedClubFilter ||
@@ -3084,13 +3164,57 @@ export default function App() {
                   )
                 : orderedParticipants;
 
+              const searchTerm = participantsSearch.trim().toLowerCase();
+              const filteredParticipants = searchTerm
+                ? byClub.filter(
+                    (p) =>
+                      p.name.toLowerCase().includes(searchTerm) ||
+                      p.handle.toLowerCase().includes(searchTerm)
+                  )
+                : byClub;
+
               return (
                 <div className="space-y-6">
-                  <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
-                    <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
-                    <p className="text-slate-600 text-sm mt-1">
-                      Filtre por clube ou clique em <strong>Carteirinha</strong> para ver o perfil e a pontuação.
-                    </p>
+                  <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center space-y-3">
+                    <div>
+                      <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
+                      <p className="text-slate-600 text-sm mt-1">
+                        Filtre por clube, pesquise seu nome ou clique em <strong>Carteirinha</strong> para ver o perfil literário completo.
+                      </p>
+                      <p className="text-slate-600 text-xs mt-2">
+                        Não tem cadastro?{' '}
+                        <a
+                          href={FORM_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold text-[#07244b] underline underline-offset-4 hover:text-[#0c3a75] transition"
+                        >
+                          Cadastre-se aqui
+                        </a>
+                      </p>
+                    </div>
+
+                    {/* Lupinha de pesquisa de participante */}
+                    <div className="max-w-md mx-auto relative pt-1">
+                      <Search className="w-4 h-4 text-slate-400 absolute left-4 top-[calc(50%+2px)] -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={participantsSearch}
+                        onChange={(e) => setParticipantsSearch(e.target.value)}
+                        placeholder="Pesquisar participante pelo nome ou @..."
+                        className="w-full bg-slate-50 border border-slate-200 rounded-full pl-11 pr-9 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                      />
+                      {participantsSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setParticipantsSearch('')}
+                          className="absolute right-3 top-[calc(50%+2px)] -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                          aria-label="Limpar pesquisa"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -3116,76 +3240,226 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                    {filteredParticipants.map((p) => (
-                      <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
-                        <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
-                          {p.photoUrl ? (
-                            <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                          ) : (
-                            p.name.charAt(0).toUpperCase()
-                          )}
-                        </div>
-                        <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
-                        <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedCard(p)}
-                          className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
-                        >
-                          Carteirinha
-                        </button>
-                      </div>
-                    ))}
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-xs font-semibold text-white/90">
+                      {selectedClubFilter
+                        ? `Mostrando participantes de: ${selectedClubFilter} (${filteredParticipants.length})`
+                        : `Todos os participantes (${filteredParticipants.length})`}
+                    </p>
+                    {(selectedClubFilter || participantsSearch) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedClubFilter(null);
+                          setParticipantsSearch('');
+                        }}
+                        className="text-xs font-bold bg-white text-[#07244b] hover:bg-blue-50 px-3.5 py-1.5 rounded-full transition shadow-sm"
+                      >
+                        Limpar filtros
+                      </button>
+                    )}
                   </div>
+
+                  {filteredParticipants.length === 0 ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
+                      Nenhum participante encontrado com os filtros atuais.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                      {filteredParticipants.map((p) => (
+                        <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
+                          <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
+                            {p.photoUrl ? (
+                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                            ) : (
+                              p.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
+                          <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedCard(p)}
+                            className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                          >
+                            Carteirinha
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })()}
 
-            {/* ABA CRONOGRAMA */}
+            {/* ABA CRONOGRAMA (COM HORÁRIO/LOCAL E LEGENDA COMPLETA) */}
             {activeTab === 'cronograma' && (
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 shadow-xl space-y-4">
-                <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
-                  Cronograma — Janeiro 2027
-                </h2>
-                <div className="overflow-x-auto">
-                  <div className="min-w-[720px] grid grid-cols-7 gap-2.5">
-                    {WEEKDAYS.map((wd) => (
-                      <div key={wd} className="text-center text-xs font-bold uppercase text-[#07244b] py-2 bg-slate-100 rounded-xl">
-                        {wd}
-                      </div>
-                    ))}
-                    {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => <div key={i} className="min-h-[100px]" />)}
-                    {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
-                      const day = i + 1;
-                      const dayEvents = SCHEDULE_JAN_2027[day] || [];
-                      return (
-                        <div key={day} className="min-h-[100px] rounded-2xl border p-2 bg-slate-50 space-y-1">
-                          <span className="text-xs font-bold text-[#07244b]">{day}</span>
-                          {dayEvents.map((ev, idx) => (
-                            <div
-                              key={idx}
-                              className={`rounded-lg px-2 py-1 text-[10px] font-semibold text-white ${
-                                ev.type === 'live' ? 'bg-emerald-600' : 'bg-purple-600'
-                              }`}
-                            >
-                              {ev.title}
-                            </div>
-                          ))}
+              <div className="space-y-6">
+                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
+                      <Calendar className="w-3.5 h-3.5" /> Programação Oficial
+                    </span>
+                    <h2 className="font-serif italic font-bold text-3xl">
+                      Cronograma — Janeiro 2027
+                    </h2>
+                    <p className="text-slate-600 text-sm mt-1">
+                      Confira todas as lives, encontros e eventos do mês em um só lugar.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1.5 rounded-full">
+                      <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
+                      Live
+                    </span>
+                    <span className="inline-flex items-center gap-2 bg-purple-100 text-purple-900 border border-purple-300 px-3 py-1.5 rounded-full">
+                      <span className="w-3 h-3 rounded-full bg-purple-600 inline-block" />
+                      Encontro / Evento
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-4 sm:p-6 shadow-xl overflow-x-auto">
+                  <div className="min-w-[720px]">
+                    <div className="grid grid-cols-7 gap-2.5 mb-2.5">
+                      {WEEKDAYS.map((wd) => (
+                        <div
+                          key={wd}
+                          className="text-center text-xs font-bold uppercase tracking-wider text-[#07244b] py-2 bg-slate-100 rounded-xl"
+                        >
+                          {wd}
                         </div>
-                      );
-                    })}
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2.5">
+                      {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => (
+                        <div
+                          key={`sched-empty-${i}`}
+                          className="min-h-[115px] rounded-2xl bg-slate-50/60 border border-dashed border-slate-200"
+                        />
+                      ))}
+
+                      {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
+                        const day = i + 1;
+                        const isPast = isPastJan2027(day);
+                        const dayEvents = SCHEDULE_JAN_2027[day] || [];
+                        const hasLive = dayEvents.some((ev) => ev.type === 'live');
+                        const hasEvent = dayEvents.some((ev) => ev.type === 'evento');
+
+                        let cardStyle = 'bg-slate-50 border-slate-200 text-slate-700';
+                        let badgeNumberStyle = 'text-slate-500';
+
+                        if (isPast) {
+                          cardStyle = 'bg-red-50 border-red-300 text-red-950/75 opacity-80';
+                          badgeNumberStyle = 'bg-red-600 text-white';
+                        } else if (hasLive && !hasEvent) {
+                          cardStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm';
+                          badgeNumberStyle = 'bg-emerald-600 text-white';
+                        } else if (hasEvent && !hasLive) {
+                          cardStyle = 'bg-purple-50 border-purple-400 text-purple-950 shadow-sm';
+                          badgeNumberStyle = 'bg-purple-600 text-white';
+                        } else if (hasLive && hasEvent) {
+                          cardStyle =
+                            'bg-gradient-to-br from-emerald-50 to-purple-50 border-purple-400 text-slate-900 shadow-sm';
+                          badgeNumberStyle = 'bg-[#07244b] text-white';
+                        }
+
+                        return (
+                          <div
+                            key={day}
+                            className={`min-h-[115px] rounded-2xl border-2 p-2.5 flex flex-col gap-1.5 transition ${cardStyle}`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span
+                                className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${badgeNumberStyle}`}
+                              >
+                                {day}
+                              </span>
+                              {isPast && (
+                                <span className="text-[9px] font-bold uppercase tracking-wider text-red-600">
+                                  Passou
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="space-y-1.5 flex-1">
+                              {dayEvents.map((ev, idx) => (
+                                <div
+                                  key={idx}
+                                  className={`rounded-xl px-2 py-1.5 text-[11px] leading-tight font-semibold ${
+                                    isPast
+                                      ? 'bg-red-600/80 text-white line-through'
+                                      : ev.type === 'live'
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-purple-600 text-white'
+                                  }`}
+                                >
+                                  <p>{ev.title}</p>
+                                  {ev.time && (
+                                    <p className="text-[10px] font-normal opacity-90 mt-0.5">
+                                      {ev.time}
+                                    </p>
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white/95 backdrop-blur-sm text-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">
+                    Legenda do Cronograma
+                  </p>
+                  <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-md bg-emerald-600 border border-emerald-700 inline-block shrink-0" />
+                      <span>
+                        <strong className="text-emerald-900">Verde:</strong> Live na Twitch / Kick
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-md bg-purple-600 border border-purple-700 inline-block shrink-0" />
+                      <span>
+                        <strong className="text-purple-900">Roxo:</strong> Encontro / Evento / Leitura coletiva
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="w-4 h-4 rounded-md bg-red-600 border border-red-700 inline-block shrink-0" />
+                      <span>
+                        <strong className="text-red-900">Vermelho:</strong> Dia já encerrado
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ABA ROTA DA OFENSIVA (ANO COMPLETO) */}
+            {/* ABA ROTA DA OFENSIVA (ANO COMPLETO + BUSCA + REGRAS) */}
             {activeTab === 'rota' && (
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
-                <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
-                  Rota da Ofensiva — Ano Completo 2027
-                </h2>
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                  <div className="lg:col-span-7 space-y-4">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
+                      <Flame className="w-3.5 h-3.5 text-blue-600" /> Painel Geral • 2027
+                    </div>
+                    <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
+                      Rota da Ofensiva — Ano Completo 2027
+                    </h2>
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e acompanhe todos os meses de 2027.
+                    </p>
+                    {renderStreakSearchBox()}
+                  </div>
+
+                  {renderStreakRulesCard()}
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {MONTHS_2027.map((month) => (
                     <div key={month.name} className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm">
@@ -3244,7 +3518,7 @@ export default function App() {
         </div>
       )}
 
-      {/* RODAPÉ */}
+      {/* RODAPÉ OFICIAL COMPLETO */}
       <footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
         <div className="max-w-7xl mx-auto px-6 space-y-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -3253,9 +3527,10 @@ export default function App() {
                 Que tal ler a próxima história com a gente?
               </h2>
               <p className="text-sm sm:text-base text-white/80">
-                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet.
+                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
               </p>
             </div>
+
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
                 href={FORM_URL}
@@ -3265,6 +3540,7 @@ export default function App() {
               >
                 Quero fazer parte <ChevronRight className="w-4 h-4" />
               </a>
+
               <a
                 href="https://www.instagram.com/andolivconc/"
                 target="_blank"
@@ -3275,8 +3551,14 @@ export default function App() {
               </a>
             </div>
           </div>
-          <div className="border-t border-white/15 pt-8 text-xs text-white/55">
-            Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
+
+          <div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
+            <p>
+              Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
+            </p>
+            <p className="text-white/55 text-xs">
+              Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
+            </p>
           </div>
         </div>
       </footer>
