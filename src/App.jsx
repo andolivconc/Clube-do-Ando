@@ -214,6 +214,22 @@ const JAN_2027_START_WEEKDAY = 5;
 const JAN_2027_DAYS = 31;
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
+const PARTICIPANTS = [
+  {
+    id: 'andrey-oliveira',
+    name: 'Andrey Oliveira',
+    handle: '@andolivconc',
+    photoUrl: '/foto-andrey.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    mainClub: 'Clube do Ando',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+  },
+  // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
+];
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('inicio');
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
@@ -221,6 +237,7 @@ export default function App() {
   const communityDropdownRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
+  const [selectedCard, setSelectedCard] = useState(null);
   const [points, setPoints] = useState(340);
   const [rankingMode, setRankingMode] = useState('mensal');
   const [toast, setToast] = useState(null);
@@ -557,6 +574,93 @@ export default function App() {
               >
                 Apagar
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Modal Carteirinha do Participante (Azul) */}
+      {selectedCard && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="relative w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-[#04152d] text-white border border-sky-300/30">
+            <button
+              type="button"
+              onClick={() => setSelectedCard(null)}
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+              aria-label="Fechar carteirinha"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* Cabeçalho da Carteirinha */}
+            <div className="px-6 pt-5 pb-4 bg-white/10 border-b border-white/15 flex items-center gap-4">
+              <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/15 border-2 border-[#5ce1e6] shrink-0 flex items-center justify-center">
+                {selectedCard.photoUrl ? (
+                  <img
+                    src={selectedCard.photoUrl}
+                    alt={selectedCard.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif italic font-bold text-3xl text-[#5ce1e6]">
+                    {selectedCard.name?.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
+                  Carteirinha Oficial
+                </span>
+                <h3 className="font-serif italic font-bold text-xl leading-tight truncate">
+                  {selectedCard.name}
+                </h3>
+                <p className="text-xs text-sky-200 flex items-center gap-1 mt-0.5">
+                  <Instagram className="w-3.5 h-3.5" /> {selectedCard.handle}
+                </p>
+              </div>
+            </div>
+
+            {/* Dados da Carteirinha */}
+            <div className="p-6 grid grid-cols-2 gap-3 text-xs">
+              <div className="bg-white/10 rounded-2xl p-3">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Clube Principal
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.mainClub}</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Data de Entrada
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.joinDate}</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Livro Favorito
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.favBook}</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Personagem Favorito
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.favCharacter}</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Gênero Literário
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.favGenre}</p>
+              </div>
+              <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                  Escritor(a) Favorito(a)
+                </p>
+                <p className="font-semibold text-sm mt-0.5">{selectedCard.favAuthor}</p>
+              </div>
+            </div>
+
+            <div className="px-6 pb-5 text-center text-[10px] text-sky-200/75">
+              #ClubeDoAndo • Membro Oficial da Comunidade
             </div>
           </div>
         </div>
@@ -1588,14 +1692,49 @@ export default function App() {
             </div>
           )}
 {activeTab === 'participantes' && (
-            <div className="max-w-2xl mx-auto bg-white text-[#07244b] rounded-3xl p-12 shadow-xl text-center space-y-3">
-              <div className="w-14 h-14 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
-                <Users className="w-7 h-7" />
+            <div className="space-y-6">
+              <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
+                <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
+                <p className="text-slate-600 text-sm mt-1">
+                  Clique em <strong>Carteirinha</strong> para ver o perfil literário completo de cada membro.
+                </p>
               </div>
-              <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
-              <p className="text-slate-600 text-sm">
-                Ainda não temos nenhum participante cadastrado.
-              </p>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {PARTICIPANTS.map((p) => (
+                  <div
+                    key={p.id}
+                    className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center"
+                  >
+                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
+                      {p.photoUrl ? (
+                        <img
+                          src={p.photoUrl}
+                          alt={p.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="font-serif italic font-bold text-3xl">
+                          {p.name?.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
+                      {p.name}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
+                      {p.handle}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCard(p)}
+                      className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                    >
+                      Carteirinha
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
           {activeTab === 'cronograma' && (
