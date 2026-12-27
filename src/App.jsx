@@ -377,7 +377,20 @@ const CLUB_CARD_THEMES = {
   },
 };
 export default function App() {
-  const [activeTab, setActiveTab] = useState('inicio');
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma'];
+
+  const [activeTab, setActiveTab] = useState(() => {
+    const hash = window.location.hash.replace('#', '');
+    return VALID_TABS.includes(hash) ? hash : 'inicio';
+  });
+
+  useEffect(() => {
+    if (activeTab === 'inicio') {
+      window.history.replaceState(null, '', window.location.pathname);
+    } else {
+      window.location.hash = activeTab;
+    }
+  }, [activeTab]);
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
   const communityDropdownRef = useRef(null);
