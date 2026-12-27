@@ -461,3 +461,459 @@ export default function App() {
                     >
                       <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
                       <p className="text-xs text-slate-500">{club.subtitle}</p>
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                setActiveTab('conquistas');
+                setClubsMenuOpen(false);
+              }}
+              className={`hover:opacity-75 transition ${
+                activeTab === 'conquistas' ? 'underline underline-offset-8 decoration-2' : ''
+              }`}
+            >
+              Conquistas
+            </button>
+
+            <button
+              onClick={() => {
+                setActiveTab('cronograma');
+                setClubsMenuOpen(false);
+              }}
+              className={`hover:opacity-75 transition ${
+                activeTab === 'cronograma' ? 'underline underline-offset-8 decoration-2' : ''
+              }`}
+            >
+              Cronograma
+            </button>
+
+            <button
+              onClick={scrollToStreakCalendar}
+              className="hover:opacity-75 transition"
+            >
+              Calendário
+            </button>
+
+            <a
+              href={FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-white text-[#07244b] hover:bg-blue-50 font-serif font-extrabold text-xs tracking-wider uppercase px-6 py-3 rounded-full transition shadow-sm"
+            >
+              QUERO ENTRAR
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      {/* ABA INÍCIO */}
+      {activeTab === 'inicio' && (
+        <>
+          {/* HERO IGUAL AO MODELO DO CANVA */}
+          <section className="max-w-7xl mx-auto px-6 pt-12 pb-20">
+            <div className="text-center max-w-4xl mx-auto mb-12 space-y-3">
+              <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[56px] leading-[1.1] tracking-tight text-white">
+                Boas vindas ao portal
+                <br className="hidden sm:block" /> oficial do #ClubeDoAndo
+              </h1>
+              <p className="text-sm sm:text-base text-white/90 font-medium pt-1">
+                Esse é o universo de Andrey Oliveira que reúne leitores em Aracaju/SE e no mundo
+              </p>
+            </div>
+
+            {/* 4 CARDS COM CAPA + BASE TURQUESA + BOTÃO BRANCO */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
+              {HERO_CARDS.map((card) => (
+                <div key={card.id} className="flex flex-col items-center">
+                  {/* Card inteiro arredondado */}
+                  <div className="w-full rounded-[28px] overflow-hidden shadow-2xl bg-[#5ce1e6] flex flex-col transition duration-300 hover:-translate-y-1.5">
+                    {/* Topo: Capa do livro (clicável) */}
+                    <a
+                      href={card.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block relative h-64 w-full overflow-hidden group"
+                    >
+                      {!brokenImages[card.id] ? (
+                        <img
+                          src={card.coverSrc}
+                          alt={card.title}
+                          onError={() =>
+                            setBrokenImages((prev) => ({ ...prev, [card.id]: true }))
+                          }
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div
+                          className={`w-full h-full bg-gradient-to-br ${card.fallbackGradient} p-5 flex flex-col items-center justify-center text-center text-white`}
+                        >
+                          <p className="font-serif font-bold text-xl leading-tight tracking-wide drop-shadow">
+                            {card.bookFallbackTitle}
+                          </p>
+                          <span className="mt-2 text-[11px] bg-black/25 px-2.5 py-0.5 rounded-full">
+                            Subir {card.coverSrc.replace('/', 'public/')}
+                          </span>
+                        </div>
+                      )}
+                    </a>
+
+                    {/* Base Turquesa com curva suave */}
+                    <div className="bg-[#5ce1e6] text-[#07244b] px-5 pt-5 pb-6 flex flex-col items-center text-center justify-between flex-1 rounded-t-[26px] -mt-5 relative z-10">
+                      <a
+                        href={card.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-serif font-extrabold text-[19px] leading-snug text-[#07244b] hover:opacity-75 transition mb-5 min-h-[52px] flex items-center justify-center"
+                      >
+                        {card.title}
+                      </a>
+
+                      <a
+                        href={card.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-white hover:bg-blue-50 text-[#07244b] font-serif font-extrabold text-xs leading-tight px-7 py-2.5 rounded-full shadow-sm transition"
+                      >
+                        seguir no
+                        <br />
+                        instagram
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Nome do clube abaixo do card */}
+                  <p className="mt-4 font-serif font-bold text-lg text-white tracking-wide text-center">
+                    {card.clubLabel}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
+          <section className="bg-slate-100 text-slate-900 py-16">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+                <div>
+                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                    Livros lidos com o clube
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Veja o que já lemos, do mais recente ao primeiro livro.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setShowAddBook(true)}
+                    className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-2 rounded-full transition shadow-sm mr-2"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Adicionar livro
+                  </button>
+                  <button
+                    onClick={() => scrollShelf('left')}
+                    className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
+                    aria-label="Anterior"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => scrollShelf('right')}
+                    className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
+                    aria-label="Próximo"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div
+                ref={shelfRef}
+                className="flex gap-5 overflow-x-auto pb-4 scroll-smooth"
+              >
+                {readBooks.map((book) => (
+                  <div key={book.id} className="w-40 sm:w-44 shrink-0 flex flex-col">
+                    {book.coverUrl ? (
+                      <img
+                        src={book.coverUrl}
+                        alt={book.title}
+                        className="w-full h-60 object-cover rounded-lg shadow-md"
+                      />
+                    ) : (
+                      <div
+                        className={`w-full h-60 rounded-lg shadow-md bg-gradient-to-br ${book.color} text-white p-4 flex flex-col justify-between`}
+                      >
+                        <span className="text-[10px] uppercase tracking-wider text-white/75">
+                          #ClubeDoAndo
+                        </span>
+                        <div>
+                          <p className="font-serif italic font-bold text-base leading-snug">
+                            {book.title}
+                          </p>
+                          <p className="text-[11px] text-white/80 mt-1">{book.author}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="h-1 bg-[#07244b] w-full mt-2 rounded-full" />
+
+                    <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
+                      {book.title}
+                    </p>
+                    <p className="text-[11px] text-slate-600 mt-0.5">
+                      {book.month} {book.tag}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* SEÇÃO 3: ROTA DA OFENSIVA (CALENDÁRIO JANEIRO 2027) */}
+          <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
+                    <Flame className="w-3.5 h-3.5 text-blue-600" /> Rota da Ofensiva
+                  </div>
+                  <h2 className="text-3xl font-bold font-serif italic text-slate-900 tracking-tight">
+                    Calendário de Janeiro 2027
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Clique em qualquer dia do calendário para registrar sua presença de leitura no site. Cada dia registrado fica destacado em <strong className="text-blue-600">azul</strong>!
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3">
+                      <p className="text-xs text-blue-700 font-medium">Dias registrados</p>
+                      <p className="text-2xl font-bold text-blue-700">{streakDays} dias</p>
+                    </div>
+                    <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-3">
+                      <p className="text-xs text-[#07244b] font-medium">Seus pontos</p>
+                      <p className="text-2xl font-bold text-[#07244b]">{points} pts</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-7">
+                  <div className="bg-slate-50 border border-slate-200 rounded-3xl p-6 shadow-sm">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-bold text-lg text-slate-900">Janeiro 2027</h3>
+                      <div className="flex items-center gap-3 text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-3 h-3 rounded-full bg-blue-600 inline-block" /> Presença registrada
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2 text-center text-xs font-semibold text-slate-500 mb-2">
+                      {WEEKDAYS.map((wd) => (
+                        <div key={wd} className="py-1">{wd}</div>
+                      ))}
+                    </div>
+
+                    <div className="grid grid-cols-7 gap-2">
+                      {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => (
+                        <div key={`empty-${i}`} className="h-11" />
+                      ))}
+
+                      {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
+                        const day = i + 1;
+                        const isChecked = checkedDaysJan2027.includes(day);
+                        return (
+                          <button
+                            key={day}
+                            onClick={() => handleToggleDay(day)}
+                            className={`h-11 rounded-xl font-semibold text-sm transition flex items-center justify-center ${
+                              isChecked
+                                ? 'bg-blue-600 text-white shadow-sm hover:bg-blue-700'
+                                : 'bg-white text-slate-700 border border-slate-200 hover:border-blue-400 hover:bg-blue-50'
+                            }`}
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* OUTRAS ABAS */}
+      {activeTab !== 'inicio' && (
+        <main className="max-w-5xl mx-auto px-6 py-10 pb-20">
+          {activeTab === 'comunidade' && (
+            <div className="max-w-2xl mx-auto space-y-6">
+              <form onSubmit={handleCreatePost} className="bg-white text-slate-900 rounded-3xl p-5 shadow-xl">
+                <textarea
+                  rows="3"
+                  value={newPostText}
+                  onChange={(e) => setNewPostText(e.target.value)}
+                  placeholder="Compartilhe uma teoria, citação ou reação sobre Ecos da Floresta..."
+                  className="w-full resize-none border border-slate-200 rounded-2xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                />
+                <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+                  <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={newPostSpoiler}
+                      onChange={(e) => setNewPostSpoiler(e.target.checked)}
+                      className="rounded text-[#07244b]"
+                    />
+                    Contém spoiler
+                  </label>
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
+                  >
+                    <Plus className="w-4 h-4" /> Publicar (+15 pts)
+                  </button>
+                </div>
+              </form>
+
+              <div className="space-y-4">
+                {posts.map((post) => {
+                  const isHidden = post.spoiler && !revealedSpoilers[post.id];
+                  return (
+                    <div key={post.id} className="bg-white text-slate-900 rounded-3xl p-5 shadow-xl">
+                      <div className="flex items-center justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center">
+                            {post.avatar}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-sm">{post.author}</p>
+                            <p className="text-xs text-slate-500">{post.handle} • {post.time}</p>
+                          </div>
+                        </div>
+                        {post.spoiler && (
+                          <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                            Spoiler
+                          </span>
+                        )}
+                      </div>
+
+                      {isHidden ? (
+                        <div className="bg-slate-100 rounded-2xl p-4 text-center">
+                          <p className="text-xs text-slate-500 mb-2">Este comentário contém spoiler de Ecos da Floresta.</p>
+                          <button
+                            onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                          </button>
+                        </div>
+                      ) : (
+                        <div>
+                          <p className="text-sm text-slate-700 leading-relaxed">{post.content}</p>
+                          {post.spoiler && (
+                            <button
+                              onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: false })}
+                              className="mt-2 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"
+                            >
+                              <EyeOff className="w-3 h-3" /> Ocultar spoiler
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs text-slate-500">
+                        <span className="inline-flex items-center gap-1">
+                          <MessageSquare className="w-3.5 h-3.5" /> {post.likes} reações
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'conquistas' && (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="font-bold text-lg flex items-center gap-2 font-serif italic">
+                    <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
+                  </h2>
+                  <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
+                    <button
+                      onClick={() => setRankingMode('mensal')}
+                      className={`px-3 py-1 rounded-full transition ${rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'}`}
+                    >
+                      Mensal
+                    </button>
+                    <button
+                      onClick={() => setRankingMode('geral')}
+                      className={`px-3 py-1 rounded-full transition ${rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'}`}
+                    >
+                      Geral
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {membersRanking.map((m, idx) => (
+                    <div key={m.name} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="flex items-center gap-3">
+                        <span className="w-6 text-center font-bold text-sm text-slate-400">#{idx + 1}</span>
+                        <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm">
+                          {m.avatar}
+                        </div>
+                        <span className="font-semibold text-sm">{m.name}</span>
+                      </div>
+                      <span className="font-bold text-sm text-[#07244b]">{m[rankingMode]} pts</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl">
+                <h2 className="font-bold text-lg flex items-center gap-2 mb-4 font-serif italic">
+                  <Award className="w-5 h-5 text-[#07244b]" /> Selos & Conquistas
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {badges.map((b) => (
+                    <div
+                      key={b.id}
+                      className={`p-4 rounded-2xl border transition ${
+                        b.unlocked ? 'bg-blue-50/70 border-blue-200' : 'bg-slate-50 border-slate-200 opacity-60'
+                      }`}
+                    >
+                      <div className="text-2xl mb-2">{b.icon}</div>
+                      <p className="font-bold text-sm text-slate-900">{b.title}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{b.desc}</p>
+                      <p className="text-[11px] font-semibold mt-2 text-[#07244b]">
+                        {b.unlocked ? 'Desbloqueado ✓' : 'Em breve'}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'cronograma' && (
+            <div className="max-w-2xl mx-auto bg-white text-[#07244b] rounded-3xl p-12 shadow-xl text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
+                <Calendar className="w-7 h-7" />
+              </div>
+              <h2 className="font-serif italic font-bold text-3xl">Cronograma</h2>
+              <p className="text-slate-600 text-sm">
+                Em breve atualizaremos esta aba com as datas e horários dos próximos encontros.
+              </p>
+            </div>
+          )}
+        </main>
+      )}
+    </div>
+  );
+}
