@@ -4,6 +4,8 @@ import {
   collection,
   addDoc,
   deleteDoc,
+  updateDoc,
+  arrayUnion,
   doc,
   onSnapshot,
   orderBy,
@@ -298,8 +300,13 @@ export default function App() {
   const [newPostAuthor, setNewPostAuthor] = useState('');
   const [newPostHandle, setNewPostHandle] = useState('');
   const [newPostText, setNewPostText] = useState('');
-  const [newPostSpoiler, setNewPostSpoiler] = useState(false);
+ const [newPostSpoiler, setNewPostSpoiler] = useState(false);
   const [postToDelete, setPostToDelete] = useState(null);
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [replyAuthor, setReplyAuthor] = useState('');
+  const [replyHandle, setReplyHandle] = useState('');
+  const [replyText, setReplyText] = useState('');
+  const [replySpoiler, setReplySpoiler] = useState(false);
 
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
@@ -422,7 +429,7 @@ export default function App() {
     }
   };
 
-  const handleDeletePost = async () => {
+ const handleDeletePost = async () => {
     if (!postToDelete) return;
     try {
       await deleteDoc(doc(db, 'comments', postToDelete.id));
@@ -435,6 +442,38 @@ export default function App() {
       triggerBotAlert('Comentário removido da comunidade.');
     } catch (error) {
       triggerBotAlert('Erro ao apagar comentário. Tente novamente.');
+    }
+  };
+
+  const handleReplySubmit = async (e, postId) => {
+    e.preventDefault();
+    if (!replyAuthor.trim() || !replyHandle.trim() || !replyText.trim()) return;
+    const rawHandle = replyHandle.trim();
+    const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+    const avatarLetter = replyAuthor.trim().charAt(0).toUpperCase();
+
+    const newReply = {
+      id: Date.now().toString(),
+      author: replyAuthor.trim(),
+      handle: formattedHandle,
+      avatar: avatarLetter,
+      createdAt: Date.now(),
+      content: replyText.trim(),
+      spoiler: replySpoiler,
+    };
+
+    try {
+      await updateDoc(doc(db, 'comments', postId), {
+        replies: arrayUnion(newReply),
+      });
+      setReplyAuthor('');
+      setReplyHandle('');
+      setReplyText('');
+      setReplySpoiler(false);
+      setReplyingTo(null);
+      triggerBotAlert('Sua resposta foi publicada!');
+    } catch (error) {
+      triggerBotAlert('Erro ao publicar resposta. Tente novamente.');
     }
   };
 
@@ -1157,7 +1196,7 @@ export default function App() {
                               <Eye className="w-3.5 h-3.5" /> Revelar spoiler
                             </button>
                           </div>
-                        ) : (
+                       ) : (
                           <div>
                             <p className="text-sm text-slate-700 leading-relaxed">{post.content}</p>
                             {post.spoiler && (
@@ -1168,6 +1207,159 @@ export default function App() {
                                 <EyeOff className="w-3 h-3" /> Ocultar spoiler
                               </button>
                             )}
+                          </div>
+                        )}
+
+                        {/* Botão Responder */}
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (replyingTo === post.id) {
+                                setReplyingTo(null);
+                              } else {
+                                setReplyingTo(post.id);
+                                setReplyAuthor('');
+                                setReplyHandle('');
+                                setReplyText('');
+                                setReplySpoiler(false);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
+                          </button>
+
+                          {post.replies?.length > 0 && (
+                            <span className="text-[11px] text-slate-400 font-medium">
+                              {post.replies.length}{' '}
+                              {post.replies.length === 1 ? 'resposta' : 'respostas'}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Formulário de Resposta */}
+                        {replyingTo === post.id && (
+                          <form
+                            onSubmit={(e) => handleReplySubmit(e, post.id)}
+                            className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5"
+                          >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              <input
+                                type="text"
+                                required
+                                value={replyAuthor}
+                                onChange={(e) => setReplyAuthor(e.target.value)}
+                                placeholder="Seu nome e sobrenome"
+                                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                              />
+                              <input
+                                type="text"
+                                required
+                                value={replyHandle}
+                                onChange={(e) => setReplyHandle(e.target.value)}
+                                placeholder="Seu @ do Instagram"
+                                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                              />
+                            </div>
+                            <textarea
+                              rows="2"
+                              required
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder={`Responder a ${post.author}...`}
+                              className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                            />
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={replySpoiler}
+                                  onChange={(e) => setReplySpoiler(e.target.checked)}
+                                  className="rounded text-[#07244b]"
+                                />
+                                Contém spoiler
+                              </label>
+                              <button
+                                type="submit"
+                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
+                              >
+                                <Plus className="w-3.5 h-3.5" /> Publicar resposta
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        {/* Lista de Respostas */}
+                        {post.replies?.length > 0 && (
+                          <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
+                            {post.replies.map((reply) => {
+                              const replyKey = `${post.id}_${reply.id}`;
+                              const isReplyHidden = reply.spoiler && !revealedSpoilers[replyKey];
+                              return (
+                                <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
+                                  <div className="flex items-center justify-between mb-1.5">
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center">
+                                        {reply.avatar}
+                                      </div>
+                                      <div>
+                                        <p className="font-semibold text-xs text-slate-900">
+                                          {reply.author}
+                                        </p>
+                                        <p className="text-[11px] text-slate-500">
+                                          {reply.handle} • {formatTimeAgo(reply.createdAt)}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    {reply.spoiler && (
+                                      <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
+                                        Spoiler
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  {isReplyHidden ? (
+                                    <div className="bg-white border border-slate-200 rounded-xl p-2.5 text-center mt-1.5">
+                                      <p className="text-[11px] text-slate-500 mb-1">
+                                        Esta resposta contém spoiler.
+                                      </p>
+                                      <button
+                                        onClick={() =>
+                                          setRevealedSpoilers({
+                                            ...revealedSpoilers,
+                                            [replyKey]: true,
+                                          })
+                                        }
+                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#07244b]"
+                                      >
+                                        <Eye className="w-3 h-3" /> Revelar spoiler
+                                      </button>
+                                    </div>
+                                  ) : (
+                                    <div>
+                                      <p className="text-xs text-slate-700 leading-relaxed">
+                                        {reply.content}
+                                      </p>
+                                      {reply.spoiler && (
+                                        <button
+                                          onClick={() =>
+                                            setRevealedSpoilers({
+                                              ...revealedSpoilers,
+                                              [replyKey]: false,
+                                            })
+                                          }
+                                          className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600"
+                                        >
+                                          <EyeOff className="w-3 h-3" /> Ocultar spoiler
+                                        </button>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                       </div>
