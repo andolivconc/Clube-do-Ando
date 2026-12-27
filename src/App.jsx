@@ -93,7 +93,8 @@ const FEATURED_SLIDES = [
       subtitle: 'Revista do Livro • Clube Entre Linhas',
       synopsis:
         'Raina Lewis é arrastada para uma festa literária chique pela melhor amiga, Pepper. Lá chama a atenção do jornalista investigativo Tom Branimir, que está no evento para conhecer gente nova e conseguir uma história inédita para o livro que está escrevendo.',
-      warnings: 'dor crônica (artrite reumatoide), capacitismo, sobrecarga sensorial/ansiedade, pressão familiar e lesão esportiva.',
+      warnings:
+        'dor crônica (artrite reumatoide), capacitismo, sobrecarga sensorial/ansiedade, pressão familiar e lesão esportiva.',
       tip: 'Leve seu trecho favorito marcado para compartilharmos na roda de conversa presencial! Nosso encontro presencial será dia 09/01 com dados no grupo oficial',
     },
   },
@@ -116,7 +117,8 @@ const FEATURED_SLIDES = [
       subtitle: 'Revista do Livro • Leituras Nacionais',
       synopsis:
         'Para provar que astrologia não passa de superstição após um término ruim, Isadora cria um blog sob o pseudônimo Valentina e decide sair com um cara de cada signo — transformando o experimento em um sucesso cheio de reviravoltas.',
-      warnings: 'término de relacionamento, decepção amorosa, situações constrangedoras em encontros e conteúdo sensual leve (+14)..',
+      warnings:
+        'término de relacionamento, decepção amorosa, situações constrangedoras em encontros e conteúdo sensual leve (+14).',
       tip: 'Prepare suas perguntas para os bate-papos em 13/02. Estamos nos ajustes para ter uma entrevista com Ray Tavares ainda não fixada',
     },
   },
@@ -138,8 +140,9 @@ const FEATURED_SLIDES = [
     magazine: {
       subtitle: 'Revista do Livro • Clube Intergaláctico',
       synopsis:
-        'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas',
-      warnings: 'assassinato/homicídio, traição, manipulação psicológica, luto e disputas familiares/empresariais.',
+        'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas.',
+      warnings:
+        'assassinato/homicídio, traição, manipulação psicológica, luto e disputas familiares/empresariais.',
       tip: 'Fique atento a cada pista deixada entre os capítulos — nada nesse livro é por acaso! Nosso encontro virtual será marcado no grupo oficial dos catarsers',
     },
   },
@@ -626,145 +629,146 @@ export default function App() {
             style={{ backgroundImage: "url('/fundo-portal.png')" }}
           >
             <div className="max-w-6xl mx-auto px-6 pt-12 pb-16">
-            <div className="text-center max-w-4xl mx-auto mb-10 space-y-3">
-              <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.1] tracking-tight text-white">
-                Boas vindas ao portal
-                <br className="hidden sm:block" /> oficial do #ClubeDoAndo
-              </h1>
-              <p className="text-sm sm:text-base text-white/90 font-medium pt-1">
-                Esse é o universo de Andrey Oliveira que reúne leitores em Aracaju/SE e no mundo
-              </p>
-            </div>
-
-            {/* Banner do Slide com Setas Laterais */}
-            <div className="relative">
-              <div className="bg-white/5 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                  {/* Capa do Livro à esquerda */}
-                  <div className="md:col-span-5 flex justify-center">
-                    <div className="w-56 sm:w-64 h-80 sm:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20">
-                      {!brokenImages[slide.id] ? (
-                        <img
-                          src={slide.coverSrc}
-                          alt={slide.bookTitle}
-                          onError={() =>
-                            setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))
-                          }
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <div
-                          className={`w-full h-full bg-gradient-to-br ${slide.fallbackGradient} p-6 flex flex-col justify-between text-white`}
-                        >
-                          <span className="text-[11px] uppercase tracking-wider text-white/80">
-                            {slide.clubName}
-                          </span>
-                          <div>
-                            <p className="font-serif italic font-bold text-2xl leading-snug">
-                              {slide.bookTitle}
-                            </p>
-                            <p className="text-xs text-white/80 mt-2">{slide.author}</p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Informações + Revista do Livro + Botão Seguir no Instagram */}
-                  <div className="md:col-span-7 space-y-5 text-center md:text-left">
-                    <div className="space-y-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3.5 py-1 rounded-full">
-                        {slide.tag}
-                      </span>
-                      <p className="font-serif font-bold text-lg text-[#5ce1e6] pt-1">
-                        {slide.clubName}
-                      </p>
-                      <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white leading-tight">
-                        {slide.title}
-                      </h2>
-                      <p className="text-sm font-medium text-white/80">
-                        Livro: <strong className="text-white">{slide.bookTitle}</strong> • {slide.author}
-                      </p>
-                    </div>
-
-                    <p className="text-sm sm:text-base text-white/85 leading-relaxed">
-                      {slide.shortDesc}
-                    </p>
-
-                    <div className="flex flex-wrap justify-center md:justify-start gap-2">
-                      {slide.highlights.map((item) => (
-                        <span
-                          key={item}
-                          className="text-xs font-medium bg-white/10 border border-white/20 text-white px-3 py-1 rounded-full"
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Botões: Revista do Livro + Seguir estilo pílula */}
-                    <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 pt-2">
-                      <button
-                        onClick={() => setActiveMagazine(slide)}
-                        className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-                      >
-                        <BookOpen className="w-4 h-4" />
-                        Revista do Livro
-                      </button>
-
-                      <a
-                        href={slide.instagramUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-[#07244b] border border-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-                      >
-                        {slide.isCatarse ? (
-                          <Heart className="w-4 h-4" />
-                        ) : (
-                          <Instagram className="w-4 h-4" />
-                        )}
-                        {slide.instagramLabel}
-                      </a>
-                    </div>
-                  </div>
-                </div>
+              <div className="text-center max-w-4xl mx-auto mb-10 space-y-3">
+                <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.1] tracking-tight text-white">
+                  Boas vindas ao portal
+                  <br className="hidden sm:block" /> oficial do #ClubeDoAndo
+                </h1>
+                <p className="text-sm sm:text-base text-white/90 font-medium pt-1">
+                  Esse é o universo de Andrey Oliveira que reúne leitores em Aracaju/SE e no mundo
+                </p>
               </div>
 
-              {/* Setas circulares + 4 Bolinhas indicadoras */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 px-2">
-                <div className="flex items-center gap-3">
-                  {FEATURED_SLIDES.map((s, idx) => (
-                    <button
-                      key={s.id}
-                      onClick={() => setCurrentSlide(idx)}
-                      aria-label={`Ir para ${s.clubName}`}
-                      className={`w-3.5 h-3.5 rounded-full transition-all ${
-                        currentSlide === idx
-                          ? 'bg-[#d8b48a] scale-125 shadow'
-                          : 'bg-[#d8b48a]/40 hover:bg-[#d8b48a]/75'
-                      }`}
-                    />
-                  ))}
-                  <span className="text-xs text-white/70 ml-2 font-medium">
-                    {currentSlide + 1} / {FEATURED_SLIDES.length} — {slide.clubName}
-                  </span>
+              {/* Banner do Slide com Setas Laterais */}
+              <div className="relative">
+                <div className="bg-[#07244b]/60 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    {/* Capa do Livro à esquerda */}
+                    <div className="md:col-span-5 flex justify-center">
+                      <div className="w-56 sm:w-64 h-80 sm:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20">
+                        {!brokenImages[slide.id] ? (
+                          <img
+                            src={slide.coverSrc}
+                            alt={slide.bookTitle}
+                            onError={() =>
+                              setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div
+                            className={`w-full h-full bg-gradient-to-br ${slide.fallbackGradient} p-6 flex flex-col justify-between text-white`}
+                          >
+                            <span className="text-[11px] uppercase tracking-wider text-white/80">
+                              {slide.clubName}
+                            </span>
+                            <div>
+                              <p className="font-serif italic font-bold text-2xl leading-snug">
+                                {slide.bookTitle}
+                              </p>
+                              <p className="text-xs text-white/80 mt-2">{slide.author}</p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Informações + Revista do Livro + Botão Seguir no Instagram */}
+                    <div className="md:col-span-7 space-y-5 text-center md:text-left">
+                      <div className="space-y-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3.5 py-1 rounded-full">
+                          {slide.tag}
+                        </span>
+                        <p className="font-serif font-bold text-lg text-[#5ce1e6] pt-1">
+                          {slide.clubName}
+                        </p>
+                        <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white leading-tight">
+                          {slide.title}
+                        </h2>
+                        <p className="text-sm font-medium text-white/80">
+                          Livro: <strong className="text-white">{slide.bookTitle}</strong> • {slide.author}
+                        </p>
+                      </div>
+
+                      <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                        {slide.shortDesc}
+                      </p>
+
+                      <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                        {slide.highlights.map((item) => (
+                          <span
+                            key={item}
+                            className="text-xs font-medium bg-white/10 border border-white/20 text-white px-3 py-1 rounded-full"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+
+                      {/* Botões: Revista do Livro + Seguir estilo pílula */}
+                      <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 pt-2">
+                        <button
+                          onClick={() => setActiveMagazine(slide)}
+                          className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                          Revista do Livro
+                        </button>
+
+                        <a
+                          href={slide.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-[#07244b] border border-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                        >
+                          {slide.isCatarse ? (
+                            <Heart className="w-4 h-4" />
+                          ) : (
+                            <Instagram className="w-4 h-4" />
+                          )}
+                          {slide.instagramLabel}
+                        </a>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handlePrevSlide}
-                    aria-label="Clube anterior"
-                    className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    onClick={handleNextSlide}
-                    aria-label="Próximo clube"
-                    className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
+                {/* Setas circulares + 4 Bolinhas indicadoras */}
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 px-2">
+                  <div className="flex items-center gap-3">
+                    {FEATURED_SLIDES.map((s, idx) => (
+                      <button
+                        key={s.id}
+                        onClick={() => setCurrentSlide(idx)}
+                        aria-label={`Ir para ${s.clubName}`}
+                        className={`w-3.5 h-3.5 rounded-full transition-all ${
+                          currentSlide === idx
+                            ? 'bg-[#d8b48a] scale-125 shadow'
+                            : 'bg-[#d8b48a]/40 hover:bg-[#d8b48a]/75'
+                        }`}
+                      />
+                    ))}
+                    <span className="text-xs text-white/70 ml-2 font-medium">
+                      {currentSlide + 1} / {FEATURED_SLIDES.length} — {slide.clubName}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={handlePrevSlide}
+                      aria-label="Clube anterior"
+                      className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={handleNextSlide}
+                      aria-label="Próximo clube"
+                      className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
