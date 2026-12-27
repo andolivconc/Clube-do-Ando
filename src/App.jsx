@@ -34,7 +34,14 @@ import {
   Trash2,
   Menu,
   Twitch,
+  Search,
+  Lock,
+  LogOut,
+  History,
 } from 'lucide-react';
+
+// TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
+const ADMIN_PASSWORD = 'admin2027';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
 
@@ -44,24 +51,32 @@ const CLUBS_DROPDOWN = [
     name: 'Clube do Ando',
     url: 'https://www.instagram.com/clubedoando/',
     subtitle: 'Virtual • Google Meet',
+    logo: '/logo-clube-do-ando.jpg',
+    fallback: 'CA',
   },
   {
     id: 'entre-linhas',
     name: 'Clube Entre Linhas',
     url: 'https://www.instagram.com/clube.literario.entrelinhas/',
     subtitle: 'Itinerante em Aracaju/SE',
+    logo: '/logo-entre-linhas.jpg',
+    fallback: 'EL',
   },
   {
     id: 'leituras-nacionais',
     name: 'Clube Leituras Nacionais',
     url: 'https://www.instagram.com/clubeleiturasnacionais/',
     subtitle: 'Híbrido • Meet & Escariz',
+    logo: '/logo-leituras-nacionais.jpg',
+    fallback: 'LN',
   },
   {
     id: 'clube-intergalactico',
     name: 'Clube Intergaláctico (Catarse)',
     url: 'https://www.catarse.com.br/andolivconc',
     subtitle: 'Virtual • Trimestral',
+    logo: '/logo-clube-intergalactico.jpg',
+    fallback: 'CI',
   },
 ];
 
@@ -217,7 +232,6 @@ const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const JAN_2027_START_WEEKDAY = 5;
 const JAN_2027_DAYS = 31;
 
-// Todos os meses de 2027 (monthIndex: 0 = Janeiro ... 11 = Dezembro)
 const MONTHS_2027 = [
   { name: 'Janeiro 2027', monthIndex: 0, days: 31, startWeekday: 5 },
   { name: 'Fevereiro 2027', monthIndex: 1, days: 28, startWeekday: 1 },
@@ -236,58 +250,22 @@ const MONTHS_2027 = [
 const getVisibleMonths2027 = () => {
   const now = new Date();
   const year = now.getFullYear();
-  const month = now.getMonth(); // 0 = Jan, 1 = Fev, 2 = Mar, 3 = Abr...
-
-  // Antes de 2027 ou até Março/2027: mostra Jan, Fev e Mar
+  const month = now.getMonth();
   if (year < 2027 || (year === 2027 && month <= 2)) {
     return MONTHS_2027.slice(0, 3);
   }
-  // A partir de 2028: mostra Out, Nov e Dez
   if (year > 2027) {
     return MONTHS_2027.slice(9, 12);
   }
-  // De Abril a Dezembro/2027: mostra os 2 meses anteriores + o mês atual
   return MONTHS_2027.slice(month - 2, month + 1);
 };
 
-// Eventos do Cronograma de Janeiro 2027
-// type: 'live' (verde) | 'evento' (roxo)
 const SCHEDULE_JAN_2027 = {
-   4: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  5: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  6: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  7: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  8: [
-    {
-      title: 'Live com sorteio de pontinhos',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
+  4: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  5: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  6: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  7: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  8: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
   9: [
     {
       title: 'Encontro Clube Entre Linhas',
@@ -312,34 +290,10 @@ const SCHEDULE_JAN_2027 = {
       imageUrl: '/evento-raspadinha.jpg',
     },
   ],
-  12: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  13: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  14: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  15: [
-    {
-      title: 'Live com sorteio de pontinhos',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
+  12: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  13: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  14: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  15: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
   16: [
     {
       title: 'SabadANDO em Live',
@@ -348,63 +302,15 @@ const SCHEDULE_JAN_2027 = {
       imageUrl: '/evento-sabadando.jpg',
     },
   ],
-    18: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  19: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  20: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-  21: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-    22: [
-    {
-      title: 'Live com sorteio de pontinhos',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-   25: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-   26: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-   27: [
-    {
-      title: 'Live',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
-   28: [
+  18: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  19: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  20: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  21: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  22: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
+  25: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  26: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  27: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  28: [
     {
       title: 'Roda de Conversa: DesencalhANDO Estante',
       time: '28/01 • Google Meet',
@@ -412,13 +318,7 @@ const SCHEDULE_JAN_2027 = {
       imageUrl: '/evento-desencalhando.jpg',
     },
   ],
-  29: [
-    {
-      title: 'Live com sorteio de pontinhos',
-      time: 'Twitch e Kick',
-      type: 'live',
-    },
-  ],
+  29: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
   30: [
     {
       title: 'Discussão: Ecos da Floresta',
@@ -434,174 +334,164 @@ const PARTICIPANTS = [
     id: 'andrey-oliveira',
     name: 'Andrey Oliveira',
     handle: '@andolivconc',
-    photoUrl: '/foto-andrey.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-andrey.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais','Clube Entre Linhas','Clube Intergaláctico'],
+    clubs: ['Clube Leituras Nacionais', 'Clube Entre Linhas', 'Clube Intergaláctico'],
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [1 , 2 , 3 , 4 , 5 , 6 , 7 , 8 , 9 , 10 , 11 , 12],   // libera o selo 1
+    stickers: [],
+    stamps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   },
   {
-  id: 'ellen-gallotti',
+    id: 'ellen-gallotti',
     name: 'Ellen Gallotti',
     handle: '@psi.gallotti',
-    photoUrl: '/foto-ellen-gallotti.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-ellen-gallotti.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-   id: 'rayanne-barros',
+    id: 'rayanne-barros',
     name: 'Rayanne Barros',
     handle: '@_rayannebarros',
-    photoUrl: '/foto-rayanne-barros.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-rayanne-barros.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-  id: 'ivone-dantas',
+    id: 'ivone-dantas',
     name: 'Ivone Dantas',
     handle: '@draivonedantas',
-    photoUrl: '/foto-ivone-dantas.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-ivone-dantas.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-   id: 'thais-cardoso',
+    id: 'thais-cardoso',
     name: 'Thais Cardoso',
     handle: '@_thacardosoo',
-    photoUrl: '/foto-thais-cardoso.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-thais-cardoso.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-  id: 'vanessa-lavigne',
+    id: 'vanessa-lavigne',
     name: 'Vanessa Lavigne',
     handle: '@nessa_lavigne',
-    photoUrl: '/foto-vanessa-lavigne.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-vanessa-lavigne.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-  id: 'larissa-bomfim',
+    id: 'larissa-bomfim',
     name: 'Larissa Bomfim',
     handle: '@larissabomfiim',
-    photoUrl: '/foto-larissa-bomfim.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-larissa-bomfim.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-   id: 'julya-santana',
+    id: 'julya-santana',
     name: 'Julya Santana',
     handle: '@julyamariia',
-    photoUrl: '/foto-julya-santana.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-julya-santana.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
-   id: 'julia-souto',
+    id: 'julia-souto',
     name: 'Júlia Souto',
     handle: '@juliasoutof',
-    photoUrl: '/foto-julia-souto.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    password: '1234',
+    photoUrl: '/foto-julia-souto.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
   {
     id: 'isabella-poloniski',
     name: 'Isabella Poloniski',
     handle: '@isa_poloniski',
+    password: '1234',
     platform: 'twitch',
-    photoUrl: '/foto-isa-poloniski.jpg', // coloque a foto na pasta public/ ou troque pelo link
+    photoUrl: '/foto-isa-poloniski.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais','Clube Intergaláctico'],
+    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
     joinDate: '31/03/2023',
     favBook: 'Os Esquecidos de Domingo',
     favCharacter: 'Ove - Um Homem Chamado Ove',
     favGenre: 'Romance',
     favAuthor: 'Clarice Lispector',
-    stickers: [], // libera a figurinha 5 (pode por mais: [1, 5, 8])
-    stamps: [],   // libera o selo 1
+    stickers: [],
+    stamps: [],
   },
-  // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
 ];
 
 const CLUB_FILTERS = [
-  {
-    id: 'Clube do Ando',
-    name: 'Clube do Ando',
-    logo: '/logo-clube-do-ando.jpg',
-    fallback: 'CA',
-  },
-  {
-    id: 'Clube Entre Linhas',
-    name: 'Clube Entre Linhas',
-    logo: '/logo-entre-linhas.jpg',
-    fallback: 'EL',
-  },
-  {
-    id: 'Clube Leituras Nacionais',
-    name: 'Clube Leituras Nacionais',
-    logo: '/logo-leituras-nacionais.jpg',
-    fallback: 'LN',
-  },
-  {
-    id: 'Clube Intergaláctico',
-    name: 'Clube Intergaláctico',
-    logo: '/logo-clube-intergalactico.jpg',
-    fallback: 'CI',
-  },
+  { id: 'Clube do Ando', name: 'Clube do Ando', logo: '/logo-clube-do-ando.jpg', fallback: 'CA' },
+  { id: 'Clube Entre Linhas', name: 'Clube Entre Linhas', logo: '/logo-entre-linhas.jpg', fallback: 'EL' },
+  { id: 'Clube Leituras Nacionais', name: 'Clube Leituras Nacionais', logo: '/logo-leituras-nacionais.jpg', fallback: 'LN' },
+  { id: 'Clube Intergaláctico', name: 'Clube Intergaláctico', logo: '/logo-clube-intergalactico.jpg', fallback: 'CI' },
 ];
+
 const CLUB_CARD_THEMES = {
   'Clube Entre Linhas': {
     bg: 'from-[#c28432] via-[#9e6722] to-[#5a3810] border-amber-200/40',
@@ -609,7 +499,7 @@ const CLUB_CARD_THEMES = {
     photoBorder: 'border-[#f5e1c0]',
     labelText: 'text-amber-100',
     footerText: 'text-amber-100/80',
-    },
+  },
   'Clube Leituras Nacionais': {
     bg: 'from-[#9b87d6] via-[#7b61b8] to-[#4a357d] border-purple-200/40',
     badge: 'bg-[#ff94a8] text-[#4a357d]',
@@ -626,40 +516,34 @@ const CLUB_CARD_THEMES = {
   },
 };
 
-// Catálogo das 10 Figurinhas (coloque as imagens na pasta public/ com esses nomes)
-const STICKERS_CATALOG = [
-  { id: 1, name: 'Figurinha 1', imageUrl: '/figurinha-1.png' },
-  { id: 2, name: 'Figurinha 2', imageUrl: '/figurinha-2.png' },
-  { id: 3, name: 'Figurinha 3', imageUrl: '/figurinha-3.png' },
-  { id: 4, name: 'Figurinha 4', imageUrl: '/figurinha-4.png' },
-  { id: 5, name: 'Figurinha 5', imageUrl: '/figurinha-5.png' },
-  { id: 6, name: 'Figurinha 6', imageUrl: '/figurinha-6.png' },
-  { id: 7, name: 'Figurinha 7', imageUrl: '/figurinha-7.png' },
-  { id: 8, name: 'Figurinha 8', imageUrl: '/figurinha-8.png' },
-  { id: 9, name: 'Figurinha 9', imageUrl: '/figurinha-9.png' },
-  { id: 10, name: 'Figurinha 10', imageUrl: '/figurinha-10.png' },
-  { id: 11, name: 'Figurinha 11', imageUrl: '/figurinha-11.png' },
-  { id: 12, name: 'Figurinha 12', imageUrl: '/figurinha-12.png' },
+const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
+  id: i + 1,
+  name: `Figurinha ${i + 1}`,
+  imageUrl: `/figurinha-${i + 1}.png`,
+}));
+
+const MONTH_NAMES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
 ];
 
-// Catálogo dos 10 Selos (coloque as imagens na pasta public/ com esses nomes)
-const STAMPS_CATALOG = [
-  { id: 1, name: 'Janeiro', month: 'Janeiro', imageUrl: '/selo-1.png' },
-  { id: 2, name: 'Fevereiro', month: 'Fevereiro', imageUrl: '/selo-2.png' },
-  { id: 3, name: 'Março', month: 'Março', imageUrl: '/selo-3.png' },
-  { id: 4, name: 'Abril', month: 'Abril', imageUrl: '/selo-4.png' },
-  { id: 5, name: 'Maio', month: 'Maio', imageUrl: '/selo-5.png' },
-  { id: 6, name: 'Junho', month: 'Junho', imageUrl: '/selo-6.png' },
-  { id: 7, name: 'Julho', month: 'Julho', imageUrl: '/selo-7.png' },
-  { id: 8, name: 'Agosto', month: 'Agosto', imageUrl: '/selo-8.png' },
-  { id: 9, name: 'Setembro', month: 'Setembro', imageUrl: '/selo-9.png' },
-  { id: 10, name: 'Outubro', month: 'Outubro', imageUrl: '/selo-10.png' },
-  { id: 11, name: 'Novembro', month: 'Novembro', imageUrl: '/selo-11.png' },
-  { id: 12, name: 'Dezembro', month: 'Dezembro', imageUrl: '/selo-12.png' },
-];
+const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
+  id: i + 1,
+  name: month,
+  month,
+  imageUrl: `/selo-${i + 1}.png`,
+}));
+
+const formatDateKeyBR = (dateKey) => {
+  const parts = String(dateKey || '').split('-');
+  if (parts.length !== 3) return dateKey;
+  const [y, m, d] = parts;
+  const mName = MONTH_NAMES[Number(m) - 1] || m;
+  return `${Number(d)} de ${mName} de ${y}`;
+};
 
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma', 'rota'];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma', 'rota', 'desencalhando'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -673,49 +557,70 @@ export default function App() {
       window.location.hash = activeTab;
     }
   }, [activeTab]);
+
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
+  const [projectsMenuOpen, setProjectsMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const communityDropdownRef = useRef(null);
+  const projectsDropdownRef = useRef(null);
+
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
   const [selectedCard, setSelectedCard] = useState(null);
-  const [activeAlbum, setActiveAlbum] = useState(null); // 'figurinhas' ou 'selos'
+  const [showPointsHistory, setShowPointsHistory] = useState(false);
+  const [activeAlbum, setActiveAlbum] = useState(null);
   const [selectedClubFilter, setSelectedClubFilter] = useState(null);
-  const [points, setPoints] = useState(0);
-  const [streakHandle, setStreakHandle] = useState(() => {
-    try {
-      return localStorage.getItem('clubedoando_streak_handle') || '';
-    } catch {
-      return '';
-    }
-  });
-  const [checkedDates2027, setCheckedDates2027] = useState(() => {
-    try {
-      const saved = localStorage.getItem('clubedoando_streak_dates_2027');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-  const [rankingData, setRankingData] = useState([]);
+
+  // Rota da Ofensiva
+  const [streakSearch, setStreakSearch] = useState('');
+  const [streakDropdownOpen, setStreakDropdownOpen] = useState(false);
+  const [pendingParticipant, setPendingParticipant] = useState(null);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [activeStreakUser, setActiveStreakUser] = useState(null);
+  const [checkedDates2027, setCheckedDates2027] = useState([]);
+
+  // Exclusão com senha de Administrador (comentários e respostas)
+  const [deleteTarget, setDeleteTarget] = useState(null); // { type: 'post' | 'reply', post, reply? }
+  const [adminPasswordInput, setAdminPasswordInput] = useState('');
+  const [adminPasswordError, setAdminPasswordError] = useState('');
+
+  // Ranking e comentários
+  const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
+  const [posts, setPosts] = useState([]);
+  const [revealedSpoilers, setRevealedSpoilers] = useState({});
+
+  // Novo comentário / resenha
+  const [commentMemberSearch, setCommentMemberSearch] = useState('');
+  const [commentMemberDropdownOpen, setCommentMemberDropdownOpen] = useState(false);
+  const [selectedCommentMember, setSelectedCommentMember] = useState(null);
+  const [newPostText, setNewPostText] = useState('');
+  const [newPostSpoiler, setNewPostSpoiler] = useState(false);
+  const [isBookReview, setIsBookReview] = useState(false);
+  const [selectedReviewBook, setSelectedReviewBook] = useState('');
+
+  // Respostas
+  const [replyingTo, setReplyingTo] = useState(null);
+  const [replyMemberSearch, setReplyMemberSearch] = useState('');
+  const [replyMemberDropdownOpen, setReplyMemberDropdownOpen] = useState(false);
+  const [selectedReplyMember, setSelectedReplyMember] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [replySpoiler, setReplySpoiler] = useState(false);
+
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
-  const dropdownRef = useRef(null);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
   const handlePrevSlide = () => {
-    setCurrentSlide((prev) =>
-      prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1
-    );
+    setCurrentSlide((prev) => (prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1));
   };
 
   const handleNextSlide = () => {
-    setCurrentSlide((prev) =>
-      prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1
-    );
+    setCurrentSlide((prev) => (prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1));
   };
 
   useEffect(() => {
@@ -726,12 +631,15 @@ export default function App() {
       if (communityDropdownRef.current && !communityDropdownRef.current.contains(event.target)) {
         setCommunityMenuOpen(false);
       }
+      if (projectsDropdownRef.current && !projectsDropdownRef.current.contains(event.target)) {
+        setProjectsMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Estante de livros lidos com o clube
+  // Estante de livros lidos
   const [readBooks, setReadBooks] = useState(() => {
     try {
       const saved = localStorage.getItem('clubedoando_read_books');
@@ -748,123 +656,32 @@ export default function App() {
   const shelfRef = useRef(null);
   const eventsShelfRef = useRef(null);
 
-  const scrollEventsShelf = (direction) => {
-    if (!eventsShelfRef.current) return;
-    eventsShelfRef.current.scrollBy({
-      left: direction === 'left' ? -260 : 260,
-      behavior: 'smooth',
-    });
-  };
-
-  // Rota da Ofensiva - Calendário de Janeiro 2027
-  const [checkedDaysJan2027, setCheckedDaysJan2027] = useState(() => {
-    try {
-      const saved = localStorage.getItem('clubedoando_streak_jan2027');
-      return saved ? JSON.parse(saved) : [1, 2, 3, 4];
-    } catch {
-      return [1, 2, 3, 4];
-    }
-  });
-
   useEffect(() => {
     try {
       localStorage.setItem('clubedoando_read_books', JSON.stringify(readBooks));
     } catch {}
   }, [readBooks]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('clubedoando_streak_jan2027', JSON.stringify(checkedDaysJan2027));
-    } catch {}
-  }, [checkedDaysJan2027]);
+  // Lista automática de livros disponíveis para resenha (Clubes ativos + estante)
+  const availableReviewBooks = (() => {
+    const list = [];
+    const seen = new Set();
+    FEATURED_SLIDES.forEach((s) => {
+      if (!seen.has(s.bookTitle)) {
+        seen.add(s.bookTitle);
+        list.push({ title: s.bookTitle, club: s.clubName });
+      }
+    });
+    readBooks.forEach((b) => {
+      if (!seen.has(b.title)) {
+        seen.add(b.title);
+        list.push({ title: b.title, club: 'Estante do Clube' });
+      }
+    });
+    return list;
+  })();
 
-  const streakDays = checkedDaysJan2027.length;
-
-  // Verifica se um dia de Janeiro/2027 já passou em relação à data de hoje
-  const isPastJan2027 = (day) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const eventDate = new Date(2027, 0, Number(day)); // 0 = Janeiro
-    return eventDate < today;
-  };
-
-  const getDateKey = (year, monthIndex, day) =>
-    `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-
-  // Retorna 'today' (liberado), 'past' (encerrado) ou 'future' (bloqueado)
-  const getDayStatus2027 = (monthIndex, day) => {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(2027, monthIndex, day);
-    if (target.getTime() === today.getTime()) return 'today';
-    if (target < today) return 'past';
-    return 'future';
-  };
-
-  const handleMarkStreakDay = async (monthIndex, day) => {
-    const status = getDayStatus2027(monthIndex, day);
-    if (status === 'future') {
-      triggerBotAlert('Esse dia ainda não chegou! Volte na data certa (00h00 às 23h59) para marcar.');
-      return;
-    }
-    if (status === 'past') {
-      triggerBotAlert('Esse dia já encerrou e não pode mais ser marcado.');
-      return;
-    }
-
-    const cleanHandle = streakHandle.trim();
-    if (!cleanHandle) {
-      triggerBotAlert('Digite seu @ (Instagram ou Twitch) acima do calendário antes de marcar!');
-      return;
-    }
-
-    const formattedHandle = cleanHandle.startsWith('@') ? cleanHandle : `@${cleanHandle}`;
-    const docId = formattedHandle.toLowerCase().replace(/[^a-z0-9_.-]/g, '_');
-    const dateKey = getDateKey(2027, monthIndex, day);
-
-    if (checkedDates2027.includes(dateKey)) {
-      triggerBotAlert('Você já garantiu os +10 pts de hoje!');
-      return;
-    }
-
-    const updatedDates = [...checkedDates2027, dateKey];
-    setCheckedDates2027(updatedDates);
-    setPoints((p) => p + 10);
-    try {
-      localStorage.setItem('clubedoando_streak_handle', formattedHandle);
-      localStorage.setItem('clubedoando_streak_dates_2027', JSON.stringify(updatedDates));
-    } catch {}
-
-    try {
-      await updateDoc(doc(db, 'streaks', docId), {
-        handle: formattedHandle,
-        dates: arrayUnion(dateKey),
-      }).catch(async () => {
-        await setDoc(doc(db, 'streaks', docId), {
-          handle: formattedHandle,
-          dates: [dateKey],
-        });
-      });
-      triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
-    } catch (error) {
-      triggerBotAlert('Presença salva aqui, mas houve um erro ao enviar para o ranking.');
-    }
-  };
-
- // Feed da comunidade em tempo real (Firebase Firestore)
-  const [posts, setPosts] = useState([]);
-  const [revealedSpoilers, setRevealedSpoilers] = useState({});
-  const [newPostAuthor, setNewPostAuthor] = useState('');
-  const [newPostHandle, setNewPostHandle] = useState('');
-  const [newPostText, setNewPostText] = useState('');
- const [newPostSpoiler, setNewPostSpoiler] = useState(false);
-  const [postToDelete, setPostToDelete] = useState(null);
-  const [replyingTo, setReplyingTo] = useState(null);
-  const [replyAuthor, setReplyAuthor] = useState('');
-  const [replyHandle, setReplyHandle] = useState('');
-  const [replyText, setReplyText] = useState('');
-  const [replySpoiler, setReplySpoiler] = useState(false);
-
+  // Firebase Listeners
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -876,6 +693,91 @@ export default function App() {
     });
     return () => unsubscribe();
   }, []);
+
+  useEffect(() => {
+    const q = query(collection(db, 'streaks'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setStreaksDocs(rows);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const currentMonthKey = (() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  })();
+
+  // Calcula histórico e pontuação total de um participante (Rota + Resenhas)
+  const getParticipantPointsDetails = (participantId) => {
+    const streakDoc = streaksDocs.find((d) => d.id === participantId);
+    const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
+
+    const userReviews = posts.filter(
+      (p) =>
+        p.isReview &&
+        p.reviewBook &&
+        (p.authorId === participantId ||
+          (p.handle &&
+            PARTICIPANTS.find((pt) => pt.id === participantId)?.handle === p.handle))
+    );
+
+    const history = [];
+
+    allDates.forEach((dateKey) => {
+      const isThisMonth = dateKey.startsWith(currentMonthKey);
+      history.push({
+        id: `streak-${dateKey}`,
+        points: 10,
+        isThisMonth,
+        sortKey: dateKey,
+        reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
+        type: 'streak',
+      });
+    });
+
+    userReviews.forEach((rev) => {
+      const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      history.push({
+        id: `review-${rev.id}`,
+        points: 30,
+        isThisMonth: ym === currentMonthKey,
+        sortKey: dateStr,
+        reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
+        type: 'review',
+      });
+    });
+
+    history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
+
+    const total = history.reduce((sum, item) => sum + item.points, 0);
+    const mensal = history
+      .filter((item) => item.isThisMonth)
+      .reduce((sum, item) => sum + item.points, 0);
+
+    return { total, mensal, history, allDates };
+  };
+
+  // Monta Ranking dinâmico (Rota da Ofensiva + Resenhas)
+  const membersRanking = PARTICIPANTS.map((p) => {
+    const stats = getParticipantPointsDetails(p.id);
+    return {
+      id: p.id,
+      name: p.name,
+      handle: p.handle,
+      avatar: p.name.charAt(0).toUpperCase(),
+      photoUrl: p.photoUrl,
+      mensal: stats.mensal,
+      geral: stats.total,
+    };
+  })
+    .filter((m) => m.geral > 0 || m.mensal > 0)
+    .sort((a, b) => b[rankingMode] - a[rankingMode]);
 
   const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
@@ -889,71 +791,128 @@ export default function App() {
     return diffDays === 1 ? 'há 1 dia' : `há ${diffDays} dias`;
   };
 
-  const currentMonthKey = (() => {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  })();
-
-  useEffect(() => {
-    const q = query(collection(db, 'streaks'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => {
-        const data = docItem.data();
-        const allDates = Array.isArray(data.dates) ? data.dates : [];
-        const monthDates = allDates.filter((d) => d.startsWith(currentMonthKey));
-        return {
-          id: docItem.id,
-          name: data.handle || docItem.id,
-          avatar: (data.handle || '?').replace('@', '').charAt(0).toUpperCase(),
-          mensal: monthDates.length * 10,
-          geral: allDates.length * 10,
-        };
-      });
-      setRankingData(rows);
-    });
-    return () => unsubscribe();
-  }, [currentMonthKey]);
-
-  const membersRanking = [...rankingData].sort(
-    (a, b) => b[rankingMode] - a[rankingMode]
-  );
-
-  const badges = [
-    { id: 1, title: 'Explorador da Floresta', desc: 'Iniciou a leitura de Ecos da Floresta', unlocked: true, icon: '🌲' },
-    { id: 2, title: 'Rota da Ofensiva 7d', desc: '7 dias marcados no calendário', unlocked: streakDays >= 7, icon: '🔥' },
-    { id: 3, title: 'Sem Spoiler!', desc: 'Publicou com tag de spoiler na comunidade', unlocked: posts.some((p) => p.spoiler), icon: '🛡️' },
-    { id: 4, title: 'Novo Desafio', desc: 'Em breve novas conquistas', unlocked: false, icon: '✨' },
-  ];
-
   const triggerBotAlert = (message) => {
     setToast(message);
     setTimeout(() => setToast(null), 4000);
   };
 
-  const scrollToStreakCalendar = () => {
-    setActiveTab('rota');
-    setClubsMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-  
-  const scrollShelf = (direction) => {
-    if (!shelfRef.current) return;
-    shelfRef.current.scrollBy({
-      left: direction === 'left' ? -300 : 300,
-      behavior: 'smooth',
-    });
+  const isPastJan2027 = (day) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const eventDate = new Date(2027, 0, Number(day));
+    return eventDate < today;
   };
 
-  const handleToggleDay = (day) => {
-    setCheckedDaysJan2027((prev) => {
-      if (prev.includes(day)) {
-        triggerBotAlert(`Dia ${day}/01 removido da sua Rota da Ofensiva.`);
-        return prev.filter((d) => d !== day);
-      }
-      setPoints((p) => p + 10);
-      triggerBotAlert(`Presença registrada em ${day}/01 na Rota da Ofensiva • +10 pts!`);
-      return [...prev, day].sort((a, b) => a - b);
-    });
+  const getDateKey = (year, monthIndex, day) =>
+    `${year}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  const getDayStatus2027 = (monthIndex, day) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(2027, monthIndex, day);
+    if (target.getTime() === today.getTime()) return 'today';
+    if (target < today) return 'past';
+    return 'future';
+  };
+
+  const filterMembers = (search) => {
+    const term = search.trim().toLowerCase();
+    if (!term) return [];
+    return PARTICIPANTS.filter(
+      (p) =>
+        p.name.toLowerCase().includes(term) ||
+        p.handle.toLowerCase().includes(term)
+    );
+  };
+
+  const filteredStreakParticipants = filterMembers(streakSearch);
+  const filteredCommentParticipants = filterMembers(commentMemberSearch);
+  const filteredReplyParticipants = filterMembers(replyMemberSearch);
+
+  // Verifica se o membro selecionado já resenhou determinado livro
+  const hasMemberReviewedBook = (member, bookTitle) => {
+    if (!member) return false;
+    return posts.some(
+      (p) =>
+        p.isReview &&
+        p.reviewBook === bookTitle &&
+        (p.authorId === member.id || p.handle === member.handle)
+    );
+  };
+
+  const handleUnlockStreak = async (e) => {
+    e.preventDefault();
+    if (!pendingParticipant) return;
+    if (passwordInput !== String(pendingParticipant.password || '')) {
+      setPasswordError('Senha incorreta. Tente novamente.');
+      return;
+    }
+    const streakDoc = streaksDocs.find((r) => r.id === pendingParticipant.id);
+    const savedDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
+
+    setActiveStreakUser(pendingParticipant);
+    setCheckedDates2027(savedDates);
+    setPendingParticipant(null);
+    setPasswordInput('');
+    setPasswordError('');
+    setStreakSearch('');
+    setStreakDropdownOpen(false);
+    triggerBotAlert(`Bem-vindo(a), ${pendingParticipant.name}! Sua Rota da Ofensiva foi desbloqueada.`);
+  };
+
+  const handleLockStreak = () => {
+    setActiveStreakUser(null);
+    setCheckedDates2027([]);
+    triggerBotAlert('Sessão encerrada. Pesquise outro participante para acessar.');
+  };
+
+  const handleMarkStreakDay = async (monthIndex, day) => {
+    if (!activeStreakUser) {
+      triggerBotAlert('Pesquise seu nome e digite sua senha antes de marcar a presença!');
+      return;
+    }
+    const status = getDayStatus2027(monthIndex, day);
+    if (status === 'future') {
+      triggerBotAlert('Esse dia ainda não chegou! Volte na data certa (00h00 às 23h59) para marcar.');
+      return;
+    }
+    if (status === 'past') {
+      triggerBotAlert('Esse dia já encerrou e não pode mais ser marcado.');
+      return;
+    }
+    const dateKey = getDateKey(2027, monthIndex, day);
+    if (checkedDates2027.includes(dateKey)) {
+      triggerBotAlert('Você já garantiu os +10 pts de hoje!');
+      return;
+    }
+    setCheckedDates2027([...checkedDates2027, dateKey]);
+
+    try {
+      await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
+        handle: activeStreakUser.handle,
+        name: activeStreakUser.name,
+        dates: arrayUnion(dateKey),
+      }).catch(async () => {
+        await setDoc(doc(db, 'streaks', activeStreakUser.id), {
+          handle: activeStreakUser.handle,
+          name: activeStreakUser.name,
+          dates: [dateKey],
+        });
+      });
+      triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
+    } catch {
+      triggerBotAlert('Presença salva aqui, mas houve um erro ao enviar para o ranking.');
+    }
+  };
+
+  const scrollEventsShelf = (direction) => {
+    if (!eventsShelfRef.current) return;
+    eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
+  };
+
+  const scrollShelf = (direction) => {
+    if (!shelfRef.current) return;
+    shelfRef.current.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' });
   };
 
   const handleAddBook = (e) => {
@@ -973,63 +932,75 @@ export default function App() {
     setNewBookAuthor('');
     setNewBookCover('');
     setShowAddBook(false);
-    triggerBotAlert(`"${book.title}" foi adicionado aos livros lidos com o clube!`);
+    triggerBotAlert(`"${book.title}" foi adicionado aos livros lidos e já está disponível para resenha!`);
   };
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (!newPostAuthor.trim() || !newPostHandle.trim() || !newPostText.trim()) return;
-    const rawHandle = newPostHandle.trim();
-    const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
-    const avatarLetter = newPostAuthor.trim().charAt(0).toUpperCase();
+    if (!selectedCommentMember) {
+      triggerBotAlert('Pesquise e selecione seu usuário de membro antes de publicar!');
+      return;
+    }
+    if (!newPostText.trim()) return;
+
+    if (isBookReview) {
+      if (!selectedReviewBook) {
+        triggerBotAlert('Escolha o livro que você está resenhando!');
+        return;
+      }
+      if (hasMemberReviewedBook(selectedCommentMember, selectedReviewBook)) {
+        triggerBotAlert('Você já cadastrou uma resenha para este livro!');
+        return;
+      }
+    }
+
+    const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
 
     try {
       await addDoc(collection(db, 'comments'), {
-        author: newPostAuthor.trim(),
-        handle: formattedHandle,
-        avatar: avatarLetter,
+        authorId: selectedCommentMember.id,
+        author: selectedCommentMember.name,
+        handle: selectedCommentMember.handle,
+        avatar: selectedCommentMember.name.charAt(0).toUpperCase(),
+        photoUrl: selectedCommentMember.photoUrl || '',
         createdAt: Date.now(),
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
+        isReview: isBookReview,
+        reviewBook: isBookReview ? selectedReviewBook : '',
+        reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
       });
-      setNewPostAuthor('');
-      setNewPostHandle('');
+      setSelectedCommentMember(null);
+      setCommentMemberSearch('');
       setNewPostText('');
       setNewPostSpoiler(false);
-      triggerBotAlert('Seu comentário foi publicado na comunidade!');
-    } catch (error) {
+      setIsBookReview(false);
+      setSelectedReviewBook('');
+      triggerBotAlert(
+        isBookReview
+          ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
+          : 'Seu comentário foi publicado na comunidade!'
+      );
+    } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
-    }
-  };
-
- const handleDeletePost = async () => {
-    if (!postToDelete) return;
-    try {
-      await deleteDoc(doc(db, 'comments', postToDelete.id));
-      setRevealedSpoilers((prev) => {
-        const updated = { ...prev };
-        delete updated[postToDelete.id];
-        return updated;
-      });
-      setPostToDelete(null);
-      triggerBotAlert('Comentário removido da comunidade.');
-    } catch (error) {
-      triggerBotAlert('Erro ao apagar comentário. Tente novamente.');
     }
   };
 
   const handleReplySubmit = async (e, postId) => {
     e.preventDefault();
-    if (!replyAuthor.trim() || !replyHandle.trim() || !replyText.trim()) return;
-    const rawHandle = replyHandle.trim();
-    const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
-    const avatarLetter = replyAuthor.trim().charAt(0).toUpperCase();
+    if (!selectedReplyMember) {
+      triggerBotAlert('Pesquise e selecione seu usuário de membro para responder!');
+      return;
+    }
+    if (!replyText.trim()) return;
 
     const newReply = {
       id: Date.now().toString(),
-      author: replyAuthor.trim(),
-      handle: formattedHandle,
-      avatar: avatarLetter,
+      authorId: selectedReplyMember.id,
+      author: selectedReplyMember.name,
+      handle: selectedReplyMember.handle,
+      avatar: selectedReplyMember.name.charAt(0).toUpperCase(),
+      photoUrl: selectedReplyMember.photoUrl || '',
       createdAt: Date.now(),
       content: replyText.trim(),
       spoiler: replySpoiler,
@@ -1039,15 +1010,53 @@ export default function App() {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
-      setReplyAuthor('');
-      setReplyHandle('');
+      setSelectedReplyMember(null);
+      setReplyMemberSearch('');
       setReplyText('');
       setReplySpoiler(false);
       setReplyingTo(null);
       triggerBotAlert('Sua resposta foi publicada!');
-    } catch (error) {
+    } catch {
       triggerBotAlert('Erro ao publicar resposta. Tente novamente.');
     }
+  };
+
+  // Exclusão protegida por senha de administrador
+  const handleConfirmAdminDelete = async (e) => {
+    e.preventDefault();
+    if (!deleteTarget) return;
+
+    if (adminPasswordInput !== ADMIN_PASSWORD) {
+      setAdminPasswordError('Senha de administrador incorreta.');
+      return;
+    }
+
+    try {
+      if (deleteTarget.type === 'post') {
+        await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
+        triggerBotAlert('Comentário/resenha removido pelo administrador.');
+      } else if (deleteTarget.type === 'reply') {
+        const updatedReplies = (deleteTarget.post.replies || []).filter(
+          (r) => r.id !== deleteTarget.reply.id
+        );
+        await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
+          replies: updatedReplies,
+        });
+        triggerBotAlert('Resposta removida pelo administrador.');
+      }
+      setDeleteTarget(null);
+      setAdminPasswordInput('');
+      setAdminPasswordError('');
+    } catch {
+      triggerBotAlert('Erro ao apagar. Tente novamente.');
+    }
+  };
+
+  const scrollToStreakCalendar = () => {
+    setActiveTab('rota');
+    setProjectsMenuOpen(false);
+    setClubsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -1065,7 +1074,150 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Revista do Livro (dinâmico por slide) */}
+      {/* Modal de Senha da Rota da Ofensiva */}
+      {pendingParticipant && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUnlockStreak}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPendingParticipant(null);
+                setPasswordInput('');
+                setPasswordError('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                {pendingParticipant.photoUrl ? (
+                  <img
+                    src={pendingParticipant.photoUrl}
+                    alt={pendingParticipant.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif italic font-bold text-xl">
+                    {pendingParticipant.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#07244b] truncate">
+                  {pendingParticipant.name}
+                </p>
+                <p className="text-xs text-slate-500 truncate">
+                  {pendingParticipant.handle}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Digite sua senha para desbloquear
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={passwordInput}
+                onChange={(e) => {
+                  setPasswordInput(e.target.value);
+                  setPasswordError('');
+                }}
+                placeholder="Sua senha pessoal"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+              {passwordError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{passwordError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Desbloquear Rota
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Confirmar Exclusão com Senha de Administrador */}
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleConfirmAdminDelete}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
+            </div>
+            <div className="space-y-1 text-center">
+              <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
+                {deleteTarget.type === 'post' ? 'Apagar comentário?' : 'Apagar resposta?'}
+              </h3>
+              <p className="text-xs text-slate-600">
+                Deseja mesmo excluir esta mensagem de{' '}
+                <strong>
+                  {deleteTarget.type === 'post'
+                    ? deleteTarget.post.author
+                    : deleteTarget.reply.author}
+                </strong>
+                ? Para confirmar, digite a <strong>senha do administrador</strong>.
+              </p>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Senha do administrador
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={adminPasswordInput}
+                onChange={(e) => {
+                  setAdminPasswordInput(e.target.value);
+                  setAdminPasswordError('');
+                }}
+                placeholder="Digite a senha do administrador"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-600"
+              />
+              {adminPasswordError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{adminPasswordError}</p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setAdminPasswordInput('');
+                  setAdminPasswordError('');
+                }}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Excluir
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal Revista do Livro */}
       {activeMagazine && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
@@ -1100,44 +1252,11 @@ export default function App() {
           </div>
         </div>
       )}
-{/* Modal Confirmar Exclusão de Comentário */}
-      {postToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative text-center space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
-              <Trash2 className="w-6 h-6" />
-            </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
-                Apagar comentário?
-              </h3>
-              <p className="text-sm text-slate-600">
-                Tem certeza que deseja excluir o comentário de <strong>{postToDelete.author}</strong>? Essa ação não pode ser desfeita.
-              </p>
-            </div>
-            <div className="flex items-center gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setPostToDelete(null)}
-                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleDeletePost}
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
-              >
-                Apagar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-     {/* Modal Carteirinha do Participante */}
+
+      {/* Modal Carteirinha do Participante */}
       {selectedCard && (() => {
-        const theme =
-          CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
+        const theme = CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
+        const pointsStats = getParticipantPointsDetails(selectedCard.id);
 
         return (
           <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -1146,14 +1265,16 @@ export default function App() {
             >
               <button
                 type="button"
-                onClick={() => setSelectedCard(null)}
+                onClick={() => {
+                  setSelectedCard(null);
+                  setShowPointsHistory(false);
+                }}
                 className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
                 aria-label="Fechar carteirinha"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              {/* Cabeçalho da Carteirinha */}
               <div className="px-6 pt-5 pb-4 bg-white/10 border-b border-white/15 flex items-center gap-4">
                 <div
                   className={`w-20 h-20 rounded-2xl overflow-hidden bg-white/15 border-2 shrink-0 flex items-center justify-center ${theme.photoBorder}`}
@@ -1190,8 +1311,26 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Dados da Carteirinha */}
               <div className="p-6 grid grid-cols-2 gap-3 text-xs">
+                {/* Botão de Pontos com clique para abrir extrato */}
+                <button
+                  type="button"
+                  onClick={() => setShowPointsHistory(true)}
+                  className="bg-white/20 hover:bg-white/30 border border-white/30 rounded-2xl p-3 col-span-2 flex items-center justify-between transition text-left"
+                >
+                  <div>
+                    <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                      Pontuação acumulada no ano
+                    </p>
+                    <p className="font-serif italic font-bold text-xl mt-0.5">
+                      {pointsStats.total} pontos
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/20 px-3 py-1.5 rounded-full">
+                    <History className="w-3.5 h-3.5" /> Ver extrato
+                  </span>
+                </button>
+
                 <div className="bg-white/10 rounded-2xl p-3">
                   <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
                     Clube Principal
@@ -1212,9 +1351,7 @@ export default function App() {
                         Outros Clubes
                       </p>
                       <p className="font-semibold text-sm mt-0.5">
-                        {selectedCard.clubs
-                          .filter((c) => c !== selectedCard.mainClub)
-                          .join(' • ')}
+                        {selectedCard.clubs.filter((c) => c !== selectedCard.mainClub).join(' • ')}
                       </p>
                     </div>
                   )}
@@ -1267,9 +1404,73 @@ export default function App() {
                 </button>
               </div>
 
-             <div className={`px-6 pb-5 text-center text-[10px] ${theme.footerText}`}>
+              <div className={`px-6 pb-5 text-center text-[10px] ${theme.footerText}`}>
                 #ClubeDoAndo • Membro Oficial da Comunidade
               </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Modal Extrato de Pontos (Histórico Rolável) */}
+      {selectedCard && showPointsHistory && (() => {
+        const pointsStats = getParticipantPointsDetails(selectedCard.id);
+        return (
+          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+              <button
+                type="button"
+                onClick={() => setShowPointsHistory(false)}
+                className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div>
+                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
+                  {selectedCard.name}
+                </span>
+                <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+                  Histórico de Pontos ({pointsStats.total} pts)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Role para baixo para ver como cada ponto foi conquistado.
+                </p>
+              </div>
+
+              <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1">
+                {pointsStats.history.length === 0 ? (
+                  <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
+                    Nenhum ponto registrado ainda. Marque presença na <strong>Rota da Ofensiva</strong> (+10 pts) ou publique uma <strong>resenha</strong> (+30 pts)!
+                  </div>
+                ) : (
+                  pointsStats.history.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-2xl p-3"
+                    >
+                      <span
+                        className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
+                          item.type === 'review'
+                            ? 'bg-purple-100 text-purple-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}
+                      >
+                        +{item.points}
+                      </span>
+                      <p className="text-xs text-slate-700 leading-relaxed">{item.reason}</p>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowPointsHistory(false)}
+                className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Voltar para a carteirinha
+              </button>
             </div>
           </div>
         );
@@ -1290,11 +1491,9 @@ export default function App() {
                 type="button"
                 onClick={() => setActiveAlbum(null)}
                 className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
-                aria-label="Fechar álbum"
               >
                 <X className="w-5 h-5" />
               </button>
-
               <div className="pr-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                   <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
@@ -1307,7 +1506,6 @@ export default function App() {
                     {unlockedIds.length} de 12 desbloqueados
                   </p>
                 </div>
-
                 <div className="bg-blue-50 border border-blue-200 text-[#07244b] rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug sm:max-w-[230px]">
                   {isStickers ? (
                     <>
@@ -1317,12 +1515,11 @@ export default function App() {
                   ) : (
                     <>
                       Você ganha <strong>1 selo</strong> a cada mês como assinante do{' '}
-                      <strong>Catarse</strong>. Avisar no sussurro ou no grupo de suporte da comunidade!
+                      <strong>Catarse</strong>.
                     </>
                   )}
                 </div>
               </div>
-
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
                 {catalog.map((item) => {
                   const isUnlocked = unlockedIds.includes(item.id);
@@ -1338,7 +1535,6 @@ export default function App() {
                       <span className="absolute top-1 left-1.5 text-[10px] font-bold z-10 text-slate-500 bg-white/80 px-1 rounded">
                         {item.id}
                       </span>
-
                       {isUnlocked ? (
                         <img
                           src={item.imageUrl}
@@ -1354,7 +1550,6 @@ export default function App() {
                   );
                 })}
               </div>
-
               <button
                 type="button"
                 onClick={() => setActiveAlbum(null)}
@@ -1437,6 +1632,7 @@ export default function App() {
             onClick={() => {
               setActiveTab('inicio');
               setClubsMenuOpen(false);
+              setProjectsMenuOpen(false);
             }}
             className="group flex items-center gap-3.5 text-left"
           >
@@ -1449,12 +1645,11 @@ export default function App() {
                   className="w-12 h-12 rounded-full object-cover ring-2 ring-[#07244b]/15 bg-white shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-[#07244b] text-white font-serif italic font-bold flex items-center justify-center ring-2 ring-white shadow-md text-sm transition-transform duration-300 group-hover:scale-105">
+                <div className="w-12 h-12 rounded-full bg-[#07244b] text-white font-serif italic font-bold flex items-center justify-center ring-2 ring-white shadow-md text-sm">
                   CA
                 </div>
               )}
             </div>
-
             <div className="flex flex-col leading-none">
               <span className="font-serif font-black text-xl sm:text-2xl tracking-tight text-[#07244b]">
                 Clubes do <span className="italic font-bold">Ando</span>
@@ -1466,11 +1661,13 @@ export default function App() {
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-[15px] font-serif font-bold text-[#07244b]">
+            {/* Comunidade */}
             <div className="relative" ref={communityDropdownRef}>
               <button
                 onClick={() => {
                   setCommunityMenuOpen((prev) => !prev);
                   setClubsMenuOpen(false);
+                  setProjectsMenuOpen(false);
                 }}
                 className={`inline-flex items-center gap-1 hover:opacity-75 transition ${
                   activeTab === 'comunidade' || activeTab === 'participantes'
@@ -1479,11 +1676,7 @@ export default function App() {
                 }`}
               >
                 Comunidade
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform ${
-                    communityMenuOpen ? 'rotate-180' : ''
-                  }`}
-                />
+                <ChevronDown className={`w-4 h-4 transition-transform ${communityMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {communityMenuOpen && (
@@ -1495,8 +1688,8 @@ export default function App() {
                     }}
                     className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
                   >
-                    <p className="font-bold text-sm text-[#07244b]">Comentários</p>
-                    <p className="text-xs text-slate-500">Teorias e reações dos livros</p>
+                    <p className="font-bold text-sm text-[#07244b]">Comentários & Resenhas</p>
+                    <p className="text-xs text-slate-500">Teorias, reações e resenhas</p>
                   </button>
                   <button
                     onClick={() => {
@@ -1512,9 +1705,14 @@ export default function App() {
               )}
             </div>
 
+            {/* Clubes com fotos ao lado */}
             <div className="relative" ref={dropdownRef}>
               <button
-                onClick={() => setClubsMenuOpen((prev) => !prev)}
+                onClick={() => {
+                  setClubsMenuOpen((prev) => !prev);
+                  setCommunityMenuOpen(false);
+                  setProjectsMenuOpen(false);
+                }}
                 className="inline-flex items-center gap-1 hover:opacity-75 transition"
               >
                 Clubes
@@ -1522,7 +1720,7 @@ export default function App() {
               </button>
 
               {clubsMenuOpen && (
-                <div className="absolute right-0 mt-3 w-64 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
+                <div className="absolute right-0 mt-3 w-72 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
                   {CLUBS_DROPDOWN.map((club) => (
                     <a
                       key={club.id}
@@ -1530,10 +1728,26 @@ export default function App() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => setClubsMenuOpen(false)}
-                      className="block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                      className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
                     >
-                      <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
-                      <p className="text-xs text-slate-500">{club.subtitle}</p>
+                      <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 ring-1 ring-[#07244b]/15">
+                        {!brokenImages[`nav-${club.id}`] ? (
+                          <img
+                            src={club.logo}
+                            alt={club.name}
+                            onError={() =>
+                              setBrokenImages((prev) => ({ ...prev, [`nav-${club.id}`]: true }))
+                            }
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="font-serif italic font-bold text-xs">{club.fallback}</span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-sm text-[#07244b] truncate">{club.name}</p>
+                        <p className="text-xs text-slate-500 truncate">{club.subtitle}</p>
+                      </div>
                     </a>
                   ))}
                 </div>
@@ -1544,6 +1758,7 @@ export default function App() {
               onClick={() => {
                 setActiveTab('conquistas');
                 setClubsMenuOpen(false);
+                setProjectsMenuOpen(false);
               }}
               className={`hover:opacity-75 transition ${
                 activeTab === 'conquistas' ? 'underline underline-offset-8 decoration-2' : ''
@@ -1556,6 +1771,7 @@ export default function App() {
               onClick={() => {
                 setActiveTab('cronograma');
                 setClubsMenuOpen(false);
+                setProjectsMenuOpen(false);
               }}
               className={`hover:opacity-75 transition ${
                 activeTab === 'cronograma' ? 'underline underline-offset-8 decoration-2' : ''
@@ -1564,16 +1780,48 @@ export default function App() {
               Cronograma
             </button>
 
-           <button
-              onClick={scrollToStreakCalendar}
-              className={`hover:opacity-75 transition ${
-                activeTab === 'rota' ? 'underline underline-offset-8 decoration-2' : ''
-              }`}
-            >
-              Rota da Ofensiva
-            </button>
+            {/* Projetos (Rota da Ofensiva + Desencalhando Estante 2027) */}
+            <div className="relative" ref={projectsDropdownRef}>
+              <button
+                onClick={() => {
+                  setProjectsMenuOpen((prev) => !prev);
+                  setClubsMenuOpen(false);
+                  setCommunityMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 hover:opacity-75 transition ${
+                  activeTab === 'rota' || activeTab === 'desencalhando'
+                    ? 'underline underline-offset-8 decoration-2'
+                    : ''
+                }`}
+              >
+                Projetos
+                <ChevronDown className={`w-4 h-4 transition-transform ${projectsMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
 
-           <a
+              {projectsMenuOpen && (
+                <div className="absolute right-0 mt-3 w-64 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
+                  <button
+                    onClick={scrollToStreakCalendar}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Rota da Ofensiva</p>
+                    <p className="text-xs text-slate-500">Presença diária • +10 pts</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setActiveTab('desencalhando');
+                      setProjectsMenuOpen(false);
+                    }}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Desencalhando Estante 2027</p>
+                    <p className="text-xs text-slate-500">Desafio literário de 2027</p>
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <a
               href={FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -1583,12 +1831,11 @@ export default function App() {
             </a>
           </nav>
 
-          {/* Botão Menu Mobile (só aparece no celular) */}
+          {/* Menu Mobile */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             className="md:hidden inline-flex items-center gap-2 bg-[#07244b] text-white font-serif font-bold text-sm px-4 py-2 rounded-full shadow-sm transition hover:bg-[#0c3366]"
-            aria-label="Abrir menu"
           >
             <span>Menu</span>
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -1598,22 +1845,17 @@ export default function App() {
         {/* Painel do Menu Mobile */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-white text-[#07244b] border-t border-[#07244b]/10 shadow-2xl px-6 py-5 space-y-5 font-sans">
-            {/* Comunidade */}
             <div className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Comunidade
-              </p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Comunidade</p>
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab('comunidade');
                   setMobileMenuOpen(false);
                 }}
-                className={`block w-full text-left font-serif font-bold text-base py-1 ${
-                  activeTab === 'comunidade' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
-                }`}
+                className="block w-full text-left font-serif font-bold text-base py-1"
               >
-                Comentários
+                Comentários & Resenhas
               </button>
               <button
                 type="button"
@@ -1621,19 +1863,14 @@ export default function App() {
                   setActiveTab('participantes');
                   setMobileMenuOpen(false);
                 }}
-                className={`block w-full text-left font-serif font-bold text-base py-1 ${
-                  activeTab === 'participantes' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
-                }`}
+                className="block w-full text-left font-serif font-bold text-base py-1"
               >
                 Participantes
               </button>
             </div>
 
-            {/* Clubes */}
             <div className="space-y-2 pt-3 border-t border-slate-100">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Clubes
-              </p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Clubes</p>
               {CLUBS_DROPDOWN.map((club) => (
                 <a
                   key={club.id}
@@ -1641,15 +1878,54 @@ export default function App() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="block py-1"
+                  className="flex items-center gap-2.5 py-1"
                 >
-                  <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
-                  <p className="text-xs text-slate-500">{club.subtitle}</p>
+                  <div className="w-8 h-8 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                    {!brokenImages[`mnav-${club.id}`] ? (
+                      <img
+                        src={club.logo}
+                        alt={club.name}
+                        onError={() =>
+                          setBrokenImages((prev) => ({ ...prev, [`mnav-${club.id}`]: true }))
+                        }
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-serif italic font-bold text-[10px]">{club.fallback}</span>
+                    )}
+                  </div>
+                  <div>
+                    <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
+                    <p className="text-xs text-slate-500">{club.subtitle}</p>
+                  </div>
                 </a>
               ))}
             </div>
 
-            {/* Outras abas */}
+            <div className="space-y-2 pt-3 border-t border-slate-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Projetos</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToStreakCalendar();
+                }}
+                className="block w-full text-left font-serif font-bold text-base py-1"
+              >
+                Rota da Ofensiva
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('desencalhando');
+                  setMobileMenuOpen(false);
+                }}
+                className="block w-full text-left font-serif font-bold text-base py-1"
+              >
+                Desencalhando Estante 2027
+              </button>
+            </div>
+
             <div className="space-y-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
@@ -1657,9 +1933,7 @@ export default function App() {
                   setActiveTab('conquistas');
                   setMobileMenuOpen(false);
                 }}
-                className={`block w-full text-left font-serif font-bold text-base py-1 ${
-                  activeTab === 'conquistas' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
-                }`}
+                className="block w-full text-left font-serif font-bold text-base py-1"
               >
                 Conquistas
               </button>
@@ -1669,25 +1943,12 @@ export default function App() {
                   setActiveTab('cronograma');
                   setMobileMenuOpen(false);
                 }}
-                className={`block w-full text-left font-serif font-bold text-base py-1 ${
-                  activeTab === 'cronograma' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
-                }`}
+                className="block w-full text-left font-serif font-bold text-base py-1"
               >
                 Cronograma
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  scrollToStreakCalendar();
-                }}
-                className="block w-full text-left font-serif font-bold text-base py-1 text-[#07244b]"
-              >
-                Rota da Ofensiva
-              </button>
             </div>
 
-            {/* Botão Quero Entrar */}
             <a
               href={FORM_URL}
               target="_blank"
@@ -1704,7 +1965,7 @@ export default function App() {
       {/* ABA INÍCIO */}
       {activeTab === 'inicio' && (
         <>
-          {/* HERO + CARROSSEL ESTILO STREAMING (GLOBOPLAY) */}
+          {/* HERO + CARROSSEL */}
           <section
             className="w-full bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/fundo-portal.png')" }}
@@ -1720,11 +1981,9 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Banner do Slide com Setas Laterais */}
               <div className="relative">
                 <div className="bg-[#07244b]/60 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-                    {/* Capa do Livro à esquerda */}
                     <div className="md:col-span-5 flex justify-center">
                       <div className="w-56 sm:w-64 h-80 sm:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20">
                         {!brokenImages[slide.id] ? (
@@ -1754,7 +2013,6 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* Informações + Revista do Livro + Botão Seguir no Instagram */}
                     <div className="md:col-span-7 space-y-5 text-center md:text-left">
                       <div className="space-y-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3.5 py-1 rounded-full">
@@ -1786,7 +2044,6 @@ export default function App() {
                         ))}
                       </div>
 
-                      {/* Botões: Revista do Livro + Seguir estilo pílula */}
                       <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 pt-2">
                         <button
                           onClick={() => setActiveMagazine(slide)}
@@ -1802,11 +2059,7 @@ export default function App() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-[#07244b] border border-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                         >
-                          {slide.isCatarse ? (
-                            <Heart className="w-4 h-4" />
-                          ) : (
-                            <Instagram className="w-4 h-4" />
-                          )}
+                          {slide.isCatarse ? <Heart className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
                           {slide.instagramLabel}
                         </a>
                       </div>
@@ -1814,18 +2067,14 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Setas circulares + 4 Bolinhas indicadoras */}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 px-2">
                   <div className="flex items-center gap-3">
                     {FEATURED_SLIDES.map((s, idx) => (
                       <button
                         key={s.id}
                         onClick={() => setCurrentSlide(idx)}
-                        aria-label={`Ir para ${s.clubName}`}
                         className={`w-3.5 h-3.5 rounded-full transition-all ${
-                          currentSlide === idx
-                            ? 'bg-[#d8b48a] scale-125 shadow'
-                            : 'bg-[#d8b48a]/40 hover:bg-[#d8b48a]/75'
+                          currentSlide === idx ? 'bg-[#d8b48a] scale-125 shadow' : 'bg-[#d8b48a]/40 hover:bg-[#d8b48a]/75'
                         }`}
                       />
                     ))}
@@ -1837,14 +2086,12 @@ export default function App() {
                   <div className="flex items-center gap-3">
                     <button
                       onClick={handlePrevSlide}
-                      aria-label="Clube anterior"
                       className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
                     >
                       <ChevronLeft className="w-5 h-5" />
                     </button>
                     <button
                       onClick={handleNextSlide}
-                      aria-label="Próximo clube"
                       className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
                     >
                       <ChevronRight className="w-5 h-5" />
@@ -1854,179 +2101,21 @@ export default function App() {
               </div>
             </div>
           </section>
-{/* SEÇÃO 1.5: COMENTÁRIOS DA COMUNIDADE (COMPACTA - 3 COLUNAS) */}
-          <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-10">
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-                {/* Coluna 1: Explicação */}
-                <div className="lg:col-span-3 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-5 shadow-md">
-                  <div className="space-y-2.5">
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-                      <MessageSquare className="w-3 h-3" /> Comunidade
-                    </span>
-                    <h2 className="font-serif italic font-bold text-xl leading-snug">
-                      Comentários da Comunidade
-                    </h2>
-                    <p className="text-xs text-white/85 leading-relaxed">
-                      Este é o nosso espaço para trocar teorias, citações favoritas e reações sobre as leituras do mês.
-                    </p>
-                    <p className="text-[11px] text-white/75 leading-relaxed">
-                      <strong>Como fazer:</strong> preencha seu nome, seu @ do Instagram e escreva o que achou. Se for contar algo importante da trama, marque <em>“Contém spoiler”</em>!
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('comunidade')}
-                    className="mt-4 w-full bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-xs py-2 rounded-full transition"
-                  >
-                    Ver todos os comentários
-                  </button>
-                </div>
 
-                {/* Coluna 2: Caixa para deixar comentário */}
-                <form
-                  onSubmit={handleCreatePost}
-                  className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between space-y-2.5"
-                >
-                  <div className="space-y-2">
-                    <p className="text-xs font-bold text-[#07244b]">Deixe seu comentário</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      <input
-                        type="text"
-                        required
-                        value={newPostAuthor}
-                        onChange={(e) => setNewPostAuthor(e.target.value)}
-                        placeholder="Nome e sobrenome"
-                        className="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                      />
-                      <input
-                        type="text"
-                        required
-                        value={newPostHandle}
-                        onChange={(e) => setNewPostHandle(e.target.value)}
-                        placeholder="Seu @ do Instagram"
-                        className="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                      />
-                    </div>
-                    <textarea
-                      rows="3"
-                      required
-                      value={newPostText}
-                      onChange={(e) => setNewPostText(e.target.value)}
-                      placeholder="Compartilhe uma teoria, citação ou reação sobre os livros do mês..."
-                      className="w-full resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                    />
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                    <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={newPostSpoiler}
-                        onChange={(e) => setNewPostSpoiler(e.target.checked)}
-                        className="rounded text-[#07244b]"
-                      />
-                      Contém spoiler
-                    </label>
-                    <button
-                      type="submit"
-                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
-                    >
-                      <Plus className="w-3.5 h-3.5" /> Publicar
-                    </button>
-                  </div>
-                </form>
-
-                {/* Coluna 3: Comentários mais recentes */}
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
-                  <div className="flex items-center justify-between mb-2.5">
-                    <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
-                    <span className="text-[11px] text-slate-400 font-medium">
-                      {posts.length} {posts.length === 1 ? 'comentário' : 'comentários'}
-                    </span>
-                  </div>
-
-                  {posts.length === 0 ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                      <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
-                      <p className="text-xs font-semibold text-slate-600">
-                        Ainda não há comentários.
-                      </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
-                        Publique o primeiro ao lado!
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5 overflow-y-auto max-h-56 pr-1">
-                      {posts.slice(0, 3).map((post) => {
-                        const isHidden = post.spoiler && !revealedSpoilers[post.id];
-                        return (
-                          <div
-                            key={post.id}
-                            className="bg-slate-50 border border-slate-100 rounded-2xl p-3"
-                          >
-                            <div className="flex items-center justify-between mb-1">
-                              <div className="flex items-center gap-2 min-w-0">
-                                <div className="w-6 h-6 rounded-full bg-[#07244b] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
-                                  {post.avatar}
-                                </div>
-                                <div className="truncate">
-                                  <span className="font-semibold text-xs text-slate-900">
-                                    {post.author}
-                                  </span>{' '}
-                                  <span className="text-[10px] text-slate-500">
-                                    {post.handle} • {formatTimeAgo(post.createdAt)}
-                                  </span>
-                                </div>
-                              </div>
-                              {post.spoiler && (
-                                <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
-                                  Spoiler
-                                </span>
-                              )}
-                            </div>
-
-                            {isHidden ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })
-                                }
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#07244b] mt-1"
-                              >
-                                <Eye className="w-3 h-3" /> Revelar spoiler
-                              </button>
-                            ) : (
-                              <p className="text-xs text-slate-700 leading-relaxed line-clamp-2">
-                                {post.content}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* SEÇÃO 1.8: #FAMÍLIADOANDO (PARTICIPANTES RECENTES) */}
+          {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                {/* Lado Esquerdo: 5 Participantes Mais Recentes */}
                 <div className="lg:col-span-8 bg-slate-50 border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                     <div>
-                      <p className="text-sm font-bold text-[#07244b]">
-                        Mais recentes cadastrados
-                      </p>
+                      <p className="text-sm font-bold text-[#07244b]">Mais recentes cadastrados</p>
                       <p className="text-xs text-slate-500">
-                        Clique em Carteirinha para conferir o perfil literário de cada membro.
+                        Clique em Carteirinha para conferir o perfil literário e os pontos de cada membro.
                       </p>
                     </div>
                     <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
-                      {PARTICIPANTS.length} {PARTICIPANTS.length === 1 ? 'membro' : 'membros'}
+                      {PARTICIPANTS.length} membros
                     </span>
                   </div>
 
@@ -2041,11 +2130,7 @@ export default function App() {
                         >
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
                             {p.photoUrl ? (
-                              <img
-                                src={p.photoUrl}
-                                alt={p.name}
-                                className="w-full h-full object-cover"
-                              />
+                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
                               <span className="font-serif italic font-bold text-3xl">
                                 {p.name?.charAt(0).toUpperCase()}
@@ -2070,7 +2155,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Lado Direito: Explicação #FamíliaDoAndo + Botão Cadastre-se */}
                 <div className="lg:col-span-4 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-6 shadow-md">
                   <div className="space-y-3">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
@@ -2080,13 +2164,9 @@ export default function App() {
                       #FamíliaDoAndo
                     </h2>
                     <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-                      Aqui estão todos os membros cadastrados da comunidade do Ando. Ter o seu cadastro nos ajuda a manter a comunidade organizada, fortalecer os nossos clubes e conectar leitores que compartilham das mesmas paixões literárias.
-                    </p>
-                    <p className="text-xs text-white/80 leading-relaxed">
-                      Todos os membros cadastrados conseguem acessar sua <strong>carteirinha oficial</strong> personalizada com as cores do seu clube principal!
+                      Aqui estão todos os membros cadastrados da comunidade do Ando. Ter o seu cadastro nos ajuda a manter a comunidade organizada e conectar leitores.
                     </p>
                   </div>
-
                   <div className="space-y-2.5 pt-5">
                     <a
                       href={FORM_URL}
@@ -2109,11 +2189,10 @@ export default function App() {
             </div>
           </section>
 
-       {/* SEÇÃO 1.9: PRÓXIMOS EVENTOS DA COMUNIDADE (ESTILO #FAMÍLIADOANDO) */}
+          {/* PRÓXIMOS EVENTOS */}
           <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                {/* Lado Esquerdo: Quadrado Azul Explicativo */}
                 <div className="lg:col-span-4 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-6 shadow-md">
                   <div className="space-y-3">
                     <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
@@ -2123,14 +2202,10 @@ export default function App() {
                       Agenda da Comunidade
                     </h2>
                     <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-                      Acompanhar os eventos da comunidade é o melhor jeito de não perder nenhuma discussão de livro, sprint exclusivo do Catarse ou encontro especial em Aracaju e no Meet.
-                    </p>
-                    <p className="text-xs text-white/80 leading-relaxed">
-                      Os cards ao lado são <strong>somente eventos</strong> e somem automaticamente assim que a data passa. Para ver também as lives da semana, acesse o cronograma completo!
+                      Acompanhe os próximos encontros, sprints do Catarse e eventos especiais em Aracaju e no Meet.
                     </p>
                   </div>
-
-                  <div className="space-y-2.5 pt-5">
+                  <div className="pt-5">
                     <button
                       type="button"
                       onClick={() => setActiveTab('cronograma')}
@@ -2141,39 +2216,25 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Lado Direito: Carrossel Horizontal de Cards Verticais (só eventos) */}
                 <div className="lg:col-span-8 bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between min-w-0">
                   {(() => {
                     const upcomingEventos = Object.entries(SCHEDULE_JAN_2027)
                       .filter(([day]) => !isPastJan2027(day))
                       .sort(([a], [b]) => Number(a) - Number(b))
                       .flatMap(([day, events]) =>
-                        events
-                          .filter((ev) => ev.type === 'evento')
-                          .map((ev, idx) => ({ day, idx, ...ev }))
+                        events.filter((ev) => ev.type === 'evento').map((ev, idx) => ({ day, idx, ...ev }))
                       );
 
                     return (
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
                           <div>
-                            <p className="text-sm font-bold text-[#07244b]">
-                              Próximos eventos de Janeiro 2027
-                            </p>
-                            <p className="text-xs text-slate-500">
-                              Use as setas ao lado para ver todos os eventos do mês.
-                            </p>
+                            <p className="text-sm font-bold text-[#07244b]">Próximos eventos de Janeiro 2027</p>
                           </div>
-
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] font-semibold bg-purple-100 text-purple-900 px-3 py-1 rounded-full mr-1">
-                              {upcomingEventos.length}{' '}
-                              {upcomingEventos.length === 1 ? 'evento' : 'eventos'}
-                            </span>
                             <button
                               type="button"
                               onClick={() => scrollEventsShelf('left')}
-                              aria-label="Evento anterior"
                               className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
                             >
                               <ChevronLeft className="w-4 h-4" />
@@ -2181,7 +2242,6 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => scrollEventsShelf('right')}
-                              aria-label="Próximo evento"
                               className="w-8 h-8 rounded-full border border-[#07244b]/30 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
                             >
                               <ChevronRight className="w-4 h-4" />
@@ -2189,63 +2249,38 @@ export default function App() {
                           </div>
                         </div>
 
-                        {upcomingEventos.length === 0 ? (
-                          <div className="flex-1 flex flex-col items-center justify-center text-center py-10 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                            <Calendar className="w-6 h-6 text-[#07244b]/40 mb-2" />
-                            <p className="text-sm font-semibold text-slate-600">
-                              Todos os eventos de Janeiro já aconteceram.
-                            </p>
-                            <p className="text-xs text-slate-400 mt-1">
-                              Em breve publicaremos a próxima agenda!
-                            </p>
-                          </div>
-                        ) : (
-                          <div
-                            ref={eventsShelfRef}
-                            className="flex gap-3.5 overflow-x-auto pb-2 scroll-smooth"
-                          >
-                            {upcomingEventos.map((item) => {
-                              const imgKey = `ev-img-${item.day}-${item.idx}`;
-                              return (
-                                <div
-                                  key={imgKey}
-                                  className="w-40 sm:w-44 shrink-0 bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:border-[#5ce1e6] transition"
-                                >
-                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full mb-2.5">
-                                    {item.day} JAN
-                                  </span>
-
-                                  <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-purple-700 via-purple-600 to-[#07244b] text-white flex items-center justify-center mb-2.5 shadow-sm">
-                                    {item.imageUrl && !brokenImages[imgKey] ? (
-                                      <img
-                                        src={item.imageUrl}
-                                        alt={item.title}
-                                        onError={() =>
-                                          setBrokenImages((prev) => ({
-                                            ...prev,
-                                            [imgKey]: true,
-                                          }))
-                                        }
-                                        className="w-full h-full object-cover"
-                                      />
-                                    ) : (
-                                      <Calendar className="w-8 h-8 text-white/75" />
-                                    )}
-                                  </div>
-
-                                  <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-2 w-full">
-                                    {item.title}
-                                  </p>
-                                  {item.time && (
-                                    <p className="text-[10px] text-slate-500 mt-1 line-clamp-1 w-full">
-                                      {item.time}
-                                    </p>
+                        <div ref={eventsShelfRef} className="flex gap-3.5 overflow-x-auto pb-2 scroll-smooth">
+                          {upcomingEventos.map((item) => {
+                            const imgKey = `ev-img-${item.day}-${item.idx}`;
+                            return (
+                              <div
+                                key={imgKey}
+                                className="w-40 sm:w-44 shrink-0 bg-slate-50 border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center"
+                              >
+                                <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-purple-600 text-white px-2.5 py-0.5 rounded-full mb-2.5">
+                                  {item.day} JAN
+                                </span>
+                                <div className="w-full aspect-[3/4] rounded-xl overflow-hidden bg-gradient-to-br from-purple-700 via-purple-600 to-[#07244b] text-white flex items-center justify-center mb-2.5 shadow-sm">
+                                  {item.imageUrl && !brokenImages[imgKey] ? (
+                                    <img
+                                      src={item.imageUrl}
+                                      alt={item.title}
+                                      onError={() =>
+                                        setBrokenImages((prev) => ({ ...prev, [imgKey]: true }))
+                                      }
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <Calendar className="w-8 h-8 text-white/75" />
                                   )}
                                 </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                                <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-2 w-full">
+                                  {item.title}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </>
                     );
                   })()}
@@ -2253,8 +2288,8 @@ export default function App() {
               </div>
             </div>
           </section>
-          
-          {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
+
+          {/* LIVROS LIDOS COM O CLUBE */}
           <section className="bg-slate-100 text-slate-900 py-16">
             <div className="max-w-7xl mx-auto px-6">
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
@@ -2277,32 +2312,23 @@ export default function App() {
                   <button
                     onClick={() => scrollShelf('left')}
                     className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
-                    aria-label="Anterior"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => scrollShelf('right')}
                     className="w-9 h-9 rounded-full border border-[#07244b]/40 text-[#07244b] hover:bg-[#07244b] hover:text-white flex items-center justify-center transition"
-                    aria-label="Próximo"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               </div>
 
-              <div
-                ref={shelfRef}
-                className="flex gap-5 overflow-x-auto pb-4 scroll-smooth"
-              >
+              <div ref={shelfRef} className="flex gap-5 overflow-x-auto pb-4 scroll-smooth">
                 {readBooks.map((book) => (
                   <div key={book.id} className="w-40 sm:w-44 shrink-0 flex flex-col">
                     {book.coverUrl ? (
-                      <img
-                        src={book.coverUrl}
-                        alt={book.title}
-                        className="w-full h-60 object-cover rounded-lg shadow-md"
-                      />
+                      <img src={book.coverUrl} alt={book.title} className="w-full h-60 object-cover rounded-lg shadow-md" />
                     ) : (
                       <div
                         className={`w-full h-60 rounded-lg shadow-md bg-gradient-to-br ${book.color} text-white p-4 flex flex-col justify-between`}
@@ -2318,9 +2344,7 @@ export default function App() {
                         </div>
                       </div>
                     )}
-
                     <div className="h-1 bg-[#07244b] w-full mt-2 rounded-full" />
-
                     <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
                       {book.title}
                     </p>
@@ -2333,10 +2357,159 @@ export default function App() {
             </div>
           </section>
 
-         {/* SEÇÃO 3: ROTA DA OFENSIVA (TODOS OS MESES DE 2027) */}
+          {/* COMENTÁRIOS & RESENHAS (POSICIONADO AGORA ANTES DA ROTA DA OFENSIVA) */}
+          <section className="bg-slate-50 border-t border-b border-slate-200 text-slate-900 py-12">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div className="lg:col-span-3 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-5 shadow-md">
+                  <div className="space-y-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                      <MessageSquare className="w-3 h-3" /> Comunidade
+                    </span>
+                    <h2 className="font-serif italic font-bold text-xl leading-snug">
+                      Comentários & Resenhas
+                    </h2>
+                    <p className="text-xs text-white/85 leading-relaxed">
+                      Pesquise seu usuário cadastrado para publicar teorias ou cadastrar a <strong>resenha</strong> de um livro lido (<strong>+30 pts</strong> por resenha!).
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('comunidade')}
+                    className="mt-4 w-full bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-xs py-2 rounded-full transition"
+                  >
+                    Ver todos os comentários
+                  </button>
+                </div>
+
+                {/* Caixa compacta para publicar comentário / resenha */}
+                <form
+                  onSubmit={handleCreatePost}
+                  className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between space-y-2.5"
+                >
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-[#07244b]">Publicar como membro cadastrado</p>
+                    {!selectedCommentMember ? (
+                      <div className="relative">
+                        <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={commentMemberSearch}
+                          onChange={(e) => {
+                            setCommentMemberSearch(e.target.value);
+                            setCommentMemberDropdownOpen(true);
+                          }}
+                          placeholder="Pesquisar seu nome ou @..."
+                          className="w-full border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                        />
+                        {commentMemberDropdownOpen && commentMemberSearch.trim() && (
+                          <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                            {filteredCommentParticipants.map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedCommentMember(p);
+                                  setCommentMemberDropdownOpen(false);
+                                }}
+                                className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
+                              >
+                                <div className="w-6 h-6 rounded-full bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 overflow-hidden">
+                                  {p.photoUrl ? (
+                                    <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    p.name.charAt(0).toUpperCase()
+                                  )}
+                                </div>
+                                <span className="font-bold truncate">{p.name}</span>
+                                <span className="text-slate-400 truncate">{p.handle}</span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
+                        <span className="text-xs font-bold text-[#07244b] truncate">
+                          {selectedCommentMember.name} ({selectedCommentMember.handle})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCommentMember(null)}
+                          className="text-[11px] text-rose-600 font-semibold"
+                        >
+                          Trocar
+                        </button>
+                      </div>
+                    )}
+
+                    <textarea
+                      rows="3"
+                      required
+                      value={newPostText}
+                      onChange={(e) => setNewPostText(e.target.value)}
+                      placeholder="Escreva seu comentário ou resenha..."
+                      className="w-full resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                    />
+                  </div>
+                  <div className="flex items-center justify-between gap-2 pt-1">
+                    <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newPostSpoiler}
+                        onChange={(e) => setNewPostSpoiler(e.target.checked)}
+                        className="rounded text-[#07244b]"
+                      />
+                      Spoiler
+                    </label>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Publicar
+                    </button>
+                  </div>
+                </form>
+
+                {/* Mais recentes */}
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
+                    <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
+                  </div>
+                  {posts.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                      <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
+                      <p className="text-xs font-semibold text-slate-600">Ainda não há comentários.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 overflow-y-auto max-h-56 pr-1">
+                      {posts.slice(0, 3).map((post) => (
+                        <div key={post.id} className="bg-slate-50 border border-slate-100 rounded-2xl p-3">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="font-semibold text-xs text-slate-900 truncate">
+                              {post.author}{' '}
+                              <span className="font-normal text-slate-500">• {formatTimeAgo(post.createdAt)}</span>
+                            </span>
+                            {post.isReview && (
+                              <span className="text-[10px] font-bold bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full shrink-0">
+                                Resenha (+30)
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-700 line-clamp-2">{post.content}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ROTA DA OFENSIVA (3 MESES) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
-              {/* Cabeçalho e Regras */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                 <div className="lg:col-span-7 space-y-4">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
@@ -2346,219 +2519,318 @@ export default function App() {
                     Rota da Ofensiva 2027
                   </h2>
                   <p className="text-sm text-slate-600 leading-relaxed">
-                    Assistiu à live, comentou na comunidade ou abriu o site para acompanhar os clubes? Registre sua presença na <strong>Rota da Ofensiva</strong> no dia de hoje e ganhe <strong>+10 pontos</strong> para subir no ranking!
+                    Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e ganhe <strong>+10 pontos</strong>!
                   </p>
 
-                  {/* Campo do @ do usuário */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
-                    <div className="flex-1">
-                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                        Seu @ (Instagram ou Twitch) para pontuar no ranking
-                      </label>
-                      <input
-                        type="text"
-                        value={streakHandle}
-                        onChange={(e) => setStreakHandle(e.target.value)}
-                        placeholder="Ex: @seuuser"
-                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                      />
-                    </div>
-                    <div className="flex gap-3 shrink-0">
-                      <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2 text-center">
-                        <p className="text-[10px] text-blue-700 font-bold uppercase">Dias</p>
-                        <p className="text-xl font-bold text-blue-700">{checkedDates2027.length}</p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                    {!activeStreakUser ? (
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={streakSearch}
+                          onChange={(e) => {
+                            setStreakSearch(e.target.value);
+                            setStreakDropdownOpen(true);
+                          }}
+                          onFocus={() => setStreakDropdownOpen(true)}
+                          placeholder="Digite seu nome (ex: Vanessa)..."
+                          className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                        />
+                        {streakDropdownOpen && streakSearch.trim().length > 0 && (
+                          <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100">
+                            {filteredStreakParticipants.map((p) => (
+                              <button
+                                key={p.id}
+                                type="button"
+                                onClick={() => {
+                                  setPendingParticipant(p);
+                                  setPasswordInput('');
+                                  setPasswordError('');
+                                  setStreakDropdownOpen(false);
+                                }}
+                                className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
+                              >
+                                <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                                  {p.photoUrl ? (
+                                    <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    <span className="font-serif italic font-bold text-base">
+                                      {p.name.charAt(0).toUpperCase()}
+                                    </span>
+                                  )}
+                                </div>
+                                <div>
+                                  <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
+                                  <p className="text-xs text-slate-500">{p.handle}</p>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2 text-center">
-                        <p className="text-[10px] text-[#07244b] font-bold uppercase">Seus pts</p>
-                        <p className="text-xl font-bold text-[#07244b]">{checkedDates2027.length * 10}</p>
+                    ) : (
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
+                            {activeStreakUser.photoUrl ? (
+                              <img src={activeStreakUser.photoUrl} alt={activeStreakUser.name} className="w-full h-full object-cover" />
+                            ) : (
+                              activeStreakUser.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold uppercase text-emerald-700">Desbloqueado ✓</p>
+                            <p className="font-bold text-sm text-[#07244b]">{activeStreakUser.name}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleLockStreak}
+                          className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
+                        >
+                          <LogOut className="w-4 h-4" />
+                        </button>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Card de Regras */}
                 <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
-                  <h3 className="font-serif italic font-bold text-xl">
-                    Como funciona a Rota da Ofensiva
-                  </h3>
-                  <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
-                    <li>
-                      Cada dia marcado vale <strong>+10 pontos</strong> no Ranking Mensal e Geral.
-                    </li>
-                    <li>
-                      Você só pode marcar o <strong>dia de hoje</strong>, entre <strong>00h00 e 23h59</strong>.
-                    </li>
-                    <li>
-                      <strong>Dias futuros</strong> ficam bloqueados até chegarem.
-                    </li>
-                    <li>
-                      <strong>Dias passados</strong> são encerrados à meia-noite e não podem ser marcados depois.
-                    </li>
+                  <h3 className="font-serif italic font-bold text-xl">Como funciona</h3>
+                  <ul className="space-y-2 text-xs sm:text-sm text-white/90 list-disc pl-4">
+                    <li>Cada dia marcado vale <strong>+10 pontos</strong> no Ranking.</li>
+                    <li>Você só pode marcar o <strong>dia de hoje</strong> (00h00 às 23h59).</li>
+                    <li>Dias futuros ficam bloqueados e passados encerram à meia-noite.</li>
                   </ul>
-                  <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
-                    <span className="bg-blue-600 text-white px-2.5 py-1 rounded-full">Azul = Marcado</span>
-                    <span className="bg-[#5ce1e6] text-[#07244b] px-2.5 py-1 rounded-full">Ciano = Hoje (liberado)</span>
-                    <span className="bg-white/15 text-white/80 px-2.5 py-1 rounded-full">Cinza = Bloqueado</span>
-                  </div>
                 </div>
               </div>
 
-             {/* Grade dos 3 meses atuais no painel principal */}
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {getVisibleMonths2027().map((month) => (
-                  <div
-                    key={month.name}
-                    className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm"
-                  >
-                    <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">
-                      {month.name}
-                    </h3>
-
+                  <div key={month.name} className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm">
+                    <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">{month.name}</h3>
                     <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2">
-                      {WEEKDAYS.map((wd) => (
-                        <div key={wd}>{wd}</div>
-                      ))}
+                      {WEEKDAYS.map((wd) => <div key={wd}>{wd}</div>)}
                     </div>
-
                     <div className="grid grid-cols-7 gap-1.5">
-                      {Array.from({ length: month.startWeekday }).map((_, i) => (
-                        <div key={`empty-${month.monthIndex}-${i}`} className="h-9" />
-                      ))}
-
+                      {Array.from({ length: month.startWeekday }).map((_, i) => <div key={i} className="h-9" />)}
                       {Array.from({ length: month.days }).map((_, i) => {
                         const day = i + 1;
                         const dateKey = getDateKey(2027, month.monthIndex, day);
                         const isChecked = checkedDates2027.includes(dateKey);
                         const status = getDayStatus2027(month.monthIndex, day);
-
                         let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
-                        if (isChecked) {
-                          btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
-                        } else if (status === 'today') {
-                          btnStyle =
-                            'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold ring-2 ring-[#5ce1e6]/50 hover:bg-[#49cdd2] cursor-pointer';
-                        } else if (status === 'past') {
-                          btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
-                        }
-
+                        if (isChecked) btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
+                        else if (status === 'today') btnStyle = 'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold hover:bg-[#49cdd2] cursor-pointer';
+                        else if (status === 'past') btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
                         return (
                           <button
                             key={day}
                             type="button"
                             onClick={() => handleMarkStreakDay(month.monthIndex, day)}
                             className={`h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${btnStyle}`}
-                            title={
-                              isChecked
-                                ? 'Presença registrada (+10 pts)'
-                                : status === 'today'
-                                ? 'Clique para marcar o dia de hoje (+10 pts)'
-                                : status === 'past'
-                                ? 'Dia encerrado'
-                                : 'Dia bloqueado (ainda não chegou)'
-                            }
                           >
                             {day}
                           </button>
                         );
                       })}
-                  </div>
+                    </div>
                   </div>
                 ))}
-              </div>
-
-              <div className="flex justify-center pt-2">
-                <button
-                  type="button"
-                  onClick={scrollToStreakCalendar}
-                  className="inline-flex items-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm px-6 py-3 rounded-full transition shadow-sm"
-                >
-                  Ver painel geral (todos os 12 meses de 2027) <ChevronRight className="w-4 h-4" />
-                </button>
               </div>
             </div>
           </section>
         </>
       )}
 
-     {/* OUTRAS ABAS */}
+      {/* OUTRAS ABAS */}
       {activeTab !== 'inicio' && (
         <div
           className="w-full min-h-[calc(100vh-5rem)] bg-cover bg-center bg-no-repeat bg-fixed"
           style={{ backgroundImage: "url('/fundo-portal.png')" }}
         >
-        <main
-          className={`mx-auto px-4 sm:px-6 py-10 pb-20 ${
-            activeTab === 'cronograma' ? 'max-w-7xl' : 'max-w-5xl'
-          }`}
-        >
-          {activeTab === 'comunidade' && (
-            <div className="max-w-2xl mx-auto space-y-6">
-              <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    required
-                    value={newPostAuthor}
-                    onChange={(e) => setNewPostAuthor(e.target.value)}
-                    placeholder="Seu nome e sobrenome"
-                    className="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={newPostHandle}
-                    onChange={(e) => setNewPostHandle(e.target.value)}
-                    placeholder="Seu @ do Instagram ou rede social"
-                    className="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                  />
-                </div>
-                <textarea
-                  rows="3"
-                  required
-                  value={newPostText}
-                  onChange={(e) => setNewPostText(e.target.value)}
-                  placeholder="Compartilhe uma teoria, citação ou reação sobre algum dos livros que está sendo discutido no mês..."
-                  className="w-full resize-none border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={newPostSpoiler}
-                      onChange={(e) => setNewPostSpoiler(e.target.checked)}
-                      className="rounded text-[#07244b]"
-                    />
-                    Contém spoiler
-                  </label>
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
-                  >
-                    <Plus className="w-4 h-4" /> Publicar
-                  </button>
-                </div>
-              </form>
-
-              <div className="space-y-4">
-                {posts.length === 0 ? (
-                  <div className="bg-white/95 backdrop-blur-sm text-slate-700 rounded-3xl p-8 shadow-xl text-center space-y-2">
-                    <MessageSquare className="w-8 h-8 text-[#07244b]/60 mx-auto" />
-                    <p className="font-semibold text-sm text-[#07244b]">
-                      Ainda não há comentários por aqui.
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Seja a primeira pessoa a compartilhar uma teoria, citação ou reação sobre as leituras do mês!
-                    </p>
+          <main className={`mx-auto px-4 sm:px-6 py-10 pb-20 ${activeTab === 'cronograma' ? 'max-w-7xl' : 'max-w-5xl'}`}>
+            {/* ABA COMUNIDADE / COMENTÁRIOS & RESENHAS */}
+            {activeTab === 'comunidade' && (
+              <div className="max-w-2xl mx-auto space-y-6">
+                <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-4">
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold text-[#07244b]">
+                      Pesquise seu usuário de membro cadastrado
+                    </label>
+                    {!selectedCommentMember ? (
+                      <div className="relative">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                        <input
+                          type="text"
+                          value={commentMemberSearch}
+                          onChange={(e) => {
+                            setCommentMemberSearch(e.target.value);
+                            setCommentMemberDropdownOpen(true);
+                          }}
+                          onFocus={() => setCommentMemberDropdownOpen(true)}
+                          placeholder="Digite seu nome ou @..."
+                          className="w-full border border-slate-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                        />
+                        {commentMemberDropdownOpen && commentMemberSearch.trim() && (
+                          <div className="absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto z-30 divide-y divide-slate-100">
+                            {filteredCommentParticipants.length === 0 ? (
+                              <p className="p-3 text-xs text-slate-500 text-center">Nenhum membro encontrado.</p>
+                            ) : (
+                              filteredCommentParticipants.map((p) => (
+                                <button
+                                  key={p.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedCommentMember(p);
+                                    setCommentMemberDropdownOpen(false);
+                                    setCommentMemberSearch('');
+                                  }}
+                                  className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
+                                >
+                                  <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                                    {p.photoUrl ? (
+                                      <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                    ) : (
+                                      p.name.charAt(0).toUpperCase()
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
+                                    <p className="text-xs text-slate-500">{p.handle}</p>
+                                  </div>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                            {selectedCommentMember.photoUrl ? (
+                              <img src={selectedCommentMember.photoUrl} alt={selectedCommentMember.name} className="w-full h-full object-cover" />
+                            ) : (
+                              selectedCommentMember.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
+                          <div>
+                            <p className="text-xs font-bold text-[#07244b]">{selectedCommentMember.name}</p>
+                            <p className="text-[11px] text-slate-500">{selectedCommentMember.handle}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCommentMember(null);
+                            setSelectedReviewBook('');
+                          }}
+                          className="text-xs font-semibold text-rose-600 hover:underline"
+                        >
+                          Trocar
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  posts.map((post) => {
+
+                  {/* Opção de Cadastrar Resenha */}
+                  <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 space-y-2.5">
+                    <label className="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={isBookReview}
+                        onChange={(e) => {
+                          setIsBookReview(e.target.checked);
+                          if (!e.target.checked) setSelectedReviewBook('');
+                        }}
+                        className="rounded text-purple-700"
+                      />
+                      Cadastrar resenha de livro lido (+30 pontos)
+                    </label>
+
+                    {isBookReview && (
+                      <div className="space-y-1.5">
+                        <p className="text-[11px] text-purple-800">
+                          Escolha o livro (apenas 1 resenha permitida por livro; já resenhados ficam bloqueados):
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {availableReviewBooks.map((book) => {
+                            const alreadyReviewed = hasMemberReviewedBook(selectedCommentMember, book.title);
+                            const isSelected = selectedReviewBook === book.title;
+                            return (
+                              <button
+                                key={book.title}
+                                type="button"
+                                disabled={alreadyReviewed}
+                                onClick={() => setSelectedReviewBook(book.title)}
+                                className={`text-left px-3 py-2 rounded-xl border text-xs transition ${
+                                  alreadyReviewed
+                                    ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+                                    : isSelected
+                                    ? 'bg-purple-600 text-white border-purple-700 font-bold shadow-sm'
+                                    : 'bg-white text-slate-800 border-purple-200 hover:border-purple-500'
+                                }`}
+                              >
+                                <p className="truncate font-semibold">{book.title}</p>
+                                <p className={`text-[10px] truncate ${alreadyReviewed ? 'text-slate-400' : isSelected ? 'text-purple-100' : 'text-slate-500'}`}>
+                                  {alreadyReviewed ? 'Resenha já publicada ✓' : book.club}
+                                </p>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <textarea
+                    rows="3"
+                    required
+                    value={newPostText}
+                    onChange={(e) => setNewPostText(e.target.value)}
+                    placeholder={
+                      isBookReview
+                        ? 'Escreva sua resenha completa do livro selecionado...'
+                        : 'Compartilhe uma teoria, citação ou reação...'
+                    }
+                    className="w-full resize-none border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                  />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newPostSpoiler}
+                        onChange={(e) => setNewPostSpoiler(e.target.checked)}
+                        className="rounded text-[#07244b]"
+                      />
+                      Contém spoiler
+                    </label>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
+                    >
+                      <Plus className="w-4 h-4" /> Publicar
+                    </button>
+                  </div>
+                </form>
+
+                {/* Feed de comentários e resenhas */}
+                <div className="space-y-4">
+                  {posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                     return (
                       <div key={post.id} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center">
-                              {post.avatar}
+                            <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
+                              {post.photoUrl ? (
+                                <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
+                              ) : (
+                                post.avatar
+                              )}
                             </div>
                             <div>
                               <p className="font-semibold text-sm">{post.author}</p>
@@ -2567,16 +2839,24 @@ export default function App() {
                               </p>
                             </div>
                           </div>
-                         <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2">
+                            {post.isReview && (
+                              <span className="text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                                Resenha: {post.reviewBook} (+30)
+                              </span>
+                            )}
                             {post.spoiler && (
                               <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
                                 Spoiler
                               </span>
                             )}
                             <button
-                             onClick={() => setPostToDelete(post)}
-                              title="Apagar comentário"
-                              aria-label="Apagar comentário"
+                              onClick={() => {
+                                setDeleteTarget({ type: 'post', post });
+                                setAdminPasswordInput('');
+                                setAdminPasswordError('');
+                              }}
+                              title="Apagar comentário (Admin)"
                               className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2586,9 +2866,6 @@ export default function App() {
 
                         {isHidden ? (
                           <div className="bg-slate-100 rounded-2xl p-4 text-center">
-                            <p className="text-xs text-slate-500 mb-2">
-                              Este comentário contém spoiler.
-                            </p>
                             <button
                               onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
                               className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
@@ -2596,73 +2873,76 @@ export default function App() {
                               <Eye className="w-3.5 h-3.5" /> Revelar spoiler
                             </button>
                           </div>
-                       ) : (
-                          <div>
-                            <p className="text-sm text-slate-700 leading-relaxed">{post.content}</p>
-                            {post.spoiler && (
-                              <button
-                                onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: false })}
-                                className="mt-2 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"
-                              >
-                                <EyeOff className="w-3 h-3" /> Ocultar spoiler
-                              </button>
-                            )}
-                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
                         )}
 
-                        {/* Botão Responder */}
                         <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                           <button
                             type="button"
                             onClick={() => {
-                              if (replyingTo === post.id) {
-                                setReplyingTo(null);
-                              } else {
-                                setReplyingTo(post.id);
-                                setReplyAuthor('');
-                                setReplyHandle('');
-                                setReplyText('');
-                                setReplySpoiler(false);
-                              }
+                              setReplyingTo(replyingTo === post.id ? null : post.id);
+                              setSelectedReplyMember(null);
+                              setReplyMemberSearch('');
+                              setReplyText('');
+                              setReplySpoiler(false);
                             }}
                             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                             {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
                           </button>
-
-                          {post.replies?.length > 0 && (
-                            <span className="text-[11px] text-slate-400 font-medium">
-                              {post.replies.length}{' '}
-                              {post.replies.length === 1 ? 'resposta' : 'respostas'}
-                            </span>
-                          )}
                         </div>
 
-                        {/* Formulário de Resposta */}
                         {replyingTo === post.id && (
-                          <form
-                            onSubmit={(e) => handleReplySubmit(e, post.id)}
-                            className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5"
-                          >
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                              <input
-                                type="text"
-                                required
-                                value={replyAuthor}
-                                onChange={(e) => setReplyAuthor(e.target.value)}
-                                placeholder="Seu nome e sobrenome"
-                                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                              />
-                              <input
-                                type="text"
-                                required
-                                value={replyHandle}
-                                onChange={(e) => setReplyHandle(e.target.value)}
-                                placeholder="Seu @ do Instagram"
-                                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                              />
-                            </div>
+                          <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                            {!selectedReplyMember ? (
+                              <div className="relative">
+                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <input
+                                  type="text"
+                                  value={replyMemberSearch}
+                                  onChange={(e) => {
+                                    setReplyMemberSearch(e.target.value);
+                                    setReplyMemberDropdownOpen(true);
+                                  }}
+                                  placeholder="Pesquisar seu nome ou @..."
+                                  className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                                />
+                                {replyMemberDropdownOpen && replyMemberSearch.trim() && (
+                                  <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                                    {filteredReplyParticipants.map((p) => (
+                                      <button
+                                        key={p.id}
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedReplyMember(p);
+                                          setReplyMemberDropdownOpen(false);
+                                        }}
+                                        className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
+                                      >
+                                        <span className="font-bold">{p.name}</span>
+                                        <span className="text-slate-400">{p.handle}</span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                                <span className="font-bold text-[#07244b]">
+                                  {selectedReplyMember.name} ({selectedReplyMember.handle})
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedReplyMember(null)}
+                                  className="text-rose-600 font-semibold"
+                                >
+                                  Trocar
+                                </button>
+                              </div>
+                            )}
+
                             <textarea
                               rows="2"
                               required
@@ -2671,7 +2951,7 @@ export default function App() {
                               placeholder={`Responder a ${post.author}...`}
                               className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                             />
-                            <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center justify-between">
                               <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
                                 <input
                                   type="checkbox"
@@ -2691,272 +2971,163 @@ export default function App() {
                           </form>
                         )}
 
-                        {/* Lista de Respostas */}
                         {post.replies?.length > 0 && (
                           <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
-                            {post.replies.map((reply) => {
-                              const replyKey = `${post.id}_${reply.id}`;
-                              const isReplyHidden = reply.spoiler && !revealedSpoilers[replyKey];
-                              return (
-                                <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
-                                  <div className="flex items-center justify-between mb-1.5">
-                                    <div className="flex items-center gap-2">
-                                      <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center">
-                                        {reply.avatar}
-                                      </div>
-                                      <div>
-                                        <p className="font-semibold text-xs text-slate-900">
-                                          {reply.author}
-                                        </p>
-                                        <p className="text-[11px] text-slate-500">
-                                          {reply.handle} • {formatTimeAgo(reply.createdAt)}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    {reply.spoiler && (
-                                      <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full">
-                                        Spoiler
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  {isReplyHidden ? (
-                                    <div className="bg-white border border-slate-200 rounded-xl p-2.5 text-center mt-1.5">
-                                      <p className="text-[11px] text-slate-500 mb-1">
-                                        Esta resposta contém spoiler.
-                                      </p>
-                                      <button
-                                        onClick={() =>
-                                          setRevealedSpoilers({
-                                            ...revealedSpoilers,
-                                            [replyKey]: true,
-                                          })
-                                        }
-                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#07244b]"
-                                      >
-                                        <Eye className="w-3 h-3" /> Revelar spoiler
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <div>
-                                      <p className="text-xs text-slate-700 leading-relaxed">
-                                        {reply.content}
-                                      </p>
-                                      {reply.spoiler && (
-                                        <button
-                                          onClick={() =>
-                                            setRevealedSpoilers({
-                                              ...revealedSpoilers,
-                                              [replyKey]: false,
-                                            })
-                                          }
-                                          className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600"
-                                        >
-                                          <EyeOff className="w-3 h-3" /> Ocultar spoiler
-                                        </button>
+                            {post.replies.map((reply) => (
+                              <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
+                                      {reply.photoUrl ? (
+                                        <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
+                                      ) : (
+                                        reply.avatar
                                       )}
                                     </div>
-                                  )}
+                                    <div>
+                                      <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
+                                      <p className="text-[11px] text-slate-500">
+                                        {reply.handle} • {formatTimeAgo(reply.createdAt)}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setDeleteTarget({ type: 'reply', post, reply });
+                                      setAdminPasswordInput('');
+                                      setAdminPasswordError('');
+                                    }}
+                                    title="Apagar resposta (Admin)"
+                                    className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
                                 </div>
-                              );
-                            })}
+                                <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
                     );
-                  })
-                )}
-              </div>
-            </div>
-          )}
-          {activeTab === 'conquistas' && (
-            <div className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="font-bold text-xl flex items-center gap-2 font-serif italic">
-                  <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
-                </h2>
-                <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
-                  <button
-                    onClick={() => setRankingMode('mensal')}
-                    className={`px-3 py-1 rounded-full transition ${
-                      rankingMode === 'mensal'
-                        ? 'bg-white shadow-sm text-[#07244b]'
-                        : 'text-slate-500'
-                    }`}
-                  >
-                    Mensal
-                  </button>
-                  <button
-                    onClick={() => setRankingMode('geral')}
-                    className={`px-3 py-1 rounded-full transition ${
-                      rankingMode === 'geral'
-                        ? 'bg-white shadow-sm text-[#07244b]'
-                        : 'text-slate-500'
-                    }`}
-                  >
-                    Geral
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                {membersRanking.length === 0 ? (
-                  <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-                    O ranking está zerado para 2027! Marque sua presença na{' '}
-                    <strong>Rota da Ofensiva</strong> a partir de 01/01 para pontuar.
-                  </div>
-                ) : (
-                  membersRanking.map((m, idx) => (
-                    <div
-                      key={m.name}
-                      className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="w-6 text-center font-bold text-sm text-slate-400">
-                          #{idx + 1}
-                        </span>
-                        <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm">
-                          {m.avatar}
-                        </div>
-                        <span className="font-semibold text-sm">{m.name}</span>
-                      </div>
-                      <span className="font-bold text-sm text-[#07244b]">
-                        {m[rankingMode]} pts
-                      </span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-{activeTab === 'participantes' && (() => {
-            const orderedParticipants = [...PARTICIPANTS].reverse();
-            const filteredParticipants = selectedClubFilter
-              ? orderedParticipants.filter(
-                  (p) =>
-                    p.mainClub === selectedClubFilter ||
-                    (Array.isArray(p.clubs) && p.clubs.includes(selectedClubFilter))
-                )
-              : orderedParticipants;
-
-            return (
-              <div className="space-y-6">
-                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
-                  <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
-                  <p className="text-slate-600 text-sm mt-1">
-                    Filtre por clube ou clique em <strong>Carteirinha</strong> para ver o perfil literário completo.
-                  </p>
-                  <p className="text-slate-600 text-xs mt-3">
-                    Não tem cadastro?{' '}
-                    <a
-                      href={FORM_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold text-[#07244b] underline underline-offset-4 hover:text-[#0c3a75] transition"
-                    >
-                      Cadastre-se aqui
-                    </a>
-                  </p>
-                </div>
-
-                {/* 4 Quadrados com a logo redonda de cada clube */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {CLUB_FILTERS.map((club) => {
-                    const isSelected = selectedClubFilter === club.id;
-                    return (
-                      <button
-                        key={club.id}
-                        type="button"
-                        onClick={() =>
-                          setSelectedClubFilter(isSelected ? null : club.id)
-                        }
-                        className={`bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-lg flex flex-col items-center justify-center gap-2.5 transition border-2 ${
-                          isSelected
-                            ? 'border-[#5ce1e6] ring-4 ring-[#5ce1e6]/30 scale-[1.02]'
-                            : 'border-transparent hover:border-[#07244b]/30 hover:-translate-y-0.5'
-                        }`}
-                      >
-                        <div className="w-20 h-20 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center ring-2 ring-[#07244b]/15 shadow-md">
-                          {!brokenImages[`filter-${club.id}`] ? (
-                            <img
-                              src={club.logo}
-                              alt={club.name}
-                              onError={() =>
-                                setBrokenImages((prev) => ({
-                                  ...prev,
-                                  [`filter-${club.id}`]: true,
-                                }))
-                              }
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span className="font-serif italic font-bold text-xl">
-                              {club.fallback}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-col items-center gap-0.5">
-  <span className="text-sm font-serif italic font-bold text-[#07244b] text-center leading-tight">
-    {club.name}
-  </span>
-  <span className="text-[10px] font-semibold text-slate-400">
-    {isSelected ? 'Selecionado ✓' : 'Clique para filtrar'}
-  </span>
-</div>
-                      </button>
-                    );
                   })}
                 </div>
+              </div>
+            )}
 
-                {/* Barra de filtro ativo */}
-                <div className="flex items-center justify-between px-1">
-                  <p className="text-xs font-semibold text-white/90">
-                    {selectedClubFilter
-                      ? `Mostrando participantes de: ${selectedClubFilter} (${filteredParticipants.length})`
-                      : `Todos os participantes (${filteredParticipants.length})`}
-                  </p>
-                  {selectedClubFilter && (
+            {/* ABA CONQUISTAS / RANKING */}
+            {activeTab === 'conquistas' && (
+              <div className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl">
+                <div className="flex items-center justify-between mb-6">
+                  <h2 className="font-bold text-xl flex items-center gap-2 font-serif italic">
+                    <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
+                  </h2>
+                  <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
                     <button
-                      type="button"
-                      onClick={() => setSelectedClubFilter(null)}
-                      className="text-xs font-bold bg-white text-[#07244b] hover:bg-blue-50 px-3.5 py-1.5 rounded-full transition shadow-sm"
+                      onClick={() => setRankingMode('mensal')}
+                      className={`px-3 py-1 rounded-full transition ${
+                        rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+                      }`}
                     >
-                      Ver todos
+                      Mensal
                     </button>
-                  )}
+                    <button
+                      onClick={() => setRankingMode('geral')}
+                      className={`px-3 py-1 rounded-full transition ${
+                        rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+                      }`}
+                    >
+                      Geral
+                    </button>
+                  </div>
                 </div>
 
-                {/* Grade de participantes */}
-                {filteredParticipants.length === 0 ? (
-                  <div className="bg-white/95 backdrop-blur-sm text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
-                    Ainda não há participantes cadastrados em <strong>{selectedClubFilter}</strong>.
+                <div className="space-y-3">
+                  {membersRanking.length === 0 ? (
+                    <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+                      O ranking está zerado para 2027! Marque presença na <strong>Rota da Ofensiva</strong> (+10 pts) ou publique uma <strong>resenha</strong> (+30 pts).
+                    </div>
+                  ) : (
+                    membersRanking.map((m, idx) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="w-6 text-center font-bold text-sm text-slate-400">#{idx + 1}</span>
+                          <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden">
+                            {m.photoUrl ? (
+                              <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
+                            ) : (
+                              m.avatar
+                            )}
+                          </div>
+                          <span className="font-semibold text-sm">{m.name}</span>
+                        </div>
+                        <span className="font-bold text-sm text-[#07244b]">{m[rankingMode]} pts</span>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ABA PARTICIPANTES */}
+            {activeTab === 'participantes' && (() => {
+              const orderedParticipants = [...PARTICIPANTS].reverse();
+              const filteredParticipants = selectedClubFilter
+                ? orderedParticipants.filter(
+                    (p) =>
+                      p.mainClub === selectedClubFilter ||
+                      (Array.isArray(p.clubs) && p.clubs.includes(selectedClubFilter))
+                  )
+                : orderedParticipants;
+
+              return (
+                <div className="space-y-6">
+                  <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
+                    <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
+                    <p className="text-slate-600 text-sm mt-1">
+                      Filtre por clube ou clique em <strong>Carteirinha</strong> para ver o perfil e a pontuação.
+                    </p>
                   </div>
-                ) : (
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {CLUB_FILTERS.map((club) => {
+                      const isSelected = selectedClubFilter === club.id;
+                      return (
+                        <button
+                          key={club.id}
+                          type="button"
+                          onClick={() => setSelectedClubFilter(isSelected ? null : club.id)}
+                          className={`bg-white/95 rounded-2xl p-4 shadow-lg flex flex-col items-center gap-2.5 transition border-2 ${
+                            isSelected ? 'border-[#5ce1e6] ring-4 ring-[#5ce1e6]/30' : 'border-transparent'
+                          }`}
+                        >
+                          <div className="w-20 h-20 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center">
+                            <img src={club.logo} alt={club.name} className="w-full h-full object-cover" />
+                          </div>
+                          <span className="text-sm font-serif italic font-bold text-[#07244b] text-center">
+                            {club.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
                     {filteredParticipants.map((p) => (
-                      <div
-                        key={p.id}
-                        className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center"
-                      >
-                        <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
+                      <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
+                        <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
                           {p.photoUrl ? (
-                            <img
-                              src={p.photoUrl}
-                              alt={p.name}
-                              className="w-full h-full object-cover"
-                            />
+                            <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
                           ) : (
-                            <span className="font-serif italic font-bold text-3xl">
-                              {p.name?.charAt(0).toUpperCase()}
-                            </span>
+                            p.name.charAt(0).toUpperCase()
                           )}
                         </div>
-                        <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
-                          {p.name}
-                        </p>
-                        <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
-                          {p.handle}
-                        </p>
+                        <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
+                        <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
                         <button
                           type="button"
                           onClick={() => setSelectedCard(p)}
@@ -2967,284 +3138,124 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-                )}
-              </div>
-            );
-          })()}
-          {activeTab === 'cronograma' && (
-            <div className="space-y-6">
-              {/* Cabeçalho do Cronograma */}
-              <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
-                    <Calendar className="w-3.5 h-3.5" /> Programação Oficial
-                  </span>
-                  <h2 className="font-serif italic font-bold text-3xl">
-                    Cronograma — Janeiro 2027
-                  </h2>
-                  <p className="text-slate-600 text-sm mt-1">
-                    Confira todas as lives, encontros e eventos do mês em um só lugar.
-                  </p>
                 </div>
+              );
+            })()}
 
-                {/* Legenda no topo também para acesso rápido */}
-                <div className="flex flex-wrap items-center gap-3 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-1.5 rounded-full">
-                    <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" />
-                    Live
-                  </span>
-                  <span className="inline-flex items-center gap-2 bg-purple-100 text-purple-900 border border-purple-300 px-3 py-1.5 rounded-full">
-                    <span className="w-3 h-3 rounded-full bg-purple-600 inline-block" />
-                    Encontro / Evento
-                  </span>
-                </div>
-              </div>
-
-              {/* Grade do Calendário (com scroll horizontal suave no celular) */}
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-4 sm:p-6 shadow-xl overflow-x-auto">
-                <div className="min-w-[720px]">
-                  {/* Dias da semana */}
-                  <div className="grid grid-cols-7 gap-2.5 mb-2.5">
+            {/* ABA CRONOGRAMA */}
+            {activeTab === 'cronograma' && (
+              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 shadow-xl space-y-4">
+                <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
+                  Cronograma — Janeiro 2027
+                </h2>
+                <div className="overflow-x-auto">
+                  <div className="min-w-[720px] grid grid-cols-7 gap-2.5">
                     {WEEKDAYS.map((wd) => (
-                      <div
-                        key={wd}
-                        className="text-center text-xs font-bold uppercase tracking-wider text-[#07244b] py-2 bg-slate-100 rounded-xl"
-                      >
+                      <div key={wd} className="text-center text-xs font-bold uppercase text-[#07244b] py-2 bg-slate-100 rounded-xl">
                         {wd}
                       </div>
                     ))}
-                  </div>
-
-                  {/* Quadrados dos dias */}
-                  <div className="grid grid-cols-7 gap-2.5">
-                    {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => (
-                      <div
-                        key={`sched-empty-${i}`}
-                        className="min-h-[115px] rounded-2xl bg-slate-50/60 border border-dashed border-slate-200"
-                      />
-                    ))}
-
+                    {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => <div key={i} className="min-h-[100px]" />)}
                     {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
-                     const day = i + 1;
-                      const isPast = isPastJan2027(day);
+                      const day = i + 1;
                       const dayEvents = SCHEDULE_JAN_2027[day] || [];
-                      const hasLive = dayEvents.some((ev) => ev.type === 'live');
-                      const hasEvent = dayEvents.some((ev) => ev.type === 'evento');
-
-                      let cardStyle = 'bg-slate-50 border-slate-200 text-slate-700';
-                      let badgeNumberStyle = 'text-slate-500';
-
-                      if (isPast) {
-                        cardStyle = 'bg-red-50 border-red-300 text-red-950/75 opacity-80';
-                        badgeNumberStyle = 'bg-red-600 text-white';
-                      } else if (hasLive && !hasEvent) {
-                        cardStyle = 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm';
-                        badgeNumberStyle = 'bg-emerald-600 text-white';
-                      } else if (hasEvent && !hasLive) {
-                        cardStyle = 'bg-purple-50 border-purple-400 text-purple-950 shadow-sm';
-                        badgeNumberStyle = 'bg-purple-600 text-white';
-                      } else if (hasLive && hasEvent) {
-                        cardStyle =
-                          'bg-gradient-to-br from-emerald-50 to-purple-50 border-purple-400 text-slate-900 shadow-sm';
-                        badgeNumberStyle = 'bg-[#07244b] text-white';
-                      }
-
                       return (
-                        <div
-                          key={day}
-                          className={`min-h-[115px] rounded-2xl border-2 p-2.5 flex flex-col gap-1.5 transition ${cardStyle}`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span
-                              className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${badgeNumberStyle}`}
+                        <div key={day} className="min-h-[100px] rounded-2xl border p-2 bg-slate-50 space-y-1">
+                          <span className="text-xs font-bold text-[#07244b]">{day}</span>
+                          {dayEvents.map((ev, idx) => (
+                            <div
+                              key={idx}
+                              className={`rounded-lg px-2 py-1 text-[10px] font-semibold text-white ${
+                                ev.type === 'live' ? 'bg-emerald-600' : 'bg-purple-600'
+                              }`}
                             >
-                              {day}
-                            </span>
-                            {isPast && (
-                              <span className="text-[9px] font-bold uppercase tracking-wider text-red-600">
-                                Passou
-                              </span>
-                            )}
-                          </div>
-
-                          <div className="space-y-1.5 flex-1">
-                            {dayEvents.map((ev, idx) => (
-                              <div
-                                key={idx}
-                                className={`rounded-xl px-2 py-1.5 text-[11px] leading-tight font-semibold ${
-                                  isPast
-                                    ? 'bg-red-600/80 text-white line-through'
-                                    : ev.type === 'live'
-                                    ? 'bg-emerald-600 text-white'
-                                    : 'bg-purple-600 text-white'
-                                }`}
-                              >
-                                <p>{ev.title}</p>
-                                {ev.time && (
-                                  <p className="text-[10px] font-normal opacity-90 mt-0.5">
-                                    {ev.time}
-                                  </p>
-                                )}
-                              </div>
-                            ))}
-                          </div>
+                              {ev.title}
+                            </div>
+                          ))}
                         </div>
                       );
                     })}
                   </div>
                 </div>
               </div>
+            )}
 
-              {/* Legenda embaixo */}
-              <div className="bg-white/95 backdrop-blur-sm text-slate-700 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">
-                  Legenda do Cronograma
+            {/* ABA ROTA DA OFENSIVA (ANO COMPLETO) */}
+            {activeTab === 'rota' && (
+              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
+                <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
+                  Rota da Ofensiva — Ano Completo 2027
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {MONTHS_2027.map((month) => (
+                    <div key={month.name} className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm">
+                      <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">{month.name}</h3>
+                      <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2">
+                        {WEEKDAYS.map((wd) => <div key={wd}>{wd}</div>)}
+                      </div>
+                      <div className="grid grid-cols-7 gap-1.5">
+                        {Array.from({ length: month.startWeekday }).map((_, i) => <div key={i} className="h-9" />)}
+                        {Array.from({ length: month.days }).map((_, i) => {
+                          const day = i + 1;
+                          const dateKey = getDateKey(2027, month.monthIndex, day);
+                          const isChecked = checkedDates2027.includes(dateKey);
+                          const status = getDayStatus2027(month.monthIndex, day);
+                          let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
+                          if (isChecked) btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
+                          else if (status === 'today') btnStyle = 'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold hover:bg-[#49cdd2] cursor-pointer';
+                          else if (status === 'past') btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
+                          return (
+                            <button
+                              key={day}
+                              type="button"
+                              onClick={() => handleMarkStreakDay(month.monthIndex, day)}
+                              className={`h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${btnStyle}`}
+                            >
+                              {day}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* ABA DESENCALHANDO ESTANTE 2027 */}
+            {activeTab === 'desencalhando' && (
+              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-8 sm:p-12 shadow-xl text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
+                  <BookOpen className="w-8 h-8" />
+                </div>
+                <span className="inline-block text-xs font-bold uppercase tracking-widest bg-[#07244b] text-[#5ce1e6] px-3.5 py-1 rounded-full">
+                  Desencalhando Estante 2027
+                </span>
+                <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
+                  Desencalhando Estante em 2027
+                </h2>
+                <p className="text-sm sm:text-base text-slate-600 max-w-lg mx-auto leading-relaxed">
+                  O administrador ainda está fazendo ajustes para a experiência do projeto{' '}
+                  <strong>Desencalhando Estante 2027</strong>. Em breve, todas as dinâmicas, listas e metas de leitura estarão disponíveis por aqui!
                 </p>
-                <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-                  <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-md bg-emerald-600 border border-emerald-700 inline-block shrink-0" />
-                    <span>
-                      <strong className="text-emerald-900">Verde:</strong> Live na Twitch / Kick
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-md bg-purple-600 border border-purple-700 inline-block shrink-0" />
-                    <span>
-                      <strong className="text-purple-900">Roxo:</strong> Encontro / Evento / Leitura coletiva
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-4 h-4 rounded-md bg-red-600 border border-red-700 inline-block shrink-0" />
-                    <span>
-                      <strong className="text-red-900">Vermelho:</strong> Dia já encerrado
-                    </span>
-                 </div>
-                </div>
               </div>
-            </div>
-          )}
-
-          {activeTab === 'rota' && (
-            <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full mb-2">
-                    <Flame className="w-3.5 h-3.5 text-blue-600" /> Painel Geral • 2027
-                  </div>
-                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
-                    Rota da Ofensiva — Ano Completo
-                  </h2>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Acompanhe todos os meses de 2027 e registre sua presença diária para subir no ranking.
-                  </p>
-                </div>
-
-                <div className="flex gap-3 shrink-0">
-                  <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-2 text-center">
-                    <p className="text-[10px] text-blue-700 font-bold uppercase">Dias</p>
-                    <p className="text-xl font-bold text-blue-700">{checkedDates2027.length}</p>
-                  </div>
-                  <div className="bg-slate-100 border border-slate-200 rounded-2xl px-4 py-2 text-center">
-                    <p className="text-[10px] text-[#07244b] font-bold uppercase">Seus pts</p>
-                    <p className="text-xl font-bold text-[#07244b]">{checkedDates2027.length * 10}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                  Seu @ (Instagram ou Twitch) para pontuar no ranking
-                </label>
-                <input
-                  type="text"
-                  value={streakHandle}
-                  onChange={(e) => setStreakHandle(e.target.value)}
-                  placeholder="Ex: @seuuser"
-                  className="w-full max-w-md bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {MONTHS_2027.map((month) => (
-                  <div
-                    key={month.name}
-                    className="bg-slate-50 border border-slate-200 rounded-3xl p-5 shadow-sm"
-                  >
-                    <h3 className="font-serif italic font-bold text-lg text-[#07244b] mb-3">
-                      {month.name}
-                    </h3>
-
-                    <div className="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-2">
-                      {WEEKDAYS.map((wd) => (
-                        <div key={wd}>{wd}</div>
-                      ))}
-                    </div>
-
-                    <div className="grid grid-cols-7 gap-1.5">
-                      {Array.from({ length: month.startWeekday }).map((_, i) => (
-                        <div key={`full-empty-${month.monthIndex}-${i}`} className="h-9" />
-                      ))}
-
-                      {Array.from({ length: month.days }).map((_, i) => {
-                        const day = i + 1;
-                        const dateKey = getDateKey(2027, month.monthIndex, day);
-                        const isChecked = checkedDates2027.includes(dateKey);
-                        const status = getDayStatus2027(month.monthIndex, day);
-
-                        let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
-                        if (isChecked) {
-                          btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
-                        } else if (status === 'today') {
-                          btnStyle =
-                            'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold ring-2 ring-[#5ce1e6]/50 hover:bg-[#49cdd2] cursor-pointer';
-                        } else if (status === 'past') {
-                          btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
-                        }
-
-                        return (
-                          <button
-                            key={day}
-                            type="button"
-                            onClick={() => handleMarkStreakDay(month.monthIndex, day)}
-                            className={`h-9 rounded-lg border text-xs font-semibold transition flex items-center justify-center ${btnStyle}`}
-                            title={
-                              isChecked
-                                ? 'Presença registrada (+10 pts)'
-                                : status === 'today'
-                                ? 'Clique para marcar o dia de hoje (+10 pts)'
-                                : status === 'past'
-                                ? 'Dia encerrado'
-                                : 'Dia bloqueado (ainda não chegou)'
-                            }
-                          >
-                            {day}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-       </main>
+            )}
+          </main>
         </div>
       )}
-    
-    {/* RODAPÉ OFICIAL (#CLUBEDOANDO) */}
+
+      {/* RODAPÉ */}
       <footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
         <div className="max-w-7xl mx-auto px-6 space-y-10">
-          {/* Parte Superior: Convite + Botões */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white">
                 Que tal ler a próxima história com a gente?
               </h2>
               <p className="text-sm sm:text-base text-white/80">
-                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
+                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet.
               </p>
             </div>
-
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
                 href={FORM_URL}
@@ -3254,7 +3265,6 @@ export default function App() {
               >
                 Quero fazer parte <ChevronRight className="w-4 h-4" />
               </a>
-
               <a
                 href="https://www.instagram.com/andolivconc/"
                 target="_blank"
@@ -3265,18 +3275,11 @@ export default function App() {
               </a>
             </div>
           </div>
-
-          {/* Linha divisória sutil */}
-          <div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
-            <p>
-              Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
-            </p>
-            <p className="text-white/55 text-xs">
-              Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
-            </p>
+          <div className="border-t border-white/15 pt-8 text-xs text-white/55">
+            Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
           </div>
         </div>
       </footer>
-      </div>
+    </div>
   );
 }
