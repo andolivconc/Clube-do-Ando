@@ -222,35 +222,35 @@ const SCHEDULE_JAN_2027 = {
    4: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   5: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   6: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   7: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   8: [
     {
       title: 'Live com sorteio de pontinhos',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
@@ -264,77 +264,84 @@ const SCHEDULE_JAN_2027 = {
   10: [
     {
       title: 'Sprints exclusivos do catarse',
-      time: '',
+      time: 'Meet',
       type: 'evento',
     },
   ],
   11: [
     {
       title: 'Dia da raspadinha dos poderes',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'evento',
     },
   ],
   12: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   13: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   14: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   15: [
     {
       title: 'Live com sorteio de pontinhos',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   16: [
     {
       title: 'SabadANDO em Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'evento',
     },
   ],
     18: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   19: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   20: [
     {
       title: 'Live',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
   21: [
     {
+      title: 'Live',
+      time: 'Twitch e Kick',
+      type: 'live',
+    },
+  ],
+    22: [
+    {
       title: 'Live com sorteio de pontinhos',
-      time: '',
+      time: 'Twitch e Kick',
       type: 'live',
     },
   ],
