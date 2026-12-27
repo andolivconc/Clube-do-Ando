@@ -31,6 +31,7 @@ import {
   Heart,
   Users,
   Trash2,
+  Menu,
 } from 'lucide-react';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -393,6 +394,7 @@ export default function App() {
   }, [activeTab]);
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const communityDropdownRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
@@ -1055,7 +1057,7 @@ export default function App() {
               Calendário
             </button>
 
-            <a
+           <a
               href={FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
@@ -1064,7 +1066,123 @@ export default function App() {
               QUERO ENTRAR
             </a>
           </nav>
+
+          {/* Botão Menu Mobile (só aparece no celular) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center gap-2 bg-[#07244b] text-white font-serif font-bold text-sm px-4 py-2 rounded-full shadow-sm transition hover:bg-[#0c3366]"
+            aria-label="Abrir menu"
+          >
+            <span>Menu</span>
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
+
+        {/* Painel do Menu Mobile */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white text-[#07244b] border-t border-[#07244b]/10 shadow-2xl px-6 py-5 space-y-5 font-sans">
+            {/* Comunidade */}
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Comunidade
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('comunidade');
+                  setMobileMenuOpen(false);
+                }}
+                className={`block w-full text-left font-serif font-bold text-base py-1 ${
+                  activeTab === 'comunidade' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
+                }`}
+              >
+                Comentários
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('participantes');
+                  setMobileMenuOpen(false);
+                }}
+                className={`block w-full text-left font-serif font-bold text-base py-1 ${
+                  activeTab === 'participantes' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
+                }`}
+              >
+                Participantes
+              </button>
+            </div>
+
+            {/* Clubes */}
+            <div className="space-y-2 pt-3 border-t border-slate-100">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Clubes
+              </p>
+              {CLUBS_DROPDOWN.map((club) => (
+                <a
+                  key={club.id}
+                  href={club.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block py-1"
+                >
+                  <p className="font-bold text-sm text-[#07244b]">{club.name}</p>
+                  <p className="text-xs text-slate-500">{club.subtitle}</p>
+                </a>
+              ))}
+            </div>
+
+            {/* Outras abas */}
+            <div className="space-y-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('conquistas');
+                  setMobileMenuOpen(false);
+                }}
+                className={`block w-full text-left font-serif font-bold text-base py-1 ${
+                  activeTab === 'conquistas' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
+                }`}
+              >
+                Conquistas
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('cronograma');
+                  setMobileMenuOpen(false);
+                }}
+                className={`block w-full text-left font-serif font-bold text-base py-1 ${
+                  activeTab === 'cronograma' ? 'text-[#0c3a75] underline' : 'text-[#07244b]'
+                }`}
+              >
+                Cronograma
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToStreakCalendar();
+                }}
+                className="block w-full text-left font-serif font-bold text-base py-1 text-[#07244b]"
+              >
+                Calendário
+              </button>
+            </div>
+
+            {/* Botão Quero Entrar */}
+            <a
+              href={FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMobileMenuOpen(false)}
+              className="block w-full text-center bg-[#07244b] hover:bg-[#0c3366] text-white font-serif font-extrabold text-xs tracking-wider uppercase px-6 py-3 rounded-full transition shadow-sm"
+            >
+              QUERO ENTRAR
+            </a>
+          </div>
+        )}
       </header>
 
       {/* ABA INÍCIO */}
