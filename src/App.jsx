@@ -662,6 +662,21 @@ export default function App() {
                 </p>
                 <p className="font-semibold text-sm mt-0.5">{selectedCard.joinDate}</p>
               </div>
+
+              {Array.isArray(selectedCard.clubs) &&
+                selectedCard.clubs.filter((c) => c !== selectedCard.mainClub).length > 0 && (
+                  <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                    <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
+                      Outros Clubes
+                    </p>
+                    <p className="font-semibold text-sm mt-0.5">
+                      {selectedCard.clubs
+                        .filter((c) => c !== selectedCard.mainClub)
+                        .join(' • ')}
+                    </p>
+                  </div>
+                )}
+
               <div className="bg-white/10 rounded-2xl p-3 col-span-2">
                 <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
                   Livro Favorito
@@ -1723,10 +1738,10 @@ export default function App() {
 {activeTab === 'participantes' && (() => {
             const orderedParticipants = [...PARTICIPANTS].reverse();
             const filteredParticipants = selectedClubFilter
-              ? orderedParticipants.filter((p) =>
-                  p.clubs
-                    ? p.clubs.includes(selectedClubFilter)
-                    : p.mainClub === selectedClubFilter
+              ? orderedParticipants.filter(
+                  (p) =>
+                    p.mainClub === selectedClubFilter ||
+                    (Array.isArray(p.clubs) && p.clubs.includes(selectedClubFilter))
                 )
               : orderedParticipants;
 
