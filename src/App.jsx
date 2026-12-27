@@ -228,6 +228,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
   id: 'ellen-gallotti',
     name: 'Ellen Gallotti',
     handle: '@psi.gallotti',
@@ -239,6 +240,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
    id: 'rayanne-barros',
     name: 'Rayanne Barros',
     handle: '@_rayannebarros',
@@ -250,6 +252,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
   id: 'ivone-dantas',
     name: 'Ivone Dantas',
     handle: '@draivonedantas',
@@ -261,6 +264,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
    id: 'thais-cardoso',
     name: 'Thais Cardoso',
     handle: '@_thacardosoo',
@@ -272,6 +276,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
   id: 'vanessa-lavigne',
     name: 'Vanessa Lavigne',
     handle: '@nessa_lavigne',
@@ -283,6 +288,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
   id: 'larissa-bomfim',
     name: 'Larissa Bomfim',
     handle: '@larissabomfiim',
@@ -294,6 +300,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
    id: 'julya-santana',
     name: 'Julya Santana',
     handle: '@julyamariia',
@@ -305,6 +312,7 @@ const PARTICIPANTS = [
     favGenre: 'A preencher',
     favAuthor: 'A preencher',
   },
+  {
    id: 'julia-souto',
     name: 'Júlia Souto',
     handle: '@juliasoutof',
