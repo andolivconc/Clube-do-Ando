@@ -2703,13 +2703,13 @@ export default function App() {
                     id={club.id}
                     className={`flex flex-col rounded-3xl border p-5 scroll-mt-24 transition shadow-lg ${club.cardClass}`}
                   >
-                    <div className="w-full h-44 rounded-2xl overflow-hidden mb-4 bg-black/30">
-                      <img
-                        src={club.image}
-                        alt={club.name}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
+                   <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 bg-white ring-2 ring-white/20 shadow-md shrink-0">
+  <img
+    src={club.image}
+    alt={club.name}
+    className="w-full h-full object-cover"
+  />
+</div>
 
                     <h3 className="font-serif italic font-bold text-xl text-white mb-2">
                       {club.name}
