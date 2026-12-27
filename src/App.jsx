@@ -281,32 +281,38 @@ export default function App() {
 
   const streakDays = checkedDaysJan2027.length;
 
-  // Feed da comunidade
-  const [posts, setPosts] = useState([
-    {
-      id: 1,
-      author: 'Grazi Comenta',
-      handle: '@grazicomenta',
-      avatar: 'G',
-      time: 'há 2h',
-      content: 'Cheguei no capítulo 12 de Ecos da Floresta e já estou cheia de teorias sobre o desaparecimento!',
-      spoiler: false,
-      likes: 14,
-    },
-    {
-      id: 2,
-      author: 'Camila',
-      handle: '@leituradacamis',
-      avatar: 'C',
-      time: 'há 5h',
-      content: 'Gente, aquela cena na cabana do lago me deixou completamente arrepiada... ninguém esperava aquela pista!',
-      spoiler: true,
-      likes: 9,
-    },
-  ]);
+  // Feed da comunidade (começa vazio e salva os novos comentários no navegador)
+  const [posts, setPosts] = useState(() => {
+    try {
+      const saved = localStorage.getItem('clubedoando_comments');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
+  const [newPostAuthor, setNewPostAuthor] = useState('');
+  const [newPostHandle, setNewPostHandle] = useState('');
   const [newPostText, setNewPostText] = useState('');
   const [newPostSpoiler, setNewPostSpoiler] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('clubedoando_comments', JSON.stringify(posts));
+    } catch {}
+  }, [posts]);
+
+  const formatTimeAgo = (createdAt) => {
+    if (!createdAt) return 'agora';
+    const diffSeconds = Math.floor((Date.now() - createdAt) / 1000);
+    if (diffSeconds < 60) return 'agora mesmo';
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) return `há ${diffMinutes} min`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return diffHours === 1 ? 'há 1 hora' : `há ${diffHours} horas`;
+    const diffDays = Math.floor(diffHours / 24);
+    return diffDays === 1 ? 'há 1 dia' : `há ${diffDays} dias`;
+  };
 
   const membersRanking = [
     { name: 'Andrey (@andolivconc)', mensal: points, geral: points + 1240, avatar: 'A' },
@@ -381,24 +387,28 @@ export default function App() {
 
   const handleCreatePost = (e) => {
     e.preventDefault();
-    if (!newPostText.trim()) return;
+    if (!newPostAuthor.trim() || !newPostHandle.trim() || !newPostText.trim()) return;
+    const rawHandle = newPostHandle.trim();
+    const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+    const avatarLetter = newPostAuthor.trim().charAt(0).toUpperCase();
+
     setPosts([
       {
         id: Date.now(),
-        author: 'Andrey (Ando)',
-        handle: '@andolivconc',
-        avatar: 'A',
-        time: 'agora',
+        author: newPostAuthor.trim(),
+        handle: formattedHandle,
+        avatar: avatarLetter,
+        createdAt: Date.now(),
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
-        likes: 0,
       },
       ...posts,
     ]);
+    setNewPostAuthor('');
+    setNewPostHandle('');
     setNewPostText('');
     setNewPostSpoiler(false);
-    setPoints((p) => p + 15);
-    triggerBotAlert('O Arauto do Ando: Nova publicação no feed da comunidade • +15 pts!');
+    triggerBotAlert('Seu comentário foi publicado na comunidade!');
   };
 
   return (
@@ -975,20 +985,43 @@ export default function App() {
         </>
       )}
 
-      {/* OUTRAS ABAS */}
+     {/* OUTRAS ABAS */}
       {activeTab !== 'inicio' && (
+        <div
+          className="w-full min-h-[calc(100vh-5rem)] bg-cover bg-center bg-no-repeat bg-fixed"
+          style={{ backgroundImage: "url('/fundo-portal.png')" }}
+        >
         <main className="max-w-5xl mx-auto px-6 py-10 pb-20">
           {activeTab === 'comunidade' && (
             <div className="max-w-2xl mx-auto space-y-6">
-              <form onSubmit={handleCreatePost} className="bg-white text-slate-900 rounded-3xl p-5 shadow-xl">
+              <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    type="text"
+                    required
+                    value={newPostAuthor}
+                    onChange={(e) => setNewPostAuthor(e.target.value)}
+                    placeholder="Seu nome e sobrenome"
+                    className="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={newPostHandle}
+                    onChange={(e) => setNewPostHandle(e.target.value)}
+                    placeholder="Seu @ do Instagram ou rede social"
+                    className="w-full border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                  />
+                </div>
                 <textarea
                   rows="3"
+                  required
                   value={newPostText}
                   onChange={(e) => setNewPostText(e.target.value)}
-                  placeholder="Compartilhe uma teoria, citação ou reação sobre Ecos da Floresta..."
-                  className="w-full resize-none border border-slate-200 rounded-2xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                  placeholder="Compartilhe uma teoria, citação ou reação sobre algum dos livros que está sendo discutido no mês..."
+                  className="w-full resize-none border border-slate-200 rounded-2xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                 />
-                <div className="flex flex-wrap items-center justify-between gap-3 mt-3">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
                     <input
                       type="checkbox"
@@ -1002,69 +1035,78 @@ export default function App() {
                     type="submit"
                     className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
                   >
-                    <Plus className="w-4 h-4" /> Publicar (+15 pts)
+                    <Plus className="w-4 h-4" /> Publicar
                   </button>
                 </div>
               </form>
 
               <div className="space-y-4">
-                {posts.map((post) => {
-                  const isHidden = post.spoiler && !revealedSpoilers[post.id];
-                  return (
-                    <div key={post.id} className="bg-white text-slate-900 rounded-3xl p-5 shadow-xl">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center">
-                            {post.avatar}
+                {posts.length === 0 ? (
+                  <div className="bg-white/95 backdrop-blur-sm text-slate-700 rounded-3xl p-8 shadow-xl text-center space-y-2">
+                    <MessageSquare className="w-8 h-8 text-[#07244b]/60 mx-auto" />
+                    <p className="font-semibold text-sm text-[#07244b]">
+                      Ainda não há comentários por aqui.
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Seja a primeira pessoa a compartilhar uma teoria, citação ou reação sobre as leituras do mês!
+                    </p>
+                  </div>
+                ) : (
+                  posts.map((post) => {
+                    const isHidden = post.spoiler && !revealedSpoilers[post.id];
+                    return (
+                      <div key={post.id} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center">
+                              {post.avatar}
+                            </div>
+                            <div>
+                              <p className="font-semibold text-sm">{post.author}</p>
+                              <p className="text-xs text-slate-500">
+                                {post.handle} • {formatTimeAgo(post.createdAt)}
+                              </p>
+                            </div>
                           </div>
-                          <div>
-                            <p className="font-semibold text-sm">{post.author}</p>
-                            <p className="text-xs text-slate-500">{post.handle} • {post.time}</p>
-                          </div>
-                        </div>
-                        {post.spoiler && (
-                          <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
-                            Spoiler
-                          </span>
-                        )}
-                      </div>
-
-                      {isHidden ? (
-                        <div className="bg-slate-100 rounded-2xl p-4 text-center">
-                          <p className="text-xs text-slate-500 mb-2">Este comentário contém spoiler de Ecos da Floresta.</p>
-                          <button
-                            onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
-                          >
-                            <Eye className="w-3.5 h-3.5" /> Revelar spoiler
-                          </button>
-                        </div>
-                      ) : (
-                        <div>
-                          <p className="text-sm text-slate-700 leading-relaxed">{post.content}</p>
                           {post.spoiler && (
-                            <button
-                              onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: false })}
-                              className="mt-2 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"
-                            >
-                              <EyeOff className="w-3 h-3" /> Ocultar spoiler
-                            </button>
+                            <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                              Spoiler
+                            </span>
                           )}
                         </div>
-                      )}
 
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs text-slate-500">
-                        <span className="inline-flex items-center gap-1">
-                          <MessageSquare className="w-3.5 h-3.5" /> {post.likes} reações
-                        </span>
+                        {isHidden ? (
+                          <div className="bg-slate-100 rounded-2xl p-4 text-center">
+                            <p className="text-xs text-slate-500 mb-2">
+                              Este comentário contém spoiler.
+                            </p>
+                            <button
+                              onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                            </button>
+                          </div>
+                        ) : (
+                          <div>
+                            <p className="text-sm text-slate-700 leading-relaxed">{post.content}</p>
+                            {post.spoiler && (
+                              <button
+                                onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: false })}
+                                className="mt-2 inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600"
+                              >
+                                <EyeOff className="w-3 h-3" /> Ocultar spoiler
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
               </div>
             </div>
           )}
-
           {activeTab === 'conquistas' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="bg-white text-slate-900 rounded-3xl p-6 shadow-xl">
@@ -1150,7 +1192,8 @@ export default function App() {
               </p>
             </div>
           )}
-        </main>
+       </main>
+        </div>
       )}
     </div>
   );
