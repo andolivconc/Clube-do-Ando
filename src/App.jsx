@@ -53,7 +53,7 @@ const FEATURED_SLIDES = [
   {
     id: 'ecoando',
     clubName: 'Clube do Ando',
-    tag: 'Leitura em cartaz • Janeiro 2027',
+    tag: 'Liz Moore • Harper Collins',
     title: 'EcoANDO na Floresta',
     bookTitle: 'Ecos da Floresta',
     author: 'Liz Moore • Editora HarperCollins',
@@ -77,14 +77,14 @@ const FEATURED_SLIDES = [
   {
     id: 'romance-atipico',
     clubName: 'Clube Entre Linhas',
-    tag: 'Clube Itinerante • Aracaju/SE',
+    tag: 'Elle Mcnicoll • Arqueiro',
     title: 'Um Romance Entre Linhas',
     bookTitle: 'Um Romance Atípico',
     author: 'Leitura selecionada',
     coverSrc: '/capa-um-romance-atipico.jpg',
     fallbackGradient: 'from-purple-500 via-fuchsia-400 to-pink-400',
     shortDesc:
-      'Encontros presenciais e itinerantes em cafeterias e espaços literários de Aracaju/SE para debater leituras diversas em um clima leve e acolhedor.',
+      'Raina Lewis é arrastada para uma festa literária chique pela melhor amiga, Pepper. Lá chama a atenção do jornalista investigativo Tom Branimir, que está no evento para conhecer gente nova e conseguir uma história inédita para o livro que está escrevendo.',
     highlights: ['Presencial • Aracaju/SE', 'Encontros Mensais', 'Gratuito'],
     instagramLabel: 'Seguir @clube.literario.entrelinhas',
     instagramUrl: 'https://www.instagram.com/clube.literario.entrelinhas/',
@@ -92,22 +92,22 @@ const FEATURED_SLIDES = [
     magazine: {
       subtitle: 'Revista do Livro • Clube Entre Linhas',
       synopsis:
-        'Uma leitura escolhida especialmente para os nossos encontros itinerantes em Aracaju/SE, misturando romance, identificação e boas conversas fora da tela.',
-      warnings: 'Confira a classificação e gatilhos completos no grupo oficial.',
-      tip: 'Leve seu trecho favorito marcado para compartilharmos na roda de conversa presencial!',
+        'Raina Lewis é arrastada para uma festa literária chique pela melhor amiga, Pepper. Lá chama a atenção do jornalista investigativo Tom Branimir, que está no evento para conhecer gente nova e conseguir uma história inédita para o livro que está escrevendo.',
+      warnings: 'dor crônica (artrite reumatoide), capacitismo, sobrecarga sensorial/ansiedade, pressão familiar e lesão esportiva.',
+      tip: 'Leve seu trecho favorito marcado para compartilharmos na roda de conversa presencial! Nosso encontro presencial será dia 09/01 com dados no grupo oficial',
     },
   },
   {
     id: 'signos-valentina',
     clubName: 'Clube Leituras Nacionais',
-    tag: 'Autores Brasileiros • Híbrido',
+    tag: 'Ray Tavares • Galera Record',
     title: 'Os 12 jeitos de ler nacionais',
     bookTitle: 'Os 12 Signos de Valentina',
     author: 'Literatura Nacional',
     coverSrc: '/capa-12-signos-valentina.jpg',
     fallbackGradient: 'from-rose-600 via-pink-500 to-red-400',
     shortDesc:
-      'Nosso clube dedicado a celebrar autores brasileiros, com entrevistas especiais e debates híbridos no Google Meet e na Livraria Escariz.',
+      'Para provar que astrologia não passa de superstição após um término ruim, Isadora cria um blog sob o pseudônimo Valentina e decide sair com um cara de cada signo — transformando o experimento em um sucesso cheio de reviravoltas.',
     highlights: ['Google Meet & Escariz', 'Encontros Mensais', 'Gratuito'],
     instagramLabel: 'Seguir @clubeleiturasnacionais',
     instagramUrl: 'https://www.instagram.com/clubeleiturasnacionais/',
@@ -115,22 +115,22 @@ const FEATURED_SLIDES = [
     magazine: {
       subtitle: 'Revista do Livro • Leituras Nacionais',
       synopsis:
-        'Uma jornada pelos autores brasileiros contemporâneos, com muito humor, representatividade e encontros especiais com convidados.',
-      warnings: 'Consulte a ficha técnica completa na comunidade.',
-      tip: 'Prepare suas perguntas para os bate-papos e entrevistas com autores nacionais!',
+        'Para provar que astrologia não passa de superstição após um término ruim, Isadora cria um blog sob o pseudônimo Valentina e decide sair com um cara de cada signo — transformando o experimento em um sucesso cheio de reviravoltas.',
+      warnings: 'término de relacionamento, decepção amorosa, situações constrangedoras em encontros e conteúdo sensual leve (+14)..',
+      tip: 'Prepare suas perguntas para os bate-papos em 13/02. Estamos nos ajustes para ter uma entrevista com Ray Tavares ainda não fixada',
     },
   },
   {
     id: 'quarto-622',
     clubName: 'Clube Intergaláctico',
-    tag: 'Apoie no Catarse • Trimestral',
+    tag: 'Joël Dicker • Intrínseca',
     title: 'O Enigma dos Cronogramas de Lives',
     bookTitle: 'O Enigma do Quarto 622',
     author: 'Joël Dicker',
     coverSrc: '/capa-quarto-622.jpg',
     fallbackGradient: 'from-slate-800 via-sky-900 to-stone-700',
     shortDesc:
-      'Um clube derivado com encontros trimestrais no Google Meet e leituras diversas, viabilizado pelo nosso apoio coletivo no Catarse.',
+      'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas.',
     highlights: ['Virtual • Google Meet', 'Encontros Trimestrais', 'Via Catarse'],
     instagramLabel: 'Apoiar no Catarse',
     instagramUrl: 'https://www.catarse.com.br/andolivconc',
@@ -138,9 +138,9 @@ const FEATURED_SLIDES = [
     magazine: {
       subtitle: 'Revista do Livro • Clube Intergaláctico',
       synopsis:
-        'Em um hotel luxuoso nos Alpes suíços, um mistério nunca resolvido atravessa anos até que um escritor decide investigar o que realmente aconteceu no quarto 622.',
-      warnings: 'suspense policial, crime e reviravoltas.',
-      tip: 'Fique atento a cada pista deixada entre os capítulos — nada nesse livro é por acaso!',
+        'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas',
+      warnings: 'assassinato/homicídio, traição, manipulação psicológica, luto e disputas familiares/empresariais.',
+      tip: 'Fique atento a cada pista deixada entre os capítulos — nada nesse livro é por acaso! Nosso encontro virtual será marcado no grupo oficial dos catarsers',
     },
   },
 ];
