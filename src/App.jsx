@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Flame,
   Trophy,
   Award,
@@ -11,8 +13,10 @@ import {
   Bell,
   X,
   Calendar,
-  ChevronLeft,
-  ChevronRight,
+  Instagram,
+  Sparkles,
+  BookOpen,
+  Heart,
 } from 'lucide-react';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -44,46 +48,100 @@ const CLUBS_DROPDOWN = [
   },
 ];
 
-const HERO_CARDS = [
+// 4 páginas do Carrossel estilo Streaming (Globoplay)
+const FEATURED_SLIDES = [
   {
     id: 'ecoando',
+    clubName: 'Clube do Ando',
+    tag: 'Leitura em cartaz • Janeiro 2027',
     title: 'EcoANDO na Floresta',
-    clubLabel: 'Clube do Ando',
+    bookTitle: 'Ecos da Floresta',
+    author: 'Liz Moore • Editora HarperCollins',
     coverSrc: '/capa-ecos-da-floresta.jpg',
     fallbackGradient: 'from-emerald-900 via-teal-800 to-slate-900',
-    bookFallbackTitle: 'ECOS DA FLORESTA',
-    buttonLabel: 'seguir no instagram',
-    url: 'https://www.instagram.com/clubedoando/',
+    shortDesc:
+      'Ambientado nas montanhas de Adirondack, o thriller alterna entre duas linhas do tempo para acompanhar o desaparecimento misterioso de dois irmãos da mesma família com quatorze anos de diferença.',
+    highlights: ['Virtual • Google Meet', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clubedoando',
+    instagramUrl: 'https://www.instagram.com/clubedoando/',
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube do Ando',
+      synopsis:
+        'Ambientado nas montanhas de Adirondack, o thriller alterna entre duas linhas do tempo para acompanhar o desaparecimento misterioso de dois irmãos da mesma família com quatorze anos de diferença.',
+      warnings:
+        'desaparecimento, tensão psicológica, luto e dinâmicas familiares complexas.',
+      tip: 'Para o encontro de 30/01, anote suas teorias sobre a relação entre os funcionários do acampamento e a família Van Laar!',
+    },
   },
   {
     id: 'romance-atipico',
+    clubName: 'Clube Entre Linhas',
+    tag: 'Clube Itinerante • Aracaju/SE',
     title: 'Um Romance Entre Linhas',
-    clubLabel: 'Entre Linhas',
+    bookTitle: 'Um Romance Atípico',
+    author: 'Leitura selecionada',
     coverSrc: '/capa-um-romance-atipico.jpg',
-    fallbackGradient: 'from-purple-400 via-fuchsia-300 to-pink-300',
-    bookFallbackTitle: 'UM ROMANCE ATÍPICO',
-    buttonLabel: 'seguir no instagram',
-    url: 'https://www.instagram.com/clube.literario.entrelinhas/',
+    fallbackGradient: 'from-purple-500 via-fuchsia-400 to-pink-400',
+    shortDesc:
+      'Encontros presenciais e itinerantes em cafeterias e espaços literários de Aracaju/SE para debater leituras diversas em um clima leve e acolhedor.',
+    highlights: ['Presencial • Aracaju/SE', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clube.literario.entrelinhas',
+    instagramUrl: 'https://www.instagram.com/clube.literario.entrelinhas/',
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube Entre Linhas',
+      synopsis:
+        'Uma leitura escolhida especialmente para os nossos encontros itinerantes em Aracaju/SE, misturando romance, identificação e boas conversas fora da tela.',
+      warnings: 'Confira a classificação e gatilhos completos no grupo oficial.',
+      tip: 'Leve seu trecho favorito marcado para compartilharmos na roda de conversa presencial!',
+    },
   },
   {
     id: 'signos-valentina',
+    clubName: 'Clube Leituras Nacionais',
+    tag: 'Autores Brasileiros • Híbrido',
     title: 'Os 12 jeitos de ler nacionais',
-    clubLabel: 'Leituras Nacionais',
+    bookTitle: 'Os 12 Signos de Valentina',
+    author: 'Literatura Nacional',
     coverSrc: '/capa-12-signos-valentina.jpg',
-    fallbackGradient: 'from-rose-500 via-pink-500 to-red-400',
-    bookFallbackTitle: 'Os 12 Signos de Valentina',
-    buttonLabel: 'seguir no instagram',
-    url: 'https://www.instagram.com/clubeleiturasnacionais/',
+    fallbackGradient: 'from-rose-600 via-pink-500 to-red-400',
+    shortDesc:
+      'Nosso clube dedicado a celebrar autores brasileiros, com entrevistas especiais e debates híbridos no Google Meet e na Livraria Escariz.',
+    highlights: ['Google Meet & Escariz', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clubeleiturasnacionais',
+    instagramUrl: 'https://www.instagram.com/clubeleiturasnacionais/',
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Leituras Nacionais',
+      synopsis:
+        'Uma jornada pelos autores brasileiros contemporâneos, com muito humor, representatividade e encontros especiais com convidados.',
+      warnings: 'Consulte a ficha técnica completa na comunidade.',
+      tip: 'Prepare suas perguntas para os bate-papos e entrevistas com autores nacionais!',
+    },
   },
   {
     id: 'quarto-622',
+    clubName: 'Clube Intergaláctico',
+    tag: 'Apoie no Catarse • Trimestral',
     title: 'O Enigma dos Cronogramas de Lives',
-    clubLabel: 'Catarse',
+    bookTitle: 'O Enigma do Quarto 622',
+    author: 'Joël Dicker',
     coverSrc: '/capa-quarto-622.jpg',
     fallbackGradient: 'from-slate-800 via-sky-900 to-stone-700',
-    bookFallbackTitle: 'O ENIGMA DO QUARTO 622',
-    buttonLabel: 'Apoiar no Catarse',
-    url: 'https://www.catarse.com.br/andolivconc',
+    shortDesc:
+      'Um clube derivado com encontros trimestrais no Google Meet e leituras diversas, viabilizado pelo nosso apoio coletivo no Catarse.',
+    highlights: ['Virtual • Google Meet', 'Encontros Trimestrais', 'Via Catarse'],
+    instagramLabel: 'Apoiar no Catarse',
+    instagramUrl: 'https://www.catarse.com.br/andolivconc',
+    isCatarse: true,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube Intergaláctico',
+      synopsis:
+        'Em um hotel luxuoso nos Alpes suíços, um mistério nunca resolvido atravessa anos até que um escritor decide investigar o que realmente aconteceu no quarto 622.',
+      warnings: 'suspense policial, crime e reviravoltas.',
+      tip: 'Fique atento a cada pista deixada entre os capítulos — nada nesse livro é por acaso!',
+    },
   },
 ];
 
@@ -135,7 +193,6 @@ const INITIAL_READ_BOOKS = [
   },
 ];
 
-// Janeiro de 2027 começa numa Sexta-feira (índice 5 considerando Dom=0..Sáb=6)
 const JAN_2027_START_WEEKDAY = 5;
 const JAN_2027_DAYS = 31;
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
@@ -143,13 +200,28 @@ const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export default function App() {
   const [activeTab, setActiveTab] = useState('inicio');
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [activeMagazine, setActiveMagazine] = useState(null);
   const [points, setPoints] = useState(340);
   const [rankingMode, setRankingMode] = useState('mensal');
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
   const dropdownRef = useRef(null);
 
-  // Fechar menu de clubes ao clicar fora
+  const slide = FEATURED_SLIDES[currentSlide];
+
+  const handlePrevSlide = () => {
+    setCurrentSlide((prev) =>
+      prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextSlide = () => {
+    setCurrentSlide((prev) =>
+      prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1
+    );
+  };
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -335,6 +407,42 @@ export default function App() {
         </div>
       )}
 
+      {/* Modal Revista do Livro (dinâmico por slide) */}
+      {activeMagazine && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+            <button
+              onClick={() => setActiveMagazine(null)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#07244b] bg-[#5ce1e6]/30 px-3 py-1 rounded-full mb-3">
+              <Sparkles className="w-3.5 h-3.5" /> {activeMagazine.magazine.subtitle}
+            </div>
+            <h2 className="text-2xl font-bold font-serif italic text-slate-900">
+              {activeMagazine.bookTitle}
+            </h2>
+            <p className="text-sm text-slate-500 mb-4">{activeMagazine.author}</p>
+            <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
+              <p>{activeMagazine.magazine.synopsis}</p>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 text-xs">
+                <strong>Avisos de conteúdo:</strong> {activeMagazine.magazine.warnings}
+              </div>
+              <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600">
+                <strong>Dica para o encontro:</strong> {activeMagazine.magazine.tip}
+              </div>
+            </div>
+            <button
+              onClick={() => setActiveMagazine(null)}
+              className="mt-5 w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Fechar revista
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Modal Adicionar Livro Lido */}
       {showAddBook && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -398,7 +506,7 @@ export default function App() {
         </div>
       )}
 
-      {/* BARRA SUPERIOR CIANO / TURQUESA (Modelo Canva) */}
+      {/* BARRA SUPERIOR CIANO / TURQUESA */}
       <header className="bg-[#5ce1e6] text-[#07244b] shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           <button
@@ -438,7 +546,6 @@ export default function App() {
               Comunidade
             </button>
 
-            {/* Menu Suspenso: CLUBES */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setClubsMenuOpen((prev) => !prev)}
@@ -513,10 +620,10 @@ export default function App() {
       {/* ABA INÍCIO */}
       {activeTab === 'inicio' && (
         <>
-          {/* HERO IGUAL AO MODELO DO CANVA */}
-          <section className="max-w-7xl mx-auto px-6 pt-12 pb-20">
-            <div className="text-center max-w-4xl mx-auto mb-12 space-y-3">
-              <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[56px] leading-[1.1] tracking-tight text-white">
+          {/* HERO + CARROSSEL ESTILO STREAMING (GLOBOPLAY) */}
+          <section className="max-w-6xl mx-auto px-6 pt-12 pb-16">
+            <div className="text-center max-w-4xl mx-auto mb-10 space-y-3">
+              <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.1] tracking-tight text-white">
                 Boas vindas ao portal
                 <br className="hidden sm:block" /> oficial do #ClubeDoAndo
               </h1>
@@ -525,72 +632,137 @@ export default function App() {
               </p>
             </div>
 
-            {/* 4 CARDS COM CAPA + BASE TURQUESA + BOTÃO BRANCO */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-              {HERO_CARDS.map((card) => (
-                <div key={card.id} className="flex flex-col items-center">
-                  {/* Card inteiro arredondado */}
-                  <div className="w-full rounded-[28px] overflow-hidden shadow-2xl bg-[#5ce1e6] flex flex-col transition duration-300 hover:-translate-y-1.5">
-                    {/* Topo: Capa do livro (clicável) */}
-                    <a
-                      href={card.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block relative h-64 w-full overflow-hidden group"
-                    >
-                      {!brokenImages[card.id] ? (
+            {/* Banner do Slide com Setas Laterais */}
+            <div className="relative">
+              <div className="bg-white/5 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                  {/* Capa do Livro à esquerda */}
+                  <div className="md:col-span-5 flex justify-center">
+                    <div className="w-56 sm:w-64 h-80 sm:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20">
+                      {!brokenImages[slide.id] ? (
                         <img
-                          src={card.coverSrc}
-                          alt={card.title}
+                          src={slide.coverSrc}
+                          alt={slide.bookTitle}
                           onError={() =>
-                            setBrokenImages((prev) => ({ ...prev, [card.id]: true }))
+                            setBrokenImages((prev) => ({ ...prev, [slide.id]: true }))
                           }
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="w-full h-full object-cover"
                         />
                       ) : (
                         <div
-                          className={`w-full h-full bg-gradient-to-br ${card.fallbackGradient} p-5 flex flex-col items-center justify-center text-center text-white`}
+                          className={`w-full h-full bg-gradient-to-br ${slide.fallbackGradient} p-6 flex flex-col justify-between text-white`}
                         >
-                          <p className="font-serif font-bold text-xl leading-tight tracking-wide drop-shadow">
-                            {card.bookFallbackTitle}
-                          </p>
-                          <span className="mt-2 text-[11px] bg-black/25 px-2.5 py-0.5 rounded-full">
-                            Subir {card.coverSrc.replace('/', 'public/')}
+                          <span className="text-[11px] uppercase tracking-wider text-white/80">
+                            {slide.clubName}
                           </span>
+                          <div>
+                            <p className="font-serif italic font-bold text-2xl leading-snug">
+                              {slide.bookTitle}
+                            </p>
+                            <p className="text-xs text-white/80 mt-2">{slide.author}</p>
+                          </div>
                         </div>
                       )}
-                    </a>
-
-                    {/* Base Turquesa com curva suave */}
-                    <div className="bg-[#5ce1e6] text-[#07244b] px-5 pt-5 pb-6 flex flex-col items-center text-center justify-between flex-1 rounded-t-[26px] -mt-5 relative z-10">
-                      <a
-                        href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-serif font-extrabold text-[19px] leading-snug text-[#07244b] hover:opacity-75 transition mb-5 min-h-[52px] flex items-center justify-center"
-                      >
-                        {card.title}
-                      </a>
-
-                      <a
-                        href={card.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-white hover:bg-blue-50 text-[#07244b] font-serif font-extrabold text-xs leading-tight px-7 py-2.5 rounded-full shadow-sm transition"
-                      >
-                        seguir no
-                        <br />
-                        instagram
-                      </a>
                     </div>
                   </div>
 
-                  {/* Nome do clube abaixo do card */}
-                  <p className="mt-4 font-serif font-bold text-lg text-white tracking-wide text-center">
-                    {card.clubLabel}
-                  </p>
+                  {/* Informações + Revista do Livro + Botão Seguir no Instagram */}
+                  <div className="md:col-span-7 space-y-5 text-center md:text-left">
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3.5 py-1 rounded-full">
+                        {slide.tag}
+                      </span>
+                      <p className="font-serif font-bold text-lg text-[#5ce1e6] pt-1">
+                        {slide.clubName}
+                      </p>
+                      <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white leading-tight">
+                        {slide.title}
+                      </h2>
+                      <p className="text-sm font-medium text-white/80">
+                        Livro: <strong className="text-white">{slide.bookTitle}</strong> • {slide.author}
+                      </p>
+                    </div>
+
+                    <p className="text-sm sm:text-base text-white/85 leading-relaxed">
+                      {slide.shortDesc}
+                    </p>
+
+                    <div className="flex flex-wrap justify-center md:justify-start gap-2">
+                      {slide.highlights.map((item) => (
+                        <span
+                          key={item}
+                          className="text-xs font-medium bg-white/10 border border-white/20 text-white px-3 py-1 rounded-full"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Botões: Revista do Livro + Seguir estilo pílula */}
+                    <div className="flex flex-wrap justify-center md:justify-start items-center gap-3 pt-2">
+                      <button
+                        onClick={() => setActiveMagazine(slide)}
+                        className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        Revista do Livro
+                      </button>
+
+                      <a
+                        href={slide.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-white hover:bg-blue-50 text-[#07244b] border border-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                      >
+                        {slide.isCatarse ? (
+                          <Heart className="w-4 h-4" />
+                        ) : (
+                          <Instagram className="w-4 h-4" />
+                        )}
+                        {slide.instagramLabel}
+                      </a>
+                    </div>
+                  </div>
                 </div>
-              ))}
+              </div>
+
+              {/* Setas circulares + 4 Bolinhas indicadoras */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 px-2">
+                <div className="flex items-center gap-3">
+                  {FEATURED_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      onClick={() => setCurrentSlide(idx)}
+                      aria-label={`Ir para ${s.clubName}`}
+                      className={`w-3.5 h-3.5 rounded-full transition-all ${
+                        currentSlide === idx
+                          ? 'bg-[#d8b48a] scale-125 shadow'
+                          : 'bg-[#d8b48a]/40 hover:bg-[#d8b48a]/75'
+                      }`}
+                    />
+                  ))}
+                  <span className="text-xs text-white/70 ml-2 font-medium">
+                    {currentSlide + 1} / {FEATURED_SLIDES.length} — {slide.clubName}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handlePrevSlide}
+                    aria-label="Clube anterior"
+                    className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    onClick={handleNextSlide}
+                    aria-label="Próximo clube"
+                    className="w-11 h-11 rounded-full border border-white/50 text-white hover:bg-white hover:text-[#07244b] flex items-center justify-center transition"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
             </div>
           </section>
 
