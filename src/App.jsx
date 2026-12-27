@@ -32,6 +32,7 @@ import {
   Users,
   Trash2,
   Menu,
+  Twitch,
 } from 'lucide-react';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -329,6 +330,7 @@ const PARTICIPANTS = [
     id: 'isabella-poloniski',
     name: 'Isabella Poloniski',
     handle: '@isa_poloniski',
+    platform: 'twitch',
     photoUrl: '/foto-isa-poloniski.jpg', // coloque a foto na pasta public/ ou troque pelo link
     mainClub: 'Clube do Ando',
     clubs: ['Clube Leituras Nacionais','Clube Intergaláctico'],
