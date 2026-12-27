@@ -1,4 +1,14 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { db } from './firebase';
+import {
+  collection,
+  addDoc,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  orderBy,
+  query,
+} from 'firebase/firestore';
 import {
   ChevronDown,
   ChevronLeft,
@@ -282,15 +292,8 @@ export default function App() {
 
   const streakDays = checkedDaysJan2027.length;
 
-  // Feed da comunidade (começa vazio e salva os novos comentários no navegador)
-  const [posts, setPosts] = useState(() => {
-    try {
-      const saved = localStorage.getItem('clubedoando_comments');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
+ // Feed da comunidade em tempo real (Firebase Firestore)
+  const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
   const [newPostAuthor, setNewPostAuthor] = useState('');
   const [newPostHandle, setNewPostHandle] = useState('');
@@ -299,10 +302,16 @@ export default function App() {
   const [postToDelete, setPostToDelete] = useState(null);
 
   useEffect(() => {
-    try {
-      localStorage.setItem('clubedoando_comments', JSON.stringify(posts));
-    } catch {}
-  }, [posts]);
+    const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const loadedPosts = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setPosts(loadedPosts);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
@@ -387,42 +396,46 @@ export default function App() {
     triggerBotAlert(`"${book.title}" foi adicionado aos livros lidos com o clube!`);
   };
 
-  const handleCreatePost = (e) => {
+  const handleCreatePost = async (e) => {
     e.preventDefault();
     if (!newPostAuthor.trim() || !newPostHandle.trim() || !newPostText.trim()) return;
     const rawHandle = newPostHandle.trim();
     const formattedHandle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
     const avatarLetter = newPostAuthor.trim().charAt(0).toUpperCase();
 
-    setPosts([
-      {
-        id: Date.now(),
+    try {
+      await addDoc(collection(db, 'comments'), {
         author: newPostAuthor.trim(),
         handle: formattedHandle,
         avatar: avatarLetter,
         createdAt: Date.now(),
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
-      },
-      ...posts,
-    ]);
-    setNewPostAuthor('');
-    setNewPostHandle('');
-    setNewPostText('');
-    setNewPostSpoiler(false);
-    triggerBotAlert('Seu comentário foi publicado na comunidade!');
+      });
+      setNewPostAuthor('');
+      setNewPostHandle('');
+      setNewPostText('');
+      setNewPostSpoiler(false);
+      triggerBotAlert('Seu comentário foi publicado na comunidade!');
+    } catch (error) {
+      triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
+    }
   };
 
-  const handleDeletePost = () => {
+  const handleDeletePost = async () => {
     if (!postToDelete) return;
-    setPosts((prev) => prev.filter((post) => post.id !== postToDelete.id));
-    setRevealedSpoilers((prev) => {
-      const updated = { ...prev };
-      delete updated[postToDelete.id];
-      return updated;
-    });
-    setPostToDelete(null);
-    triggerBotAlert('Comentário removido da comunidade.');
+    try {
+      await deleteDoc(doc(db, 'comments', postToDelete.id));
+      setRevealedSpoilers((prev) => {
+        const updated = { ...prev };
+        delete updated[postToDelete.id];
+        return updated;
+      });
+      setPostToDelete(null);
+      triggerBotAlert('Comentário removido da comunidade.');
+    } catch (error) {
+      triggerBotAlert('Erro ao apagar comentário. Tente novamente.');
+    }
   };
 
   return (
