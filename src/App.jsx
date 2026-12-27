@@ -345,6 +345,41 @@ const SCHEDULE_JAN_2027 = {
       type: 'live',
     },
   ],
+   25: [
+    {
+      title: 'Live',
+      time: 'Twitch e Kick',
+      type: 'live',
+    },
+  ],
+   26: [
+    {
+      title: 'Live',
+      time: 'Twitch e Kick',
+      type: 'live',
+    },
+  ],
+   27: [
+    {
+      title: 'Live',
+      time: 'Twitch e Kick',
+      type: 'live',
+    },
+  ],
+   28: [
+    {
+      title: 'Roda de Conversa do DesencalhANDO Estante',
+      time: 'Meet',
+      type: 'evento',
+    },
+  ],
+  29: [
+    {
+      title: 'Live com sorteio de pontinhos',
+      time: 'Twitch e Kick',
+      type: 'live',
+    },
+  ],
   30: [
     {
       title: 'Encontro presencial e virtual: Ecos da Floresta',
