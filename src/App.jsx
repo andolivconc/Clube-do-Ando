@@ -621,7 +621,11 @@ export default function App() {
       {activeTab === 'inicio' && (
         <>
           {/* HERO + CARROSSEL ESTILO STREAMING (GLOBOPLAY) */}
-          <section className="max-w-6xl mx-auto px-6 pt-12 pb-16">
+          <section
+            className="w-full bg-cover bg-center bg-no-repeat"
+            style={{ backgroundImage: "url('/fundo-portal.jpg')" }}
+          >
+            <div className="max-w-6xl mx-auto px-6 pt-12 pb-16">
             <div className="text-center max-w-4xl mx-auto mb-10 space-y-3">
               <h1 className="font-serif italic font-bold text-4xl sm:text-5xl lg:text-[54px] leading-[1.1] tracking-tight text-white">
                 Boas vindas ao portal
