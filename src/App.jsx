@@ -56,7 +56,7 @@ const FEATURED_SLIDES = [
     tag: 'Liz Moore • Harper Collins',
     title: 'EcoANDO na Floresta',
     bookTitle: 'Ecos da Floresta',
-    author: 'Liz Moore • Editora HarperCollins',
+    author: 'Liz Moore • Editora Harper Collins',
     coverSrc: '/capa-ecos-da-floresta.jpg',
     fallbackGradient: 'from-emerald-900 via-teal-800 to-slate-900',
     shortDesc:
@@ -80,7 +80,7 @@ const FEATURED_SLIDES = [
     tag: 'Elle Mcnicoll • Arqueiro',
     title: 'Um Romance Entre Linhas',
     bookTitle: 'Um Romance Atípico',
-    author: 'Leitura selecionada',
+    author: 'Elle Mcnicoll • Arqueiro',
     coverSrc: '/capa-um-romance-atipico.jpg',
     fallbackGradient: 'from-purple-500 via-fuchsia-400 to-pink-400',
     shortDesc:
@@ -103,7 +103,7 @@ const FEATURED_SLIDES = [
     tag: 'Ray Tavares • Galera Record',
     title: 'Os 12 jeitos de ler nacionais',
     bookTitle: 'Os 12 Signos de Valentina',
-    author: 'Literatura Nacional',
+    author: 'Ray Tavares • Galera Record',
     coverSrc: '/capa-12-signos-valentina.jpg',
     fallbackGradient: 'from-rose-600 via-pink-500 to-red-400',
     shortDesc:
@@ -126,7 +126,7 @@ const FEATURED_SLIDES = [
     tag: 'Joël Dicker • Intrínseca',
     title: 'O Enigma dos Cronogramas de Lives',
     bookTitle: 'O Enigma do Quarto 622',
-    author: 'Joël Dicker',
+    author: 'Joël Dicker • Intrínseca',
     coverSrc: '/capa-quarto-622.jpg',
     fallbackGradient: 'from-slate-800 via-sky-900 to-stone-700',
     shortDesc:
