@@ -930,6 +930,161 @@ export default function App() {
               </div>
             </div>
           </section>
+{/* SEÇÃO 1.5: COMENTÁRIOS DA COMUNIDADE (COMPACTA - 3 COLUNAS) */}
+          <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-10">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                {/* Coluna 1: Explicação */}
+                <div className="lg:col-span-3 flex flex-col justify-between bg-[#07244b] text-white rounded-3xl p-5 shadow-md">
+                  <div className="space-y-2.5">
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                      <MessageSquare className="w-3 h-3" /> Comunidade
+                    </span>
+                    <h2 className="font-serif italic font-bold text-xl leading-snug">
+                      Comentários da Comunidade
+                    </h2>
+                    <p className="text-xs text-white/85 leading-relaxed">
+                      Este é o nosso espaço para trocar teorias, citações favoritas e reações sobre as leituras do mês.
+                    </p>
+                    <p className="text-[11px] text-white/75 leading-relaxed">
+                      <strong>Como fazer:</strong> preencha seu nome, seu @ do Instagram e escreva o que achou. Se for contar algo importante da trama, marque <em>“Contém spoiler”</em>!
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('comunidade')}
+                    className="mt-4 w-full bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-xs py-2 rounded-full transition"
+                  >
+                    Ver todos os comentários
+                  </button>
+                </div>
+
+                {/* Coluna 2: Caixa para deixar comentário */}
+                <form
+                  onSubmit={handleCreatePost}
+                  className="lg:col-span-4 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between space-y-2.5"
+                >
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-[#07244b]">Deixe seu comentário</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        required
+                        value={newPostAuthor}
+                        onChange={(e) => setNewPostAuthor(e.target.value)}
+                        placeholder="Nome e sobrenome"
+                        className="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                      />
+                      <input
+                        type="text"
+                        required
+                        value={newPostHandle}
+                        onChange={(e) => setNewPostHandle(e.target.value)}
+                        placeholder="Seu @ do Instagram"
+                        className="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                      />
+                    </div>
+                    <textarea
+                      rows="3"
+                      required
+                      value={newPostText}
+                      onChange={(e) => setNewPostText(e.target.value)}
+                      placeholder="Compartilhe uma teoria, citação ou reação sobre os livros do mês..."
+                      className="w-full resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={newPostSpoiler}
+                        onChange={(e) => setNewPostSpoiler(e.target.checked)}
+                        className="rounded text-[#07244b]"
+                      />
+                      Contém spoiler
+                    </label>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Publicar
+                    </button>
+                  </div>
+                </form>
+
+                {/* Coluna 3: Comentários mais recentes */}
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
+                    <span className="text-[11px] text-slate-400 font-medium">
+                      {posts.length} {posts.length === 1 ? 'comentário' : 'comentários'}
+                    </span>
+                  </div>
+
+                  {posts.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                      <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
+                      <p className="text-xs font-semibold text-slate-600">
+                        Ainda não há comentários.
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">
+                        Publique o primeiro ao lado!
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 overflow-y-auto max-h-56 pr-1">
+                      {posts.slice(0, 3).map((post) => {
+                        const isHidden = post.spoiler && !revealedSpoilers[post.id];
+                        return (
+                          <div
+                            key={post.id}
+                            className="bg-slate-50 border border-slate-100 rounded-2xl p-3"
+                          >
+                            <div className="flex items-center justify-between mb-1">
+                              <div className="flex items-center gap-2 min-w-0">
+                                <div className="w-6 h-6 rounded-full bg-[#07244b] text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                                  {post.avatar}
+                                </div>
+                                <div className="truncate">
+                                  <span className="font-semibold text-xs text-slate-900">
+                                    {post.author}
+                                  </span>{' '}
+                                  <span className="text-[10px] text-slate-500">
+                                    {post.handle} • {formatTimeAgo(post.createdAt)}
+                                  </span>
+                                </div>
+                              </div>
+                              {post.spoiler && (
+                                <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
+                                  Spoiler
+                                </span>
+                              )}
+                            </div>
+
+                            {isHidden ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })
+                                }
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#07244b] mt-1"
+                              >
+                                <Eye className="w-3 h-3" /> Revelar spoiler
+                              </button>
+                            ) : (
+                              <p className="text-xs text-slate-700 leading-relaxed line-clamp-2">
+                                {post.content}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
 
           {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
           <section className="bg-slate-100 text-slate-900 py-16">
