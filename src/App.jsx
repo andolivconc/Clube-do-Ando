@@ -17,6 +17,7 @@ import {
   Sparkles,
   BookOpen,
   Heart,
+  Users,
 } from 'lucide-react';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -203,6 +204,8 @@ const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 export default function App() {
   const [activeTab, setActiveTab] = useState('inicio');
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
+  const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
+  const communityDropdownRef = useRef(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
   const [points, setPoints] = useState(340);
@@ -229,6 +232,9 @@ export default function App() {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setClubsMenuOpen(false);
+      }
+      if (communityDropdownRef.current && !communityDropdownRef.current.contains(event.target)) {
+        setCommunityMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -545,17 +551,51 @@ export default function App() {
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-[15px] font-serif font-bold text-[#07244b]">
-            <button
-              onClick={() => {
-                setActiveTab('comunidade');
-                setClubsMenuOpen(false);
-              }}
-              className={`hover:opacity-75 transition ${
-                activeTab === 'comunidade' ? 'underline underline-offset-8 decoration-2' : ''
-              }`}
-            >
-              Comunidade
-            </button>
+            <div className="relative" ref={communityDropdownRef}>
+              <button
+                onClick={() => {
+                  setCommunityMenuOpen((prev) => !prev);
+                  setClubsMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 hover:opacity-75 transition ${
+                  activeTab === 'comunidade' || activeTab === 'participantes'
+                    ? 'underline underline-offset-8 decoration-2'
+                    : ''
+                }`}
+              >
+                Comunidade
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform ${
+                    communityMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {communityMenuOpen && (
+                <div className="absolute left-0 mt-3 w-56 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
+                  <button
+                    onClick={() => {
+                      setActiveTab('comunidade');
+                      setCommunityMenuOpen(false);
+                    }}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Comentários</p>
+                    <p className="text-xs text-slate-500">Teorias e reações dos livros</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setActiveTab('participantes');
+                      setCommunityMenuOpen(false);
+                    }}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Participantes</p>
+                    <p className="text-xs text-slate-500">Membros dos clubes</p>
+                  </button>
+                </div>
+              )}
+            </div>
 
             <div className="relative" ref={dropdownRef}>
               <button
@@ -1088,7 +1128,17 @@ export default function App() {
               </div>
             </div>
           )}
-
+{activeTab === 'participantes' && (
+            <div className="max-w-2xl mx-auto bg-white text-[#07244b] rounded-3xl p-12 shadow-xl text-center space-y-3">
+              <div className="w-14 h-14 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
+                <Users className="w-7 h-7" />
+              </div>
+              <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
+              <p className="text-slate-600 text-sm">
+                Ainda não temos nenhum participante cadastrado.
+              </p>
+            </div>
+          )}
           {activeTab === 'cronograma' && (
             <div className="max-w-2xl mx-auto bg-white text-[#07244b] rounded-3xl p-12 shadow-xl text-center space-y-3">
               <div className="w-14 h-14 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
