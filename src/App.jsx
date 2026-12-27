@@ -3109,6 +3109,53 @@ export default function App() {
        </main>
         </div>
       )}
-    </div>
+    
+    {/* RODAPÉ OFICIAL (#CLUBEDOANDO) */}
+      <footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
+        <div className="max-w-7xl mx-auto px-6 space-y-10">
+          {/* Parte Superior: Convite + Botões */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white">
+                Que tal ler a próxima história com a gente?
+              </h2>
+              <p className="text-sm sm:text-base text-white/80">
+                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <a
+                href={FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+              >
+                Quero fazer parte <ChevronRight className="w-4 h-4" />
+              </a>
+
+              <a
+                href="https://www.instagram.com/andolivconc/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-sm px-6 py-3 rounded-full transition"
+              >
+                <Instagram className="w-4 h-4" /> Seguir @andolivconc
+              </a>
+            </div>
+          </div>
+
+          {/* Linha divisória sutil */}
+          <div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
+            <p>
+              Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
+            </p>
+            <p className="text-white/55 text-xs">
+              Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
+            </p>
+          </div>
+        </div>
+      </footer>
+      </div>
   );
 }
