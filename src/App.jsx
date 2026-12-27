@@ -517,23 +517,31 @@ export default function App() {
               setActiveTab('inicio');
               setClubsMenuOpen(false);
             }}
-            className="flex items-center gap-3 text-left"
+            className="group flex items-center gap-3.5 text-left"
           >
-            {!brokenImages['header-logo'] ? (
-              <img
-                src="/logo.jpg"
-                alt="Logo Clubes do Ando"
-                onError={() => setBrokenImages((prev) => ({ ...prev, 'header-logo': true }))}
-                className="w-12 h-12 rounded-full object-cover border-2 border-[#07244b]/20 bg-white shadow-sm"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-[#07244b] text-white font-serif italic font-bold flex items-center justify-center border-2 border-white shadow-sm text-sm">
-                CA
-              </div>
-            )}
-            <span className="font-serif font-bold text-xl sm:text-2xl tracking-tight text-[#07244b]">
-              Clubes do Ando
-            </span>
+            <div className="relative">
+              {!brokenImages['header-logo'] ? (
+                <img
+                  src="/logo.jpg"
+                  alt="Logo Clubes do Ando"
+                  onError={() => setBrokenImages((prev) => ({ ...prev, 'header-logo': true }))}
+                  className="w-12 h-12 rounded-full object-cover ring-2 ring-[#07244b]/15 bg-white shadow-md transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3"
+                />
+              ) : (
+                <div className="w-12 h-12 rounded-full bg-[#07244b] text-white font-serif italic font-bold flex items-center justify-center ring-2 ring-white shadow-md text-sm transition-transform duration-300 group-hover:scale-105">
+                  CA
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col leading-none">
+              <span className="font-serif font-black text-xl sm:text-2xl tracking-tight text-[#07244b]">
+                Clubes do <span className="italic font-bold">Ando</span>
+              </span>
+              <span className="text-[10px] font-sans font-bold uppercase tracking-[0.22em] text-[#07244b]/70 mt-1">
+                Portal Literário
+              </span>
+            </div>
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-[15px] font-serif font-bold text-[#07244b]">
