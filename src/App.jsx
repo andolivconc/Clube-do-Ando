@@ -623,7 +623,7 @@ export default function App() {
           {/* HERO + CARROSSEL ESTILO STREAMING (GLOBOPLAY) */}
           <section
             className="w-full bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: "url('/fundo-portal.jpg')" }}
+            style={{ backgroundImage: "url('/fundo-portal.png')" }}
           >
             <div className="max-w-6xl mx-auto px-6 pt-12 pb-16">
             <div className="text-center max-w-4xl mx-auto mb-10 space-y-3">
