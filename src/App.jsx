@@ -1954,6 +1954,93 @@ export default function App() {
               </div>
             </div>
           </section>
+
+          {/* SEÇÃO 1.9: CRONOGRAMA DO MÊS (PRÉVIA NA PÁGINA INICIAL) */}
+          <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
+                    <Calendar className="w-3.5 h-3.5" /> Programação
+                  </span>
+                  <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                    Cronograma de Janeiro 2027
+                  </h2>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Fique por dentro das nossas lives, encontros e leituras coletivas do mês.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex items-center gap-2 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block" />
+                      Live
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 bg-purple-100 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-full">
+                      <span className="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block" />
+                      Encontro / Evento
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('cronograma')}
+                    className="bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-bold px-5 py-2.5 rounded-full transition shadow-sm"
+                  >
+                    Ver cronograma completo
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {Object.entries(SCHEDULE_JAN_2027)
+                  .sort(([a], [b]) => Number(a) - Number(b))
+                  .flatMap(([day, events]) =>
+                    events.map((ev, idx) => ({ day, idx, ...ev }))
+                  )
+                  .map((item) => {
+                    const isLive = item.type === 'live';
+                    return (
+                      <div
+                        key={`${item.day}-${item.idx}`}
+                        className={`rounded-2xl border-2 p-4 shadow-sm flex items-center gap-4 transition hover:-translate-y-0.5 ${
+                          isLive
+                            ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
+                            : 'bg-purple-50 border-purple-400 text-purple-950'
+                        }`}
+                      >
+                        <div
+                          className={`w-14 h-14 rounded-2xl shrink-0 flex flex-col items-center justify-center text-white font-bold shadow-sm ${
+                            isLive ? 'bg-emerald-600' : 'bg-purple-600'
+                          }`}
+                        >
+                          <span className="text-xl leading-none">{item.day}</span>
+                          <span className="text-[10px] uppercase tracking-wider opacity-90">
+                            Jan
+                          </span>
+                        </div>
+
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1 ${
+                              isLive
+                                ? 'bg-emerald-200/80 text-emerald-900'
+                                : 'bg-purple-200/80 text-purple-900'
+                            }`}
+                          >
+                            {isLive ? 'Live' : 'Encontro / Evento'}
+                          </span>
+                          <p className="font-bold text-sm leading-snug">{item.title}</p>
+                          {item.time && (
+                            <p className="text-xs opacity-80 mt-0.5">{item.time}</p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </div>
+          </section>
           
           {/* SEÇÃO 2: LIVROS LIDOS COM O CLUBE */}
           <section className="bg-slate-100 text-slate-900 py-16">
