@@ -257,7 +257,29 @@ const CLUB_FILTERS = [
     fallback: 'CI',
   },
 ];
-
+const CLUB_CARD_THEMES = {
+  'Clube Entre Linhas': {
+    bg: 'from-[#c28432] via-[#9e6722] to-[#5a3810] border-amber-200/40',
+    badge: 'bg-[#f5e1c0] text-[#5a3810]',
+    photoBorder: 'border-[#f5e1c0]',
+    labelText: 'text-amber-100',
+    footerText: 'text-amber-100/80',
+    },
+  'Clube Leituras Nacionais': {
+    bg: 'from-[#9b87d6] via-[#7b61b8] to-[#4a357d] border-purple-200/40',
+    badge: 'bg-[#ff94a8] text-[#4a357d]',
+    photoBorder: 'border-[#ff94a8]',
+    labelText: 'text-purple-100',
+    footerText: 'text-purple-100/80',
+  },
+  default: {
+    bg: 'from-[#07244b] via-[#0c3a75] to-[#04152d] border-sky-300/30',
+    badge: 'bg-[#5ce1e6] text-[#07244b]',
+    photoBorder: 'border-[#5ce1e6]',
+    labelText: 'text-sky-300',
+    footerText: 'text-sky-200/75',
+  },
+};
 export default function App() {
   const [activeTab, setActiveTab] = useState('inicio');
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
@@ -607,108 +629,119 @@ export default function App() {
           </div>
         </div>
       )}
-      {/* Modal Carteirinha do Participante (Azul) */}
-      {selectedCard && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="relative w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-[#04152d] text-white border border-sky-300/30">
-            <button
-              type="button"
-              onClick={() => setSelectedCard(null)}
-              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
-              aria-label="Fechar carteirinha"
+     {/* Modal Carteirinha do Participante */}
+      {selectedCard && (() => {
+        const theme =
+          CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+            <div
+              className={`relative w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl bg-gradient-to-br text-white border ${theme.bg}`}
             >
-              <X className="w-4 h-4" />
-            </button>
+              <button
+                type="button"
+                onClick={() => setSelectedCard(null)}
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                aria-label="Fechar carteirinha"
+              >
+                <X className="w-4 h-4" />
+              </button>
 
-            {/* Cabeçalho da Carteirinha */}
-            <div className="px-6 pt-5 pb-4 bg-white/10 border-b border-white/15 flex items-center gap-4">
-              <div className="w-20 h-20 rounded-2xl overflow-hidden bg-white/15 border-2 border-[#5ce1e6] shrink-0 flex items-center justify-center">
-                {selectedCard.photoUrl ? (
-                  <img
-                    src={selectedCard.photoUrl}
-                    alt={selectedCard.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-serif italic font-bold text-3xl text-[#5ce1e6]">
-                    {selectedCard.name?.charAt(0).toUpperCase()}
+              {/* Cabeçalho da Carteirinha */}
+              <div className="px-6 pt-5 pb-4 bg-white/10 border-b border-white/15 flex items-center gap-4">
+                <div
+                  className={`w-20 h-20 rounded-2xl overflow-hidden bg-white/15 border-2 shrink-0 flex items-center justify-center ${theme.photoBorder}`}
+                >
+                  {selectedCard.photoUrl ? (
+                    <img
+                      src={selectedCard.photoUrl}
+                      alt={selectedCard.name}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="font-serif italic font-bold text-3xl text-white">
+                      {selectedCard.name?.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <span
+                    className={`inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full mb-1 ${theme.badge}`}
+                  >
+                    Carteirinha Oficial
                   </span>
-                )}
-              </div>
-              <div className="min-w-0">
-                <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full mb-1">
-                  Carteirinha Oficial
-                </span>
-                <h3 className="font-serif italic font-bold text-xl leading-tight truncate">
-                  {selectedCard.name}
-                </h3>
-                <p className="text-xs text-sky-200 flex items-center gap-1 mt-0.5">
-                  <Instagram className="w-3.5 h-3.5" /> {selectedCard.handle}
-                </p>
-              </div>
-            </div>
-
-            {/* Dados da Carteirinha */}
-            <div className="p-6 grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-white/10 rounded-2xl p-3">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Clube Principal
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.mainClub}</p>
-              </div>
-              <div className="bg-white/10 rounded-2xl p-3">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Data de Entrada
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.joinDate}</p>
+                  <h3 className="font-serif italic font-bold text-xl leading-tight truncate">
+                    {selectedCard.name}
+                  </h3>
+                  <p className={`text-xs flex items-center gap-1 mt-0.5 ${theme.labelText}`}>
+                    <Instagram className="w-3.5 h-3.5" /> {selectedCard.handle}
+                  </p>
+                </div>
               </div>
 
-              {Array.isArray(selectedCard.clubs) &&
-                selectedCard.clubs.filter((c) => c !== selectedCard.mainClub).length > 0 && (
-                  <div className="bg-white/10 rounded-2xl p-3 col-span-2">
-                    <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                      Outros Clubes
-                    </p>
-                    <p className="font-semibold text-sm mt-0.5">
-                      {selectedCard.clubs
-                        .filter((c) => c !== selectedCard.mainClub)
-                        .join(' • ')}
-                    </p>
-                  </div>
-                )}
+              {/* Dados da Carteirinha */}
+              <div className="p-6 grid grid-cols-2 gap-3 text-xs">
+                <div className="bg-white/10 rounded-2xl p-3">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Clube Principal
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.mainClub}</p>
+                </div>
+                <div className="bg-white/10 rounded-2xl p-3">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Data de Entrada
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.joinDate}</p>
+                </div>
 
-              <div className="bg-white/10 rounded-2xl p-3 col-span-2">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Livro Favorito
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.favBook}</p>
-              </div>
-              <div className="bg-white/10 rounded-2xl p-3">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Personagem Favorito
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.favCharacter}</p>
-              </div>
-              <div className="bg-white/10 rounded-2xl p-3">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Gênero Literário
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.favGenre}</p>
-              </div>
-              <div className="bg-white/10 rounded-2xl p-3 col-span-2">
-                <p className="text-sky-300 text-[10px] uppercase font-bold tracking-wider">
-                  Escritor(a) Favorito(a)
-                </p>
-                <p className="font-semibold text-sm mt-0.5">{selectedCard.favAuthor}</p>
-              </div>
-            </div>
+                {Array.isArray(selectedCard.clubs) &&
+                  selectedCard.clubs.filter((c) => c !== selectedCard.mainClub).length > 0 && (
+                    <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                      <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                        Outros Clubes
+                      </p>
+                      <p className="font-semibold text-sm mt-0.5">
+                        {selectedCard.clubs
+                          .filter((c) => c !== selectedCard.mainClub)
+                          .join(' • ')}
+                      </p>
+                    </div>
+                  )}
 
-            <div className="px-6 pb-5 text-center text-[10px] text-sky-200/75">
-              #ClubeDoAndo • Membro Oficial da Comunidade
+                <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Livro Favorito
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.favBook}</p>
+                </div>
+                <div className="bg-white/10 rounded-2xl p-3">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Personagem Favorito
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.favCharacter}</p>
+                </div>
+                <div className="bg-white/10 rounded-2xl p-3">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Gênero Literário
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.favGenre}</p>
+                </div>
+                <div className="bg-white/10 rounded-2xl p-3 col-span-2">
+                  <p className={`text-[10px] uppercase font-bold tracking-wider ${theme.labelText}`}>
+                    Escritor(a) Favorito(a)
+                  </p>
+                  <p className="font-semibold text-sm mt-0.5">{selectedCard.favAuthor}</p>
+                </div>
+              </div>
+
+              <div className={`px-6 pb-5 text-center text-[10px] ${theme.footerText}`}>
+                #ClubeDoAndo • Membro Oficial da Comunidade
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
       {/* Modal Adicionar Livro Lido */}
       {showAddBook && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
