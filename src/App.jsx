@@ -983,12 +983,19 @@ export default function App() {
                   </p>
                 </div>
 
-                {!isStickers && (
-                  <div className="bg-blue-50 border border-blue-200 text-[#07244b] rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug sm:max-w-[230px]">
-                    Você ganha <strong>1 selo</strong> a cada mês como assinante do{' '}
-                    <strong>Catarse</strong>. Avisar no sussurro ou no grupo de suporte da comunidade!
-                  </div>
-                )}
+                <div className="bg-blue-50 border border-blue-200 text-[#07244b] rounded-2xl px-3.5 py-2.5 text-[11px] leading-snug sm:max-w-[230px]">
+                  {isStickers ? (
+                    <>
+                      Você concorre a <strong>figurinhas</strong> na roleta de prêmios da live do{' '}
+                      <strong>@andolivconc</strong>!
+                    </>
+                  ) : (
+                    <>
+                      Você ganha <strong>1 selo</strong> a cada mês como assinante do{' '}
+                      <strong>Catarse</strong>. Avisar no sussurro ou no grupo de suporte da comunidade!
+                    </>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5">
