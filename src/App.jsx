@@ -335,10 +335,10 @@ const PARTICIPANTS = [
     mainClub: 'Clube do Ando',
     clubs: ['Clube Leituras Nacionais','Clube Intergaláctico'],
     joinDate: '31/03/2023',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
+    favBook: 'Os Esquecidos de Domingo',
+    favCharacter: 'Ove - Um Homem Chamado Ove',
+    favGenre: 'Romance',
+    favAuthor: 'Clarice Lispector',
   },
   // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
 ];
