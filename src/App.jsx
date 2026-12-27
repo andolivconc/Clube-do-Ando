@@ -221,6 +221,7 @@ const PARTICIPANTS = [
     handle: '@andolivconc',
     photoUrl: '/foto-andrey.jpg', // coloque a foto na pasta public/ ou troque pelo link
     mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais','Clube Entre Linhas','Clube Intergaláctico'],
     joinDate: 'jan/2025',
     favBook: 'A preencher',
     favCharacter: 'A preencher',
@@ -228,6 +229,33 @@ const PARTICIPANTS = [
     favAuthor: 'A preencher',
   },
   // Para adicionar um novo participante, copie o bloco acima, cole aqui embaixo e altere os dados!
+];
+
+const CLUB_FILTERS = [
+  {
+    id: 'Clube do Ando',
+    name: 'Clube do Ando',
+    logo: '/logo-clube-do-ando.jpg',
+    fallback: 'CA',
+  },
+  {
+    id: 'Clube Entre Linhas',
+    name: 'Clube Entre Linhas',
+    logo: '/logo-entre-linhas.jpg',
+    fallback: 'EL',
+  },
+  {
+    id: 'Clube Leituras Nacionais',
+    name: 'Clube Leituras Nacionais',
+    logo: '/logo-leituras-nacionais.jpg',
+    fallback: 'LN',
+  },
+  {
+    id: 'Clube Intergaláctico',
+    name: 'Clube Intergaláctico',
+    logo: '/logo-clube-intergalactico.jpg',
+    fallback: 'CI',
+  },
 ];
 
 export default function App() {
@@ -238,6 +266,7 @@ export default function App() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
   const [selectedCard, setSelectedCard] = useState(null);
+  const [selectedClubFilter, setSelectedClubFilter] = useState(null);
   const [points, setPoints] = useState(340);
   const [rankingMode, setRankingMode] = useState('mensal');
   const [toast, setToast] = useState(null);
@@ -1691,52 +1720,137 @@ export default function App() {
               </div>
             </div>
           )}
-{activeTab === 'participantes' && (
-            <div className="space-y-6">
-              <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
-                <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
-                <p className="text-slate-600 text-sm mt-1">
-                  Clique em <strong>Carteirinha</strong> para ver o perfil literário completo de cada membro.
-                </p>
-              </div>
+{activeTab === 'participantes' && (() => {
+            const orderedParticipants = [...PARTICIPANTS].reverse();
+            const filteredParticipants = selectedClubFilter
+              ? orderedParticipants.filter((p) =>
+                  p.clubs
+                    ? p.clubs.includes(selectedClubFilter)
+                    : p.mainClub === selectedClubFilter
+                )
+              : orderedParticipants;
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {PARTICIPANTS.map((p) => (
-                  <div
-                    key={p.id}
-                    className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center"
-                  >
-                    <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
-                      {p.photoUrl ? (
-                        <img
-                          src={p.photoUrl}
-                          alt={p.name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="font-serif italic font-bold text-3xl">
-                          {p.name?.charAt(0).toUpperCase()}
-                        </span>
-                      )}
-                    </div>
-                    <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
-                      {p.name}
-                    </p>
-                    <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
-                      {p.handle}
-                    </p>
+            return (
+              <div className="space-y-6">
+                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl text-center">
+                  <h2 className="font-serif italic font-bold text-3xl">Participantes</h2>
+                  <p className="text-slate-600 text-sm mt-1">
+                    Filtre por clube ou clique em <strong>Carteirinha</strong> para ver o perfil literário completo.
+                  </p>
+                </div>
+
+                {/* 4 Quadrados com a logo redonda de cada clube */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                  {CLUB_FILTERS.map((club) => {
+                    const isSelected = selectedClubFilter === club.id;
+                    return (
+                      <button
+                        key={club.id}
+                        type="button"
+                        onClick={() =>
+                          setSelectedClubFilter(isSelected ? null : club.id)
+                        }
+                        className={`bg-white/95 backdrop-blur-sm rounded-2xl p-4 shadow-lg flex flex-col items-center justify-center gap-2.5 transition border-2 ${
+                          isSelected
+                            ? 'border-[#5ce1e6] ring-4 ring-[#5ce1e6]/30 scale-[1.02]'
+                            : 'border-transparent hover:border-[#07244b]/30 hover:-translate-y-0.5'
+                        }`}
+                      >
+                        <div className="w-20 h-20 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center ring-2 ring-[#07244b]/15 shadow-md">
+                          {!brokenImages[`filter-${club.id}`] ? (
+                            <img
+                              src={club.logo}
+                              alt={club.name}
+                              onError={() =>
+                                setBrokenImages((prev) => ({
+                                  ...prev,
+                                  [`filter-${club.id}`]: true,
+                                }))
+                              }
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="font-serif italic font-bold text-xl">
+                              {club.fallback}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-col items-center gap-0.5">
+  <span className="text-sm font-serif italic font-bold text-[#07244b] text-center leading-tight">
+    {club.name}
+  </span>
+  <span className="text-[10px] font-semibold text-slate-400">
+    {isSelected ? 'Selecionado ✓' : 'Clique para filtrar'}
+  </span>
+</div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Barra de filtro ativo */}
+                <div className="flex items-center justify-between px-1">
+                  <p className="text-xs font-semibold text-white/90">
+                    {selectedClubFilter
+                      ? `Mostrando participantes de: ${selectedClubFilter} (${filteredParticipants.length})`
+                      : `Todos os participantes (${filteredParticipants.length})`}
+                  </p>
+                  {selectedClubFilter && (
                     <button
                       type="button"
-                      onClick={() => setSelectedCard(p)}
-                      className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                      onClick={() => setSelectedClubFilter(null)}
+                      className="text-xs font-bold bg-white text-[#07244b] hover:bg-blue-50 px-3.5 py-1.5 rounded-full transition shadow-sm"
                     >
-                      Carteirinha
+                      Ver todos
                     </button>
+                  )}
+                </div>
+
+                {/* Grade de participantes */}
+                {filteredParticipants.length === 0 ? (
+                  <div className="bg-white/95 backdrop-blur-sm text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
+                    Ainda não há participantes cadastrados em <strong>{selectedClubFilter}</strong>.
                   </div>
-                ))}
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                    {filteredParticipants.map((p) => (
+                      <div
+                        key={p.id}
+                        className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center"
+                      >
+                        <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
+                          {p.photoUrl ? (
+                            <img
+                              src={p.photoUrl}
+                              alt={p.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="font-serif italic font-bold text-3xl">
+                              {p.name?.charAt(0).toUpperCase()}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
+                          {p.name}
+                        </p>
+                        <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
+                          {p.handle}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCard(p)}
+                          className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                        >
+                          Carteirinha
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          )}
+            );
+          })()}
           {activeTab === 'cronograma' && (
             <div className="max-w-2xl mx-auto bg-white text-[#07244b] rounded-3xl p-12 shadow-xl text-center space-y-3">
               <div className="w-14 h-14 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
