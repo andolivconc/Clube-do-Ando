@@ -801,7 +801,12 @@ export default function App() {
                     {selectedCard.name}
                   </h3>
                   <p className={`text-xs flex items-center gap-1 mt-0.5 ${theme.labelText}`}>
-                    <Instagram className="w-3.5 h-3.5" /> {selectedCard.handle}
+                    {selectedCard.platform === 'twitch' ? (
+                      <Twitch className="w-3.5 h-3.5" />
+                    ) : (
+                      <Instagram className="w-3.5 h-3.5" />
+                    )}{' '}
+                    {selectedCard.handle}
                   </p>
                 </div>
               </div>
