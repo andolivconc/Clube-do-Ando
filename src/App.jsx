@@ -600,6 +600,22 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'cibelle-carvalho',
+    name: 'Cibele de Carvalho',
+    handle: '@mocadabiblioteca',
+    password: '0287',
+    photoUrl: '/foto-cibelle-carvalho.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando'],
+    joinDate: '27/12/2026',
+    favBook: 'Ivanhoé',
+    favCharacter: 'Ivanhoé',
+    favGenre: 'Clássicos/ Suspense',
+    favAuthor: 'Jorge Amado',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
