@@ -20,6 +20,7 @@ import {
   Flame,
   Trophy,
   Award,
+  Gift,
   Eye,
   EyeOff,
   Plus,
@@ -707,6 +708,102 @@ const CLUB_CATALOGS = [
         author: 'Liz Moore',
         month: 'Janeiro/2027',
         cover: '/capa-ecos-da-floresta.jpg',
+      },
+      {
+        title: 'A Casa das Memórias',
+        author: 'Yael Van Der Wouden',
+        month: 'Novembro/2026',
+        cover: '/capa-casa-das-memorias.jpg',
+      },
+      {
+        title: 'Sem Chance de Adeus',
+        author: 'Harlan Coben, Reese Witherspoon',
+        month: 'Outubro/2026',
+        cover: '/capa-sem-adeus.jpg',
+      },
+      {
+        title: 'The Kiss Of Deception',
+        author: 'Mary E. Pearson',
+        month: 'Fevereiro/2026',
+        cover: '/capa-the-kiss.jpg',
+      },
+       {
+        title: 'A Pirâmide Vermelha',
+        author: 'Rick Riordan',
+        month: 'Janeiro/2026',
+        cover: '/capa-piramide.jpg',
+      },
+      {
+        title: 'Depois Daquele Inverno',
+        author: 'Brittainy Cherry',
+        month: 'Fevereiro/2025',
+        cover: '/capa-depois-inverno.jpg',
+      },
+       {
+        title: 'Amanhã, Amanhã e Ainda Outro Amanhã',
+        author: 'Gabrielle Zevin',
+        month: 'Janeiro/2025',
+        cover: '/capa-amanha-amanha.jpg',
+      },
+      {
+        title: 'Impostora',
+        author: 'R. F. Kuang',
+        month: 'Agosto/2024',
+        cover: '/capa-impostora.jpg',
+      },
+      {
+        title: 'Lições Sobre Afogamentos',
+        author: 'Ava Reid',
+        month: 'Julho/2024',
+        cover: '/capa-licoes-afogamentos.jpg',
+      },
+      {
+        title: 'A Sociedade Supersecreta das Bruxas Rebeldes',
+        author: 'Sangu Mandanna',
+        month: 'Junho/2024',
+        cover: '/capa-sociedade-bruxas.jpg',
+      },
+      {
+        title: 'Nunca Saia Sozinho',
+        author: 'Charlie Donlea',
+        month: 'Maio/2024',
+        cover: '/capa-nunca-sozinho.jpg',
+      },
+      {
+        title: 'Ensaios Sobre a Cegueira',
+        author: 'José Saramago',
+        month: 'Março/2024',
+        cover: '/capa-ensaios-cegueira.jpg',
+      },
+      {
+        title: 'A Empregada',
+        author: 'Freida McFadden',
+        month: 'Fevereiro/2024',
+        cover: '/capa-empregada.jpg',
+      },
+      {
+        title: 'Não Conte a Ninguém',
+        author: 'Harlan Coben',
+        month: 'Janeiro/2024',
+        cover: '/capa-nao-conte.jpg',
+      },
+      {
+        title: 'Estupidamente Apaixonados',
+        author: 'Lyssa Kay Adams',
+        month: 'Dezembro/2023',
+        cover: '/capa-estupidamente.jpg',
+      },
+      {
+        title: 'Missão Romance',
+        author: 'Lyssa Kay Adams',
+        month: 'Novembro/2023',
+        cover: '/capa-missao-romance.jpg',
+      },
+      {
+        title: 'O Fazendeiro de Hudson Valley',
+        author: 'Alice Clayton',
+        month: 'Junho/2023',
+        cover: '/capa-fazendeiro-hudson.jpg',
       },
     ],
   },
@@ -3757,63 +3854,234 @@ const handleUnlockCard = (e) => {
               </div>
             )}
 
-            {/* ABA CONQUISTAS / RANKING */}
-            {activeTab === 'conquistas' && (
-              <div className="bg-white text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl">
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="font-bold text-xl flex items-center gap-2 font-serif italic">
-                    <Trophy className="w-5 h-5 text-amber-500" /> Pontos & Ranking
-                  </h2>
-                  <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold">
-                    <button
-                      onClick={() => setRankingMode('mensal')}
-                      className={`px-3 py-1 rounded-full transition ${
-                        rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
-                      }`}
-                    >
-                      Mensal
-                    </button>
-                    <button
-                      onClick={() => setRankingMode('geral')}
-                      className={`px-3 py-1 rounded-full transition ${
-                        rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
-                      }`}
-                    >
-                      Geral
-                    </button>
-                  </div>
+           {/* ABA CONQUISTAS / RANKING */}
+{activeTab === 'conquistas' && (
+  <div className="space-y-6">
+    {/* BLOCO 1: Pódio com os 3 presentes (Ouro, Prata e Bronze) */}
+    <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+      <div className="text-center space-y-1">
+        <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
+          <Trophy className="w-6 h-6 text-amber-500" /> Premiação do Ranking
+        </h2>
+        <p className="text-xs sm:text-sm text-slate-500">
+          Confira os prêmios oficiais para o pódio da comunidade.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+        {[
+          {
+            place: '1º Lugar',
+            iconWrap: 'bg-amber-100 border-amber-400 text-amber-600 shadow-amber-200/70',
+            badge: 'bg-amber-500 text-white',
+            cardBorder: 'border-amber-300 bg-amber-50/40',
+          },
+          {
+            place: '2º Lugar',
+            iconWrap: 'bg-slate-100 border-slate-400 text-slate-500 shadow-slate-200/70',
+            badge: 'bg-slate-500 text-white',
+            cardBorder: 'border-slate-300 bg-slate-50/60',
+          },
+          {
+            place: '3º Lugar',
+            iconWrap: 'bg-orange-100 border-orange-400 text-orange-700 shadow-orange-200/70',
+            badge: 'bg-orange-600 text-white',
+            cardBorder: 'border-orange-300 bg-orange-50/40',
+          },
+        ].map((prize) => (
+          <div
+            key={prize.place}
+            className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 shadow-sm ${prize.cardBorder}`}
+          >
+            <div
+              className={`w-20 h-20 rounded-2xl border-2 flex items-center justify-center shadow-md ${prize.iconWrap}`}
+            >
+              <Gift className="w-10 h-10" />
+            </div>
+
+            <span className={`text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full ${prize.badge}`}>
+              {prize.place}
+            </span>
+
+            <div className="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 font-medium leading-relaxed mt-auto">
+              O prêmio oficial da rodada semanal será exposto em janeiro.
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* BLOCO 2: Acompanhe o ranking da comunidade do ano */}
+    <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
+            Acompanhe o ranking da comunidade do ano
+          </h3>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Classificação atualizada em tempo real com todos os membros pontuados.
+          </p>
+        </div>
+
+        <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
+          <button
+            onClick={() => setRankingMode('mensal')}
+            className={`px-3 py-1 rounded-full transition ${
+              rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+            }`}
+          >
+            Mensal
+          </button>
+          <button
+            onClick={() => setRankingMode('geral')}
+            className={`px-3 py-1 rounded-full transition ${
+              rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+            }`}
+          >
+            Geral
+          </button>
+        </div>
+      </div>
+
+      {/* Pódio 1º, 2º e 3º (sempre visíveis, mesmo vazios) */}
+      <div className="space-y-3">
+        {[
+          {
+            pos: 1,
+            label: '1º lugar',
+            iconColor: 'text-amber-500 bg-amber-100 border-amber-300',
+            rowBg: 'bg-amber-50/70 border-amber-200',
+          },
+          {
+            pos: 2,
+            label: '2º lugar',
+            iconColor: 'text-slate-500 bg-slate-100 border-slate-300',
+            rowBg: 'bg-slate-50 border-slate-200',
+          },
+          {
+            pos: 3,
+            label: '3º lugar',
+            iconColor: 'text-orange-700 bg-orange-100 border-orange-300',
+            rowBg: 'bg-orange-50/60 border-orange-200',
+          },
+        ].map((slot) => {
+          const member = membersRanking[slot.pos - 1];
+          return (
+            <div
+              key={slot.pos}
+              className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${slot.rowBg}`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${slot.iconColor}`}
+                  title={slot.label}
+                >
+                  <Gift className="w-5 h-5" />
                 </div>
 
-                <div className="space-y-3">
-                  {membersRanking.length === 0 ? (
-                    <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
-                      O ranking está zerado para 2027! Marque presença na <strong>Rota da Ofensiva</strong> (+10 pts) ou publique uma <strong>resenha</strong> (+30 pts).
+                {member ? (
+                  <>
+                    <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                      {member.photoUrl ? (
+                        <img src={member.photoUrl} alt={member.name} className="w-full h-full object-cover" />
+                      ) : (
+                        member.avatar
+                      )}
                     </div>
-                  ) : (
-                    membersRanking.map((m, idx) => (
-                      <div
-                        key={m.id}
-                        className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="w-6 text-center font-bold text-sm text-slate-400">#{idx + 1}</span>
-                          <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden">
-                            {m.photoUrl ? (
-                              <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
-                            ) : (
-                              m.avatar
-                            )}
-                          </div>
-                          <span className="font-semibold text-sm">{m.name}</span>
-                        </div>
-                        <span className="font-bold text-sm text-[#07244b]">{m[rankingMode]} pts</span>
-                      </div>
-                    ))
-                  )}
-                </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-[#07244b] truncate">{member.name}</p>
+                      <p className="text-[11px] text-slate-500 truncate">{slot.label} • {member.handle}</p>
+                    </div>
+                  </>
+                ) : (
+                  <div className="min-w-0">
+                    <p className="font-bold text-sm text-slate-500">{slot.label}</p>
+                    <p className="text-xs text-slate-400 italic">
+                      Por enquanto ninguém ocupou esse lugar ainda.
+                    </p>
+                  </div>
+                )}
               </div>
-            )}
 
+              <span className="font-bold text-sm text-[#07244b] shrink-0">
+                {member ? `${member[rankingMode]} pts` : '—'}
+              </span>
+            </div>
+          );
+        })}
+
+        {/* Do 4º lugar em diante (somente o número) */}
+        {membersRanking.slice(3).map((m, idx) => (
+          <div
+            key={m.id}
+            className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-10 text-center font-bold text-sm text-slate-500 shrink-0">
+                {idx + 4}
+              </span>
+              <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                {m.photoUrl ? (
+                  <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
+                ) : (
+                  m.avatar
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-semibold text-sm text-slate-900 truncate">{m.name}</p>
+                <p className="text-[11px] text-slate-500 truncate">{m.handle}</p>
+              </div>
+            </div>
+            <span className="font-bold text-sm text-[#07244b] shrink-0">
+              {m[rankingMode]} pts
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    {/* BLOCO 3: Como ganhar pontos */}
+    <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
+      <div className="flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
+        <h3 className="font-serif italic font-bold text-xl sm:text-2xl">
+          Como ganhar pontos no ranking
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+              <Flame className="w-4 h-4" /> Rota da Ofensiva
+            </p>
+            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+              +10 pts por dia
+            </span>
+          </div>
+          <p className="text-xs text-white/85 leading-relaxed">
+            Acesse a aba <strong>Rota da Ofensiva</strong>, pesquise seu nome, digite sua senha pessoal e clique no <strong>dia de hoje</strong> (entre 00h00 e 23h59) para registrar sua presença diária na comunidade.
+          </p>
+        </div>
+
+        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+              <BookOpen className="w-4 h-4" /> Resenhas dos Clubes
+            </p>
+            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+              +30 pts por livro
+            </span>
+          </div>
+          <p className="text-xs text-white/85 leading-relaxed">
+            Vá na aba <strong>Comentários & Resenhas</strong>, selecione seu usuário cadastrado, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique sua resenha. Vale <strong>1 resenha por livro</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+            
             {/* ABA PARTICIPANTES (COM "CADASTRE-SE AQUI" + LUPA DE PESQUISA) */}
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...allParticipants].reverse();
