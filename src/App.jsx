@@ -3261,6 +3261,18 @@ export default function App() {
                     <p className="font-bold text-sm text-[#07244b]">Resenhas</p>
                     <p className="text-xs text-slate-500">Livros e opiniões da comunidade</p>
                   </button>
+                  <a
+                    href={INDICATIONS_FORM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setCommunityMenuOpen(false)}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Formulário de Indicações</p>
+                    <p className="text-xs text-slate-500">
+                      Fecha dia 21 e atualiza dia 22 de cada mês
+                    </p>
+                  </a>
                 </div>
               )}
             </div>
@@ -3457,6 +3469,20 @@ export default function App() {
               >
                 Resenhas
               </button>
+              <a
+                href={INDICATIONS_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block w-full text-left py-1"
+              >
+                <p className="font-serif font-bold text-base text-[#07244b]">
+                  Formulário de Indicações
+                </p>
+                <p className="text-xs text-slate-500 font-sans font-normal">
+                  Fecha dia 21 e atualiza dia 22 de cada mês
+                </p>
+              </a>
             </div>
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
