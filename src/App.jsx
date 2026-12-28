@@ -1746,10 +1746,11 @@ const handleUnlockCard = (e) => {
           <strong>Dias passados</strong> são encerrados à meia-noite e não podem ser marcados depois.
         </li>
       </ul>
-      <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+    <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
         <span className="bg-blue-600 text-white px-2.5 py-1 rounded-full">Azul = Marcado</span>
         <span className="bg-[#5ce1e6] text-[#07244b] px-2.5 py-1 rounded-full">Ciano = Hoje (liberado)</span>
-        <span className="bg-white/15 text-white/80 px-2.5 py-1 rounded-full">Cinza = Bloqueado</span>
+        <span className="bg-red-500 text-white px-2.5 py-1 rounded-full">Vermelho = Perdido</span>
+        <span className="bg-white/15 text-white/80 px-2.5 py-1 rounded-full">Cinza = Futuro</span>
       </div>
     </div>
   );
@@ -3715,7 +3716,7 @@ const handleUnlockCard = (e) => {
                         let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
                         if (isChecked) btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
                         else if (status === 'today') btnStyle = 'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold hover:bg-[#49cdd2] cursor-pointer';
-                        else if (status === 'past') btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
+                        else if (status === 'past') btnStyle = 'bg-red-500 text-white border-red-600 cursor-not-allowed';
                         return (
                           <button
                             key={day}
@@ -4905,7 +4906,7 @@ const handleUnlockCard = (e) => {
                           let btnStyle = 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed';
                           if (isChecked) btnStyle = 'bg-blue-600 text-white border-blue-700 shadow-sm cursor-default';
                           else if (status === 'today') btnStyle = 'bg-[#5ce1e6] text-[#07244b] border-[#07244b] font-extrabold hover:bg-[#49cdd2] cursor-pointer';
-                          else if (status === 'past') btnStyle = 'bg-red-50 text-red-300 border-red-100 cursor-not-allowed';
+                          else if (status === 'past') btnStyle = 'bg-red-500 text-white border-red-600 cursor-not-allowed';
                           return (
                             <button
                               key={day}
