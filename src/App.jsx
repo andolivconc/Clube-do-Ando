@@ -3726,32 +3726,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* CAIXA AZUL SABADANDO */}
-          <section className="bg-[#07244b] border-b border-white/10 py-10">
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="space-y-2 max-w-2xl text-center md:text-left">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
-                    <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
-                  </span>
-                  <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
-                    SabadANDO: 12 horas de leitura coletiva
-                  </h2>
-                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                    No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Na Ausência dos Homens</strong>. Venha passar o sábado lendo e conversando com a comunidade!
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('sabadando')}
-                  className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-                >
-                  Ver página do SabadANDO
-                </button>
-              </div>
-            </div>
-          </section>
-
           {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
@@ -4174,6 +4148,32 @@ export default function App() {
             </div>
           </section>
 
+          {/* CAIXA AZUL SABADANDO */}
+<section className="bg-[#07244b] border-b border-white/10 py-10">
+  <div className="max-w-7xl mx-auto px-6">
+    <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="space-y-2 max-w-2xl text-center md:text-left">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
+          <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+        </span>
+        <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
+          SabadANDO: 12 horas de leitura coletiva
+        </h2>
+        <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+          No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Na Ausência dos Homens</strong>. Venha passar o sábado lendo e conversando com a comunidade!
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setActiveTab('sabadando')}
+        className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+      >
+        Ver página do SabadANDO
+      </button>
+    </div>
+  </div>
+</section>
+          
           {/* ROTA DA OFENSIVA (3 MESES + REGRAS COMPLETAS) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
