@@ -583,6 +583,23 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+    {
+    id: 'eliane-sadakane',
+    name: 'Eliane Sadakane',
+    handle: '@eliane_sadakane',
+    password: '0289',
+    platform: 'twitch',
+    photoUrl: '/foto-eliane-sadakane.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Intergaláctico'],
+    joinDate: '23/03/2023',
+    favBook: 'Os Miseráveis',
+    favCharacter: 'Jean Valjean',
+    favGenre: 'Romance de Ficção Histórica',
+    favAuthor: 'Charles Dickens',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
