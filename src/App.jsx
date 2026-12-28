@@ -431,10 +431,10 @@ const PARTICIPANTS = [
     photoUrl: '/foto-larissa-bomfim.jpg',
     mainClub: 'Clube Entre Linhas',
     joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
+    favBook: 'O Que o Sol Faz Com as Flores',
+    favCharacter: 'Hercule Poirot',
+    favGenre: 'Suspense',
+    favAuthor: 'Rupi Kaur',
     stickers: [],
     stamps: [],
   },
@@ -899,7 +899,7 @@ const formatDateKeyBR = (dateKey) => {
 };
 
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'conquistas', 'cronograma', 'rota', 'desencalhando'];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -934,6 +934,8 @@ export default function App() {
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
+  const [activeCatalogBook, setActiveCatalogBook] = useState(null);
+  const [focusedReviewBook, setFocusedReviewBook] = useState('');
   const [selectedCard, setSelectedCard] = useState(null);
   const [cardPasswordTarget, setCardPasswordTarget] = useState(null);
   const [cardPasswordInput, setCardPasswordInput] = useState('');
@@ -1083,9 +1085,70 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
         list.push({ title: b.title, club: 'Estante do Clube' });
       }
     });
+    CLUB_CATALOGS.forEach((cat) => {
+  cat.books.forEach((b) => {
+    if (!seen.has(b.title)) {
+      seen.add(b.title);
+      list.push({ title: b.title, club: cat.clubName });
+    }
+  });
+});
     return list;
   })();
 
+  const findBookMeta = (bookTitle) => {
+  const slideMatch = FEATURED_SLIDES.find((s) => s.bookTitle === bookTitle);
+  let catalogMatch = null;
+  let catalogClub = '';
+
+  for (const cat of CLUB_CATALOGS) {
+    const found = cat.books.find((b) => b.title === bookTitle);
+    if (found) {
+      catalogMatch = found;
+      catalogClub = cat.clubName;
+      break;
+    }
+  }
+
+  const readMatch = readBooks.find((b) => b.title === bookTitle);
+
+  return {
+    title: bookTitle,
+    club: slideMatch?.clubName || catalogClub || 'Clube do Ando',
+    author: slideMatch?.author || catalogMatch?.author || readMatch?.author || '',
+    month: catalogMatch?.month || readMatch?.month || '',
+    cover: slideMatch?.coverSrc || catalogMatch?.cover || readMatch?.coverUrl || '',
+    synopsis: slideMatch?.magazine?.synopsis || slideMatch?.shortDesc || '',
+    warnings: slideMatch?.magazine?.warnings || '',
+    tip: slideMatch?.magazine?.tip || '',
+    slide: slideMatch || null,
+  };
+};
+
+// Agrupa automaticamente todas as resenhas publicadas por livro
+const reviewsByBook = (() => {
+  const map = new Map();
+  posts
+    .filter((p) => p.isReview && p.reviewBook)
+    .forEach((p) => {
+      if (!map.has(p.reviewBook)) {
+        map.set(p.reviewBook, {
+          ...findBookMeta(p.reviewBook),
+          reviews: [],
+        });
+      }
+      map.get(p.reviewBook).reviews.push(p);
+    });
+  return Array.from(map.values());
+})();
+
+const goToBookReviews = (bookTitle) => {
+  setFocusedReviewBook(bookTitle || '');
+  setActiveCatalogBook(null);
+  setActiveTab('resenhas');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+  
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
@@ -1852,35 +1915,162 @@ const handleUnlockCard = (e) => {
       {/* Modal Revista do Livro */}
       {activeMagazine && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4">
+            <button
+              type="button"
+              onClick={() => setActiveMagazine(null)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+              aria-label="Fechar revista do livro"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex flex-col sm:flex-row gap-5 items-start">
+              <div className="w-28 sm:w-32 shrink-0 rounded-xl overflow-hidden shadow-md bg-[#07244b]">
+                {activeMagazine.coverSrc ? (
+                  <img
+                    src={activeMagazine.coverSrc}
+                    alt={activeMagazine.bookTitle}
+                    className="w-full h-44 object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-44 p-3 flex items-end text-white font-serif italic font-bold text-sm">
+                    {activeMagazine.bookTitle}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-1.5 flex-1 min-w-0 pr-6">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full">
+                  {activeMagazine.magazine?.subtitle || activeMagazine.clubName}
+                </span>
+                <h3 className="text-xl font-bold font-serif italic text-[#07244b] leading-snug">
+                  {activeMagazine.bookTitle}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium">
+                  {activeMagazine.author}
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#07244b]">
+                  Sinopse
+                </p>
+                <p>{activeMagazine.magazine?.synopsis || activeMagazine.shortDesc}</p>
+              </div>
+
+              {activeMagazine.magazine?.warnings && (
+                <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+                    Avisos de gatilho / conteúdo
+                  </p>
+                  <p className="text-rose-900">{activeMagazine.magazine.warnings}</p>
+                </div>
+              )}
+
+              {activeMagazine.magazine?.tip && (
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#07244b]">
+                    Dica para o encontro
+                  </p>
+                  <p className="text-slate-800">{activeMagazine.magazine.tip}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const title = activeMagazine.bookTitle;
+                  setActiveMagazine(null);
+                  goToBookReviews(title);
+                }}
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                <MessageSquare className="w-4 h-4" /> Ver Resenhas
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveMagazine(null)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Fechar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Detalhes do Livro do Catálogo */}
+      {activeCatalogBook && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
             <button
-              onClick={() => setActiveMagazine(null)}
+              type="button"
+              onClick={() => setActiveCatalogBook(null)}
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#07244b] bg-[#5ce1e6]/30 px-3 py-1 rounded-full mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> {activeMagazine.magazine.subtitle}
-            </div>
-            <h2 className="text-2xl font-bold font-serif italic text-slate-900">
-              {activeMagazine.bookTitle}
-            </h2>
-            <p className="text-sm text-slate-500 mb-4">{activeMagazine.author}</p>
-            <div className="space-y-3 text-sm text-slate-700 leading-relaxed">
-              <p>{activeMagazine.magazine.synopsis}</p>
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 text-xs">
-                <strong>Avisos de conteúdo:</strong> {activeMagazine.magazine.warnings}
+
+            <div className="flex flex-col sm:flex-row gap-5 items-start">
+              <div className="w-28 sm:w-32 shrink-0 rounded-xl overflow-hidden shadow-md bg-[#07244b]">
+                {activeCatalogBook.cover ? (
+                  <img
+                    src={activeCatalogBook.cover}
+                    alt={activeCatalogBook.title}
+                    className="w-full h-44 object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-44 p-3 flex items-end text-white font-serif italic font-bold text-sm">
+                    {activeCatalogBook.title}
+                  </div>
+                )}
               </div>
-              <div className="bg-slate-50 rounded-xl p-3 text-xs text-slate-600">
-                <strong>Dica para o encontro:</strong> {activeMagazine.magazine.tip}
+
+              <div className="space-y-2 flex-1 min-w-0">
+                <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-2.5 py-0.5 rounded-full">
+                  {activeCatalogBook.club} {activeCatalogBook.month ? `• ${activeCatalogBook.month}` : ''}
+                </span>
+                <h3 className="text-xl font-bold font-serif italic text-[#07244b] leading-snug">
+                  {activeCatalogBook.title}
+                </h3>
+                {activeCatalogBook.author && (
+                  <p className="text-xs text-slate-500 font-medium">{activeCatalogBook.author}</p>
+                )}
+                <p className="text-xs text-slate-700 leading-relaxed pt-1">
+                  {activeCatalogBook.synopsis || 'Confira as resenhas e comentários da comunidade sobre este livro.'}
+                </p>
               </div>
             </div>
-            <button
-              onClick={() => setActiveMagazine(null)}
-              className="mt-5 w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
-            >
-              Fechar revista
-            </button>
+
+            <div className="flex flex-wrap gap-2.5 mt-5">
+              <button
+                type="button"
+                onClick={() => goToBookReviews(activeCatalogBook.title)}
+                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                <MessageSquare className="w-4 h-4" /> Ver Resenhas
+              </button>
+
+              {activeCatalogBook.slide && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const s = activeCatalogBook.slide;
+                    setActiveCatalogBook(null);
+                    setActiveMagazine(s);
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm py-2.5 rounded-full transition"
+                >
+                  <BookOpen className="w-4 h-4" /> Revista do Livro
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -2530,7 +2720,7 @@ const handleUnlockCard = (e) => {
                   setProjectsMenuOpen(false);
                 }}
                 className={`inline-flex items-center gap-1 hover:opacity-75 transition ${
-                  activeTab === 'comunidade' || activeTab === 'participantes'
+                  activeTab === 'comunidade' || activeTab === 'participantes' || activeTab === 'resenhas'
                     ? 'underline underline-offset-8 decoration-2'
                     : ''
                 }`}
@@ -2560,6 +2750,17 @@ const handleUnlockCard = (e) => {
                   >
                     <p className="font-bold text-sm text-[#07244b]">Participantes</p>
                     <p className="text-xs text-slate-500">Membros dos clubes</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setFocusedReviewBook('');
+                      setActiveTab('resenhas');
+                      setCommunityMenuOpen(false);
+                    }}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">Resenhas</p>
+                    <p className="text-xs text-slate-500">Livros e opiniões da comunidade</p>
                   </button>
                 </div>
               )}
@@ -2726,7 +2927,7 @@ const handleUnlockCard = (e) => {
               >
                 Comentários & Resenhas
               </button>
-              <button
+             <button
                 type="button"
                 onClick={() => {
                   setActiveTab('participantes');
@@ -2735,6 +2936,17 @@ const handleUnlockCard = (e) => {
                 className="block w-full text-left font-serif font-bold text-base py-1"
               >
                 Participantes
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFocusedReviewBook('');
+                  setActiveTab('resenhas');
+                  setMobileMenuOpen(false);
+                }}
+                className="block w-full text-left font-serif font-bold text-base py-1"
+              >
+                Resenhas
               </button>
             </div>
 
@@ -2929,6 +3141,15 @@ const handleUnlockCard = (e) => {
                         >
                           <BookOpen className="w-4 h-4" />
                           Revista do Livro
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => goToBookReviews(slide.bookTitle)}
+                          className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/40 font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                        >
+                          <MessageSquare className="w-4 h-4" />
+                          Resenhas
                         </button>
 
                         <a
@@ -3271,15 +3492,20 @@ const handleUnlockCard = (e) => {
 
                   <div className="flex gap-5 overflow-x-auto pb-4 scroll-smooth">
                     {catalog.books.map((book, idx) => (
-                      <div key={`${catalog.id}-${idx}`} className="w-40 sm:w-44 shrink-0 flex flex-col">
+                      <button
+                        key={`${catalog.id}-${idx}`}
+                        type="button"
+                        onClick={() => setActiveCatalogBook(findBookMeta(book.title))}
+                        className="w-40 sm:w-44 shrink-0 flex flex-col text-left group cursor-pointer"
+                      >
                         {book.cover ? (
                           <img
                             src={book.cover}
                             alt={book.title}
-                            className="w-full h-60 object-cover rounded-lg shadow-md"
+                            className="w-full h-60 object-cover rounded-lg shadow-md group-hover:scale-[1.02] transition-transform"
                           />
                         ) : (
-                          <div className="w-full h-60 rounded-lg shadow-md bg-gradient-to-br from-[#07244b] via-blue-900 to-slate-900 text-white p-4 flex flex-col justify-between">
+                          <div className="w-full h-60 rounded-lg shadow-md bg-gradient-to-br from-[#07244b] via-blue-900 to-slate-900 text-white p-4 flex flex-col justify-between group-hover:scale-[1.02] transition-transform">
                             <span className="text-[10px] uppercase tracking-wider text-white/75">
                               {catalog.clubName}
                             </span>
@@ -3292,11 +3518,11 @@ const handleUnlockCard = (e) => {
                           </div>
                         )}
                         <div className="h-1 bg-[#07244b] w-full mt-2 rounded-full" />
-                        <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2">
+                        <p className="font-bold text-xs text-slate-900 mt-2 leading-snug line-clamp-2 group-hover:text-[#07244b]">
                           {book.title}
                         </p>
                         <p className="text-[11px] text-slate-600 mt-0.5">{book.month}</p>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -3728,7 +3954,33 @@ const handleUnlockCard = (e) => {
                               <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
-                        </div>
+                       </div>
+
+                        {post.isReview && post.reviewBook && (() => {
+                          const meta = findBookMeta(post.reviewBook);
+                          return (
+                            <div className="mb-3 flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                              {meta.cover && (
+                                <img
+                                  src={meta.cover}
+                                  alt={post.reviewBook}
+                                  className="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0"
+                                />
+                              )}
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                                  Resenha do livro
+                                </p>
+                                <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
+                                  {post.reviewBook}
+                                </p>
+                                {meta.author && (
+                                  <p className="text-[11px] text-slate-500 truncate">{meta.author}</p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
 
                         {isHidden ? (
                           <div className="bg-slate-100 rounded-2xl p-4 text-center">
@@ -3879,6 +4131,154 @@ const handleUnlockCard = (e) => {
                     );
                   })}
                 </div>
+              </div>
+            )}
+
+            {/* ABA RESENHAS */}
+            {activeTab === 'resenhas' && (
+              <div className="space-y-6">
+                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
+                      <BookOpen className="w-3.5 h-3.5" /> Resenhas da Comunidade
+                    </span>
+                    <h2 className="font-serif italic font-bold text-2xl sm:text-3xl">
+                      Leia as resenhas dos membros da Comunidade do Ando
+                    </h2>
+                    <p className="text-slate-600 text-sm mt-1">
+                      Os livros aparecem aqui automaticamente assim que a primeira resenha é publicada. Deslize os balões para o lado para ler todas!
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('comunidade')}
+                    className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                  >
+                    + Publicar resenha
+                  </button>
+                </div>
+
+                {reviewsByBook.length === 0 ? (
+                  <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
+                    <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
+                    <p className="font-bold text-base text-[#07244b]">
+                      Ainda não há resenhas publicadas.
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Assim que alguém cadastrar uma resenha na aba Comentários & Resenhas, a capa do livro e os balões aparecerão aqui automaticamente!
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {[...reviewsByBook]
+                      .sort((a, b) =>
+                        a.title === focusedReviewBook ? -1 : b.title === focusedReviewBook ? 1 : 0
+                      )
+                      .map((book) => (
+                        <div
+                          key={book.title}
+                          className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 sm:p-6 shadow-xl border-2 ${
+                            focusedReviewBook === book.title ? 'border-[#5ce1e6]' : 'border-transparent'
+                          }`}
+                        >
+                          <div className="flex flex-col md:flex-row gap-5 items-start">
+                            {/* Capa à esquerda */}
+                            <div className="w-36 sm:w-40 shrink-0 mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
+                              <div className="w-36 sm:w-40 h-56 rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br from-[#07244b] to-slate-900 text-white">
+                                {book.cover ? (
+                                  <img
+                                    src={book.cover}
+                                    alt={book.title}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <div className="w-full h-full p-4 flex items-end font-serif italic font-bold text-base">
+                                    {book.title}
+                                  </div>
+                                )}
+                              </div>
+                              <p className="font-serif italic font-bold text-sm text-[#07244b] mt-2.5 leading-snug">
+                                {book.title}
+                              </p>
+                              {book.author && (
+                                <p className="text-[11px] text-slate-500">{book.author}</p>
+                              )}
+                              <span className="mt-1.5 text-[10px] font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">
+                                {book.reviews.length}{' '}
+                                {book.reviews.length === 1 ? 'resenha' : 'resenhas'}
+                              </span>
+                            </div>
+
+                            {/* Balões rolando para o lado */}
+                            <div className="flex-1 min-w-0 w-full">
+                              <div className="flex gap-4 overflow-x-auto pb-3 scroll-smooth">
+                                {book.reviews.map((rev) => {
+                                  const isHidden = rev.spoiler && !revealedSpoilers[rev.id];
+                                  return (
+                                    <div
+                                      key={rev.id}
+                                      className="w-72 sm:w-80 shrink-0 bg-slate-50 border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3"
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2.5 min-w-0">
+                                          <div className="w-9 h-9 rounded-full bg-[#07244b] text-[#5ce1e6] font-bold flex items-center justify-center text-xs overflow-hidden shrink-0">
+                                            {rev.photoUrl ? (
+                                              <img
+                                                src={rev.photoUrl}
+                                                alt={rev.author}
+                                                className="w-full h-full object-cover"
+                                              />
+                                            ) : (
+                                              rev.avatar
+                                            )}
+                                          </div>
+                                          <div className="min-w-0">
+                                            <p className="font-bold text-xs text-[#07244b] truncate">
+                                              {rev.author}
+                                            </p>
+                                            <p className="text-[10px] text-slate-500 truncate">
+                                              {rev.handle} • {formatTimeAgo(rev.createdAt)}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        {rev.spoiler && (
+                                          <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
+                                            Spoiler
+                                          </span>
+                                        )}
+                                      </div>
+
+                                      {isHidden ? (
+                                        <div className="bg-slate-200/70 rounded-2xl p-4 text-center">
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setRevealedSpoilers({
+                                                ...revealedSpoilers,
+                                                [rev.id]: true,
+                                              })
+                                            }
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                                          >
+                                            <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                                          </button>
+                                        </div>
+                                      ) : (
+                                        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
+                                          {rev.content}
+                                        </p>
+                                      )}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                )}
               </div>
             )}
 
