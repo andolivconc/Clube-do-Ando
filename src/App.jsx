@@ -727,7 +727,7 @@ const PARTICIPANTS = [
     password: '9632',
     photoUrl: '/foto-cinthia-borges.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Leituras Nacionais'],,
+    clubs: ['Leituras Nacionais'],
     joinDate: '28/12/2026',
     favBook: 'Noites Brancas',
     favCharacter: 'Raskólnikov',
