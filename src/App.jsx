@@ -1489,6 +1489,7 @@ export default function App() {
         sortKey: dateKey,
         reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
         type: 'streak',
+        meta: { participantId, dateKey },
       });
     });
 
@@ -1506,6 +1507,7 @@ export default function App() {
         sortKey: dateStr,
         reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
         type: 'review',
+        meta: { reviewId: rev.id },
       });
     });
 
@@ -1522,6 +1524,7 @@ export default function App() {
         sortKey: dateStr,
         reason: `Ganhou 25 pontos porque cumpriu o desafio "${item.title}" no Desencalhando a Estante 2027`,
         type: 'desencalhando',
+        meta: { participantId, challengeId: item.challengeId },
       });
     });
 
@@ -1898,6 +1901,33 @@ export default function App() {
           replies: updatedReplies,
         });
         triggerBotAlert('Resposta removida pelo administrador.');
+      } else if (deleteTarget.type === 'point') {
+        const { item } = deleteTarget;
+        if (item.type === 'desencalhando') {
+          const userDoc = desencalhandoDocs.find((d) => d.id === item.meta.participantId);
+          const updatedCompleted = (userDoc?.completed || []).filter(
+            (c) => c.challengeId !== item.meta.challengeId
+          );
+          await updateDoc(doc(db, 'desencalhando', item.meta.participantId), {
+            completed: updatedCompleted,
+          });
+          triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
+        } else if (item.type === 'streak') {
+          const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
+          const updatedDates = (streakDoc?.dates || []).filter(
+            (dt) => dt !== item.meta.dateKey
+          );
+          await updateDoc(doc(db, 'streaks', item.meta.participantId), {
+            dates: updatedDates,
+          });
+          if (activeStreakUser?.id === item.meta.participantId) {
+            setCheckedDates2027(updatedDates);
+          }
+          triggerBotAlert('Presença removida da Rota da Ofensiva (-10 pts).');
+        } else if (item.type === 'review') {
+          await deleteDoc(doc(db, 'comments', item.meta.reviewId));
+          triggerBotAlert('Resenha removida (-30 pts).');
+        }
       }
 
       await signOut(auth);
@@ -2270,7 +2300,7 @@ export default function App() {
 
       {/* Modal Confirmar Exclusão com Senha de Administrador */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleConfirmAdminDelete}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
@@ -2280,16 +2310,30 @@ export default function App() {
             </div>
             <div className="space-y-1 text-center">
               <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
-                {deleteTarget.type === 'post' ? 'Apagar comentário?' : 'Apagar resposta?'}
+                {deleteTarget.type === 'post'
+                  ? 'Apagar comentário?'
+                  : deleteTarget.type === 'reply'
+                  ? 'Apagar resposta?'
+                  : 'Excluir pontuação?'}
               </h3>
               <p className="text-xs text-slate-600">
-                Deseja mesmo excluir esta mensagem de{' '}
-                <strong>
-                  {deleteTarget.type === 'post'
-                    ? deleteTarget.post.author
-                    : deleteTarget.reply.author}
-                </strong>
-                ? Para confirmar, digite a <strong>senha do administrador</strong>.
+                {deleteTarget.type === 'point' ? (
+                  <>
+                    Deseja remover os <strong>+{deleteTarget.item.points} pts</strong> de{' '}
+                    <strong>{deleteTarget.memberName}</strong>? Para confirmar, digite a{' '}
+                    <strong>senha do administrador</strong>.
+                  </>
+                ) : (
+                  <>
+                    Deseja mesmo excluir esta mensagem de{' '}
+                    <strong>
+                      {deleteTarget.type === 'post'
+                        ? deleteTarget.post.author
+                        : deleteTarget.reply.author}
+                    </strong>
+                    ? Para confirmar, digite a <strong>senha do administrador</strong>.
+                  </>
+                )}
               </p>
             </div>
 
@@ -2791,7 +2835,23 @@ export default function App() {
                       >
                         +{item.points}
                       </span>
-                      <p className="text-xs text-slate-700 leading-relaxed">{item.reason}</p>
+                      <p className="text-xs text-slate-700 leading-relaxed flex-1">{item.reason}</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleteTarget({
+                            type: 'point',
+                            item,
+                            memberName: selectedCard.name,
+                          });
+                          setAdminPasswordInput('');
+                          setAdminPasswordError('');
+                        }}
+                        title="Excluir pontuação (Admin)"
+                        className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   ))
                 )}
