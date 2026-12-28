@@ -1675,8 +1675,9 @@ export default function App() {
     }
 
     const currentWeekKey = getCurrentSunSatWeekKey();
-    if (completed.some((c) => c.weekKey === currentWeekKey)) {
-      triggerBotAlert('Você já cumpriu 1 desafio nesta semana (domingo a sábado). Volte no próximo domingo!');
+    const completedThisWeekCount = completed.filter((c) => c.weekKey === currentWeekKey).length;
+    if (completedThisWeekCount >= 2) {
+      triggerBotAlert('Você já cumpriu 2 desafios nesta semana (domingo a sábado). Volte no próximo domingo!');
       return;
     }
 
@@ -4918,7 +4919,7 @@ export default function App() {
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
-                        Cumpra 1 desafio por semana (de <strong>domingo a sábado</strong>) na aba <strong>Desencalhando Estante 2027</strong>.
+                        Cumpra 2 desafios por semana (de <strong>domingo a sábado</strong>) na aba <strong>Desencalhando Estante 2027</strong>.
                       </p>
                     </div>
                   </div>
@@ -5525,7 +5526,8 @@ export default function App() {
                 : null;
               const completedList = Array.isArray(userDoc?.completed) ? userDoc.completed : [];
               const currentWeekKey = getCurrentSunSatWeekKey();
-              const alreadyCompletedThisWeek = completedList.some((c) => c.weekKey === currentWeekKey);
+              const completedThisWeekCount = completedList.filter((c) => c.weekKey === currentWeekKey).length;
+              const alreadyCompletedThisWeek = completedThisWeekCount >= 2;
 
               return (
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
@@ -5538,7 +5540,7 @@ export default function App() {
                         Desencalhando a Estante 2027
                       </h2>
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>1 desafio por semana</strong> (de <strong>domingo a sábado</strong>).
+                        Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>2 desafios por semana</strong> (de <strong>domingo a sábado</strong>).
                       </p>
 
                       {/* Busca + senha */}
@@ -5651,12 +5653,12 @@ export default function App() {
                       </h3>
                       <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
                         <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Mensal e Geral.</li>
-                        <li>Você pode concluir apenas <strong>1 desafio por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
+                        <li>Você pode concluir apenas <strong>2 desafios por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
                         <li>Ao concluir um desafio, ele fica marcado como feito e a trava semanal é ativada até o próximo domingo.</li>
                       </ul>
                       {activeDesencalhandoUser && alreadyCompletedThisWeek && (
                         <div className="bg-amber-500/20 border border-amber-300/50 text-amber-100 rounded-2xl p-3 text-xs font-semibold">
-                          Você já cumpriu seu desafio desta semana (domingo a sábado). Volte no próximo domingo para marcar mais um!
+                          Você já cumpriu seus desafios desta semana (domingo a sábado). Volte no próximo domingo para marcar mais dois desafios!
                         </div>
                       )}
                     </div>
