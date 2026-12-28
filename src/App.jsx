@@ -720,6 +720,22 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'cinthia-borges',
+    name: 'Cinthia Borges',
+    handle: '@existindonomundo',
+    password: '9632',
+    photoUrl: '/foto-cinthia-borges.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Leituras Nacionais'],,
+    joinDate: '28/12/2026',
+    favBook: 'Noites Brancas',
+    favCharacter: 'Raskólnikov',
+    favGenre: 'Ficção',
+    favAuthor: 'Dostoievski',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
