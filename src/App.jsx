@@ -979,6 +979,23 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
+  const getCurrentSatFriRange = () => {
+  const now = new Date();
+  const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
+  const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
+  const start = new Date(now);
+  start.setDate(now.getDate() + diffToSaturday);
+  const end = new Date(start);
+  end.setDate(start.getDate() + 6); // Sexta-feira
+
+  const toISO = (d) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  return { start: toISO(start), end: toISO(end) };
+};
+
+const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
+const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -1113,57 +1130,67 @@ export default function App() {
   })();
 
   const getParticipantPointsDetails = (participantId) => {
-    const streakDoc = streaksDocs.find((d) => d.id === participantId);
-    const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
+  const streakDoc = streaksDocs.find((d) => d.id === participantId);
+  const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
 
-    const userReviews = posts.filter(
-      (p) =>
-        p.isReview &&
-        p.reviewBook &&
-        (p.authorId === participantId ||
-          (p.handle &&
-            allParticipants.find((pt) => pt.id === participantId)?.handle === p.handle))
-    );
+  const userReviews = posts.filter(
+    (p) =>
+      p.isReview &&
+      p.reviewBook &&
+      (p.authorId === participantId ||
+        (p.handle &&
+          allParticipants.find((pt) => pt.id === participantId)?.handle === p.handle))
+  );
 
-    const history = [];
+  const history = [];
 
-    allDates.forEach((dateKey) => {
-      const isThisMonth = dateKey.startsWith(currentMonthKey);
-      history.push({
-        id: `streak-${dateKey}`,
-        points: 10,
-        isThisMonth,
-        sortKey: dateKey,
-        reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
-        type: 'streak',
-      });
+  allDates.forEach((dateKey) => {
+    const isThisMonth = dateKey.startsWith(currentMonthKey);
+    const isInWeek =
+      (!weekStart || dateKey >= weekStart) && (!weekEnd || dateKey <= weekEnd);
+    history.push({
+      id: `streak-${dateKey}`,
+      points: 10,
+      isThisMonth,
+      isInWeek,
+      sortKey: dateKey,
+      reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
+      type: 'streak',
     });
+  });
 
-    userReviews.forEach((rev) => {
-      const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
-      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      history.push({
-        id: `review-${rev.id}`,
-        points: 30,
-        isThisMonth: ym === currentMonthKey,
-        sortKey: dateStr,
-        reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
-        type: 'review',
-      });
+  userReviews.forEach((rev) => {
+    const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const isInWeek =
+      (!weekStart || dateStr >= weekStart) && (!weekEnd || dateStr <= weekEnd);
+    history.push({
+      id: `review-${rev.id}`,
+      points: 30,
+      isThisMonth: ym === currentMonthKey,
+      isInWeek,
+      sortKey: dateStr,
+      reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
+      type: 'review',
     });
+  });
 
-    history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
+  history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
 
-    const total = history.reduce((sum, item) => sum + item.points, 0);
-    const mensal = history
-      .filter((item) => item.isThisMonth)
-      .reduce((sum, item) => sum + item.points, 0);
+  const total = history.reduce((sum, item) => sum + item.points, 0);
+  const mensal = history
+    .filter((item) => item.isThisMonth)
+    .reduce((sum, item) => sum + item.points, 0);
+  const semanal = history
+    .filter((item) => item.isInWeek)
+    .reduce((sum, item) => sum + item.points, 0);
 
-    return { total, mensal, history, allDates };
-  };
+  return { total, mensal, semanal, history, allDates };
+};
 
- const membersRanking = allParticipants.map((p) => {
+const membersRanking = allParticipants
+  .map((p) => {
     const stats = getParticipantPointsDetails(p.id);
     return {
       id: p.id,
@@ -1171,12 +1198,13 @@ export default function App() {
       handle: p.handle,
       avatar: p.name.charAt(0).toUpperCase(),
       photoUrl: p.photoUrl,
+      semanal: stats.semanal,
       mensal: stats.mensal,
       geral: stats.total,
     };
   })
-    .filter((m) => m.geral > 0 || m.mensal > 0)
-    .sort((a, b) => b[rankingMode] - a[rankingMode]);
+  .filter((m) => m[rankingMode] > 0)
+  .sort((a, b) => b[rankingMode] - a[rankingMode]);
 
   const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
@@ -3857,7 +3885,47 @@ const handleUnlockCard = (e) => {
            {/* ABA CONQUISTAS / RANKING */}
 {activeTab === 'conquistas' && (
   <div className="space-y-6">
-    {/* BLOCO 1: Pódio com os 3 presentes (Ouro, Prata e Bronze) */}
+    {/* BLOCO 1: Como ganhar pontos (agora no topo) */}
+    <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
+      <div className="flex items-center gap-2">
+        <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
+        <h3 className="font-serif italic font-bold text-xl sm:text-2xl">
+          Como ganhar pontos no ranking
+        </h3>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+              <Flame className="w-4 h-4" /> Rota da Ofensiva
+            </p>
+            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+              +10 pts por dia
+            </span>
+          </div>
+          <p className="text-xs text-white/85 leading-relaxed">
+            Acesse a aba <strong>Rota da Ofensiva</strong>, pesquise seu nome, digite sua senha pessoal e clique no <strong>dia de hoje</strong> (entre 00h00 e 23h59) para registrar sua presença diária na comunidade.
+          </p>
+        </div>
+
+        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+              <BookOpen className="w-4 h-4" /> Resenhas dos Clubes
+            </p>
+            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+              +30 pts por livro
+            </span>
+          </div>
+          <p className="text-xs text-white/85 leading-relaxed">
+            Vá na aba <strong>Comentários & Resenhas</strong>, selecione seu usuário cadastrado, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique sua resenha. Vale <strong>1 resenha por livro</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    {/* BLOCO 2: Pódio com os 3 presentes (Ouro, Prata e Bronze) */}
     <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
       <div className="text-center space-y-1">
         <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
@@ -3911,12 +3979,12 @@ const handleUnlockCard = (e) => {
       </div>
     </div>
 
-    {/* BLOCO 2: Acompanhe o ranking da comunidade do ano */}
+    {/* BLOCO 3: Acompanhe o ranking da comunidade */}
     <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
-            Acompanhe o ranking da comunidade do ano
+            Acompanhe o ranking da Comunidade do Ando
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             Classificação atualizada em tempo real com todos os membros pontuados.
@@ -3925,6 +3993,16 @@ const handleUnlockCard = (e) => {
 
         <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
           <button
+            type="button"
+            onClick={() => setRankingMode('semanal')}
+            className={`px-3 py-1 rounded-full transition ${
+              rankingMode === 'semanal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+            }`}
+          >
+            Semanal
+          </button>
+          <button
+            type="button"
             onClick={() => setRankingMode('mensal')}
             className={`px-3 py-1 rounded-full transition ${
               rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
@@ -3933,6 +4011,7 @@ const handleUnlockCard = (e) => {
             Mensal
           </button>
           <button
+            type="button"
             onClick={() => setRankingMode('geral')}
             className={`px-3 py-1 rounded-full transition ${
               rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
@@ -3942,6 +4021,54 @@ const handleUnlockCard = (e) => {
           </button>
         </div>
       </div>
+
+      {/* Filtro de datas (aparece ao clicar em Semanal) */}
+      {rankingMode === 'semanal' && (
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                De (Sábado)
+              </label>
+              <input
+                type="date"
+                value={weekStart}
+                onChange={(e) => setWeekStart(e.target.value)}
+                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                Até (Sexta)
+              </label>
+              <input
+                type="date"
+                value={weekEnd}
+                onChange={(e) => setWeekEnd(e.target.value)}
+                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:items-end gap-1">
+            <span className="text-[11px] text-slate-500">
+              Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
+              <strong>{formatDateKeyBR(weekEnd)}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                const range = getCurrentSatFriRange();
+                setWeekStart(range.start);
+                setWeekEnd(range.end);
+              }}
+              className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+            >
+              Voltar para a semana atual (sáb–sex)
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Pódio 1º, 2º e 3º (sempre visíveis, mesmo vazios) */}
       <div className="space-y-3">
@@ -4037,46 +4164,6 @@ const handleUnlockCard = (e) => {
             </span>
           </div>
         ))}
-      </div>
-    </div>
-
-    {/* BLOCO 3: Como ganhar pontos */}
-    <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
-      <div className="flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
-        <h3 className="font-serif italic font-bold text-xl sm:text-2xl">
-          Como ganhar pontos no ranking
-        </h3>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
-              <Flame className="w-4 h-4" /> Rota da Ofensiva
-            </p>
-            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-              +10 pts por dia
-            </span>
-          </div>
-          <p className="text-xs text-white/85 leading-relaxed">
-            Acesse a aba <strong>Rota da Ofensiva</strong>, pesquise seu nome, digite sua senha pessoal e clique no <strong>dia de hoje</strong> (entre 00h00 e 23h59) para registrar sua presença diária na comunidade.
-          </p>
-        </div>
-
-        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
-              <BookOpen className="w-4 h-4" /> Resenhas dos Clubes
-            </p>
-            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-              +30 pts por livro
-            </span>
-          </div>
-          <p className="text-xs text-white/85 leading-relaxed">
-            Vá na aba <strong>Comentários & Resenhas</strong>, selecione seu usuário cadastrado, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique sua resenha. Vale <strong>1 resenha por livro</strong>.
-          </p>
-        </div>
       </div>
     </div>
   </div>
