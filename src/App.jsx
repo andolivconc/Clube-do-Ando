@@ -616,6 +616,22 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'nath-gomes',
+    name: 'Nathália Gomes',
+    handle: '@leiturasdanath',
+    password: '0277',
+    photoUrl: '/foto-nath-gomes.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando'],
+    joinDate: '27/12/2026',
+    favBook: 'A Maldição do Titã',
+    favCharacter: 'Percy Jackson',
+    favGenre: 'Romance',
+    favAuthor: 'Rick Riordan',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
