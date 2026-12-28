@@ -1294,13 +1294,22 @@ export default function App() {
 
   const slide = FEATURED_SLIDES[currentSlide];
 
-  const handlePrevSlide = () => {
+ const handlePrevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1));
   };
 
   const handleNextSlide = () => {
     setCurrentSlide((prev) => (prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1));
   };
+
+  // Troca automática do carrossel a cada 5 segundos
+  useEffect(() => {
+    if (activeTab !== 'inicio') return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % FEATURED_SLIDES.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [activeTab, currentSlide]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -3633,7 +3642,13 @@ export default function App() {
               </div>
 
               <div className="relative">
-                <div className="bg-[#07244b]/60 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
+                <div className="relative overflow-hidden bg-[#07244b]/60 border border-white/15 backdrop-blur-sm rounded-[32px] p-6 sm:p-10 shadow-2xl">
+                  <style>{`
+                    @keyframes slideProgress {
+                      from { width: 0%; }
+                      to { width: 100%; }
+                    }
+                  `}</style>
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
                     <div className="md:col-span-5 flex justify-center">
                       <div className="w-56 sm:w-64 h-80 sm:h-96 rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20">
@@ -3734,8 +3749,17 @@ export default function App() {
                           {slide.isCatarse ? <Heart className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
                           {slide.instagramLabel}
                         </a>
-                      </div>
                     </div>
+                    </div>
+                  </div>
+
+                  {/* Barra de progresso de 5 segundos */}
+                  <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10">
+                    <div
+                      key={currentSlide}
+                      className="h-full bg-[#5ce1e6]"
+                      style={{ animation: 'slideProgress 5s linear forwards' }}
+                    />
                   </div>
                 </div>
 
