@@ -40,12 +40,99 @@ import {
   Lock,
   LogOut,
   History,
+  CheckCircle2,
 } from 'lucide-react';
 
 // TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
 const ADMIN_EMAIL = 'andolivconc@gmail.com';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
+const INDICATIONS_FORM_URL = 'https://forms.gle/PsQY2XNLGZgkV3fT8';
+const MARATONA_ECOS_URL = 'https://maratona.social/lc/ecoando-na-floresta-7304c';
+const MARATONA_QUARTO622_URL = 'https://maratona.social/lc/enigmadoando';
+
+const DESENCALHANDO_CATEGORIES = [
+  {
+    id: 'esquecidos-adiados',
+    title: 'Livros Esquecidos / Adiados',
+    challenges: [
+      { id: 1, label: 'DESAFIO 1', text: 'O mais antigo da estante' },
+      { id: 2, label: 'DESAFIO 2', text: 'O que comprou e nunca abriu' },
+      { id: 3, label: 'DESAFIO 3', text: 'O que começou e abandonou' },
+      { id: 4, label: 'DESAFIO 4', text: 'O que está a +5 anos na estante' },
+      { id: 5, label: 'DESAFIO 5', text: 'O que sempre diz "um dia eu leio"' },
+      { id: 6, label: 'DESAFIO 6', text: 'O esquecido no fundo da estante' },
+      { id: 7, label: 'DESAFIO 7', text: 'O que não lembra por que comprou' },
+      { id: 8, label: 'DESAFIO 8', text: 'O que já pensou em doar sem ler' },
+      { id: 9, label: 'DESAFIO 9', text: 'O parado desde a última arrumação' },
+      { id: 10, label: 'DESAFIO 10', text: 'O que você evita conscientemente' },
+    ],
+  },
+  {
+    id: 'tempo-parado',
+    title: 'Tempo Parado na Estante',
+    challenges: [
+      { id: 11, label: 'DESAFIO 1', text: 'O amarelado pelo tempo' },
+      { id: 12, label: 'DESAFIO 2', text: 'O que já mudou de estante ou casa' },
+      { id: 13, label: 'DESAFIO 3', text: 'O sobrevivente de várias limpezas' },
+      { id: 14, label: 'DESAFIO 4', text: 'O que mudou de prateleira +1 vez' },
+      { id: 15, label: 'DESAFIO 5', text: 'O guardado em caixa ou pilha' },
+      { id: 16, label: 'DESAFIO 6', text: 'O esquecido atrás de outros' },
+      { id: 17, label: 'DESAFIO 7', text: 'O comprado para "o futuro"' },
+      { id: 18, label: 'DESAFIO 8', text: 'O fora da lista de prioridades' },
+      { id: 19, label: 'DESAFIO 9', text: 'O que não indicaria (não leu)' },
+      { id: 20, label: 'DESAFIO 10', text: 'O que virou apenas decoração' },
+    ],
+  },
+  {
+    id: 'compras-presentes',
+    title: 'Compras, Presentes e Impulsos',
+    challenges: [
+      { id: 21, label: 'DESAFIO 1', text: 'O comprado por impulso' },
+      { id: 22, label: 'DESAFIO 2', text: 'O comprado em promoção' },
+      { id: 23, label: 'DESAFIO 3', text: 'O ganhado de presente' },
+      { id: 24, label: 'DESAFIO 4', text: 'O comprado por indicação' },
+      { id: 25, label: 'DESAFIO 5', text: 'O comprado por causa da capa' },
+      { id: 26, label: 'DESAFIO 6', text: 'O comprado por causa do título' },
+      { id: 27, label: 'DESAFIO 7', text: 'O comprado por causa do autor' },
+      { id: 28, label: 'DESAFIO 8', text: 'O comprado por hype ou moda' },
+      { id: 29, label: 'DESAFIO 9', text: 'O comprado em fase da vida' },
+      { id: 30, label: 'DESAFIO 10', text: 'O comprado com outros e nunca chegou nele' },
+    ],
+  },
+  {
+    id: 'tamanho-formato-medo',
+    title: 'Tamanho, Formato e Medo',
+    challenges: [
+      { id: 31, label: 'DESAFIO 1', text: 'O mais grosso da estante' },
+      { id: 32, label: 'DESAFIO 2', text: 'O grande sempre adiado por tamanho' },
+      { id: 33, label: 'DESAFIO 3', text: 'O mais fino da estante' },
+      { id: 34, label: 'DESAFIO 4', text: 'O curto ignorado por "não é agora"' },
+      { id: 35, label: 'DESAFIO 5', text: 'O que intimida por letras pequenas' },
+      { id: 36, label: 'DESAFIO 6', text: 'O da linguagem difícil' },
+      { id: 37, label: 'DESAFIO 7', text: 'O que exige muita atenção' },
+      { id: 38, label: 'DESAFIO 8', text: 'O que não é para o seu momento' },
+      { id: 39, label: 'DESAFIO 9', text: 'O que você teme não entender' },
+      { id: 40, label: 'DESAFIO 10', text: 'O que você acha que vai demorar' },
+    ],
+  },
+  {
+    id: 'expectativa-preconceito',
+    title: 'Expectativa, Preconceito e Autoengano',
+    challenges: [
+      { id: 41, label: 'DESAFIO 1', text: 'O que você acha que não vai gostar' },
+      { id: 42, label: 'DESAFIO 2', text: 'O que você subestima' },
+      { id: 43, label: 'DESAFIO 3', text: 'O que você comprou por obrigação' },
+      { id: 44, label: 'DESAFIO 4', text: 'O que você associa a um tempo difícil' },
+      { id: 45, label: 'DESAFIO 5', text: 'O que você sente culpa de não ter lido' },
+      { id: 46, label: 'DESAFIO 6', text: 'O sempre passado na frente de outro' },
+      { id: 47, label: 'DESAFIO 7', text: 'O adiado sem motivo claro' },
+      { id: 48, label: 'DESAFIO 8', text: 'O que já tentou começar +1 vez' },
+      { id: 49, label: 'DESAFIO 9', text: 'O deixado para quando tivesse mais tempo' },
+      { id: 50, label: 'DESAFIO 10', text: 'O que acha que não combina mais com você' },
+    ],
+  },
+];
 
 const CLUBS_DROPDOWN = [
   {
@@ -98,6 +185,7 @@ const FEATURED_SLIDES = [
     highlights: ['Virtual • Google Meet', 'Encontros Mensais', 'Gratuito'],
     instagramLabel: 'Seguir @clubedoando',
     instagramUrl: 'https://www.instagram.com/clubedoando/',
+    maratonaUrl: MARATONA_ECOS_URL,
     isCatarse: false,
     magazine: {
       subtitle: 'Revista do Livro • Clube do Ando',
@@ -170,6 +258,7 @@ const FEATURED_SLIDES = [
     highlights: ['Virtual • Google Meet', 'Encontros Trimestrais', 'Via Catarse'],
     instagramLabel: 'Apoiar no Catarse',
     instagramUrl: 'https://www.catarse.com.br/andolivconc',
+    maratonaUrl: MARATONA_QUARTO622_URL,
     isCatarse: true,
     magazine: {
       subtitle: 'Revista do Livro • Clube Intergaláctico',
@@ -1046,8 +1135,17 @@ const formatDateKeyBR = (dateKey) => {
   return `${Number(d)} de ${mName} de ${y}`;
 };
 
+// Retorna a chave da semana atual (Domingo a Sábado) para a trava do Desencalhando Estante 2027
+const getCurrentSunSatWeekKey = () => {
+  const now = new Date();
+  const day = now.getDay(); // 0 = Domingo, 6 = Sábado
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - day);
+  return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
+};
+
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando'];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -1055,14 +1153,14 @@ export default function App() {
   });
 
   const scrollToSection = (sectionId) => {
-  setActiveTab('inicio');
-  setTimeout(() => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, 80);
-};
+    setActiveTab('inicio');
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+  };
   
   useEffect(() => {
     if (activeTab === 'inicio') {
@@ -1102,6 +1200,15 @@ export default function App() {
   const [activeStreakUser, setActiveStreakUser] = useState(null);
   const [checkedDates2027, setCheckedDates2027] = useState([]);
 
+  // Desencalhando a Estante 2027
+  const [desencalhandoSearch, setDesencalhandoSearch] = useState('');
+  const [desencalhandoDropdownOpen, setDesencalhandoDropdownOpen] = useState(false);
+  const [pendingDesencalhandoUser, setPendingDesencalhandoUser] = useState(null);
+  const [desencalhandoPassInput, setDesencalhandoPassInput] = useState('');
+  const [desencalhandoPassError, setDesencalhandoPassError] = useState('');
+  const [activeDesencalhandoUser, setActiveDesencalhandoUser] = useState(null);
+  const [desencalhandoDocs, setDesencalhandoDocs] = useState([]);
+
   // Exclusão com senha de Administrador (comentários e respostas)
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
@@ -1130,22 +1237,22 @@ export default function App() {
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
   const getCurrentSatFriRange = () => {
-  const now = new Date();
-  const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
-  const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
-  const start = new Date(now);
-  start.setDate(now.getDate() + diffToSaturday);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6); // Sexta-feira
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
+    const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
+    const start = new Date(now);
+    start.setDate(now.getDate() + diffToSaturday);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6); // Sexta-feira
 
-  const toISO = (d) =>
-    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const toISO = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  return { start: toISO(start), end: toISO(end) };
-};
+    return { start: toISO(start), end: toISO(end) };
+  };
 
-const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
-const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
+  const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
+  const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -1234,68 +1341,68 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
       }
     });
     CLUB_CATALOGS.forEach((cat) => {
-  cat.books.forEach((b) => {
-    if (!seen.has(b.title)) {
-      seen.add(b.title);
-      list.push({ title: b.title, club: cat.clubName });
-    }
-  });
-});
+      cat.books.forEach((b) => {
+        if (!seen.has(b.title)) {
+          seen.add(b.title);
+          list.push({ title: b.title, club: cat.clubName });
+        }
+      });
+    });
     return list;
   })();
 
   const findBookMeta = (bookTitle) => {
-  const slideMatch = FEATURED_SLIDES.find((s) => s.bookTitle === bookTitle);
-  let catalogMatch = null;
-  let catalogClub = '';
+    const slideMatch = FEATURED_SLIDES.find((s) => s.bookTitle === bookTitle);
+    let catalogMatch = null;
+    let catalogClub = '';
 
-  for (const cat of CLUB_CATALOGS) {
-    const found = cat.books.find((b) => b.title === bookTitle);
-    if (found) {
-      catalogMatch = found;
-      catalogClub = cat.clubName;
-      break;
-    }
-  }
-
-  const readMatch = readBooks.find((b) => b.title === bookTitle);
-
-  return {
-    title: bookTitle,
-    club: slideMatch?.clubName || catalogClub || 'Clube do Ando',
-    author: slideMatch?.author || catalogMatch?.author || readMatch?.author || '',
-    month: catalogMatch?.month || readMatch?.month || '',
-    cover: slideMatch?.coverSrc || catalogMatch?.cover || readMatch?.coverUrl || '',
-    synopsis: slideMatch?.magazine?.synopsis || slideMatch?.shortDesc || '',
-    warnings: slideMatch?.magazine?.warnings || '',
-    tip: slideMatch?.magazine?.tip || '',
-    slide: slideMatch || null,
-  };
-};
-
-// Agrupa automaticamente todas as resenhas publicadas por livro
-const reviewsByBook = (() => {
-  const map = new Map();
-  posts
-    .filter((p) => p.isReview && p.reviewBook)
-    .forEach((p) => {
-      if (!map.has(p.reviewBook)) {
-        map.set(p.reviewBook, {
-          ...findBookMeta(p.reviewBook),
-          reviews: [],
-        });
+    for (const cat of CLUB_CATALOGS) {
+      const found = cat.books.find((b) => b.title === bookTitle);
+      if (found) {
+        catalogMatch = found;
+        catalogClub = cat.clubName;
+        break;
       }
-      map.get(p.reviewBook).reviews.push(p);
-    });
-  return Array.from(map.values());
-})();
+    }
 
-const goToBookReviews = (bookTitle) => {
-  setFocusedReviewBook(bookTitle || '');
-  setActiveCatalogBook(null);
-  setActiveTab('resenhas');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-};
+    const readMatch = readBooks.find((b) => b.title === bookTitle);
+
+    return {
+      title: bookTitle,
+      club: slideMatch?.clubName || catalogClub || 'Clube do Ando',
+      author: slideMatch?.author || catalogMatch?.author || readMatch?.author || '',
+      month: catalogMatch?.month || readMatch?.month || '',
+      cover: slideMatch?.coverSrc || catalogMatch?.cover || readMatch?.coverUrl || '',
+      synopsis: slideMatch?.magazine?.synopsis || slideMatch?.shortDesc || '',
+      warnings: slideMatch?.magazine?.warnings || '',
+      tip: slideMatch?.magazine?.tip || '',
+      slide: slideMatch || null,
+    };
+  };
+
+  // Agrupa automaticamente todas as resenhas publicadas por livro
+  const reviewsByBook = (() => {
+    const map = new Map();
+    posts
+      .filter((p) => p.isReview && p.reviewBook)
+      .forEach((p) => {
+        if (!map.has(p.reviewBook)) {
+          map.set(p.reviewBook, {
+            ...findBookMeta(p.reviewBook),
+            reviews: [],
+          });
+        }
+        map.get(p.reviewBook).reviews.push(p);
+      });
+    return Array.from(map.values());
+  })();
+
+  const goToBookReviews = (bookTitle) => {
+    setFocusedReviewBook(bookTitle || '');
+    setActiveCatalogBook(null);
+    setActiveTab('resenhas');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
@@ -1322,6 +1429,18 @@ const goToBookReviews = (bookTitle) => {
   }, []);
 
   useEffect(() => {
+    const q = query(collection(db, 'desencalhando'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setDesencalhandoDocs(rows);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
     const q = query(collection(db, 'participants'));
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const rows = snapshot.docs.map((docItem) => ({
@@ -1341,81 +1460,100 @@ const goToBookReviews = (bookTitle) => {
   })();
 
   const getParticipantPointsDetails = (participantId) => {
-  const streakDoc = streaksDocs.find((d) => d.id === participantId);
-  const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
+    const streakDoc = streaksDocs.find((d) => d.id === participantId);
+    const allDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
 
-  const userReviews = posts.filter(
-    (p) =>
-      p.isReview &&
-      p.reviewBook &&
-      (p.authorId === participantId ||
-        (p.handle &&
-          allParticipants.find((pt) => pt.id === participantId)?.handle === p.handle))
-  );
+    const desencDoc = desencalhandoDocs.find((d) => d.id === participantId);
+    const desencItems = Array.isArray(desencDoc?.completed) ? desencDoc.completed : [];
 
-  const history = [];
+    const userReviews = posts.filter(
+      (p) =>
+        p.isReview &&
+        p.reviewBook &&
+        (p.authorId === participantId ||
+          (p.handle &&
+            allParticipants.find((pt) => pt.id === participantId)?.handle === p.handle))
+    );
 
-  allDates.forEach((dateKey) => {
-    const isThisMonth = dateKey.startsWith(currentMonthKey);
-    const isInWeek =
-      (!weekStart || dateKey >= weekStart) && (!weekEnd || dateKey <= weekEnd);
-    history.push({
-      id: `streak-${dateKey}`,
-      points: 10,
-      isThisMonth,
-      isInWeek,
-      sortKey: dateKey,
-      reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
-      type: 'streak',
+    const history = [];
+
+    allDates.forEach((dateKey) => {
+      const isThisMonth = dateKey.startsWith(currentMonthKey);
+      const isInWeek =
+        (!weekStart || dateKey >= weekStart) && (!weekEnd || dateKey <= weekEnd);
+      history.push({
+        id: `streak-${dateKey}`,
+        points: 10,
+        isThisMonth,
+        isInWeek,
+        sortKey: dateKey,
+        reason: `Ganhou 10 pontos porque se cadastrou na Rota da Ofensiva do dia ${formatDateKeyBR(dateKey)}`,
+        type: 'streak',
+      });
     });
-  });
 
-  userReviews.forEach((rev) => {
-    const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
-    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const isInWeek =
-      (!weekStart || dateStr >= weekStart) && (!weekEnd || dateStr <= weekEnd);
-    history.push({
-      id: `review-${rev.id}`,
-      points: 30,
-      isThisMonth: ym === currentMonthKey,
-      isInWeek,
-      sortKey: dateStr,
-      reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
-      type: 'review',
+    userReviews.forEach((rev) => {
+      const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const isInWeek =
+        (!weekStart || dateStr >= weekStart) && (!weekEnd || dateStr <= weekEnd);
+      history.push({
+        id: `review-${rev.id}`,
+        points: 30,
+        isThisMonth: ym === currentMonthKey,
+        isInWeek,
+        sortKey: dateStr,
+        reason: `Ganhou 30 pontos porque fez uma resenha do livro "${rev.reviewBook}"${rev.reviewClub ? ` (${rev.reviewClub})` : ''}`,
+        type: 'review',
+      });
     });
-  });
 
-  history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
+    desencItems.forEach((item) => {
+      const dateStr = item.date || '';
+      const isThisMonth = dateStr.startsWith(currentMonthKey);
+      const isInWeek =
+        (!weekStart || dateStr >= weekStart) && (!weekEnd || dateStr <= weekEnd);
+      history.push({
+        id: `desenc-${item.challengeId}`,
+        points: 25,
+        isThisMonth,
+        isInWeek,
+        sortKey: dateStr,
+        reason: `Ganhou 25 pontos porque cumpriu o desafio "${item.title}" no Desencalhando a Estante 2027`,
+        type: 'desencalhando',
+      });
+    });
 
-  const total = history.reduce((sum, item) => sum + item.points, 0);
-  const mensal = history
-    .filter((item) => item.isThisMonth)
-    .reduce((sum, item) => sum + item.points, 0);
-  const semanal = history
-    .filter((item) => item.isInWeek)
-    .reduce((sum, item) => sum + item.points, 0);
+    history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
 
-  return { total, mensal, semanal, history, allDates };
-};
+    const total = history.reduce((sum, item) => sum + item.points, 0);
+    const mensal = history
+      .filter((item) => item.isThisMonth)
+      .reduce((sum, item) => sum + item.points, 0);
+    const semanal = history
+      .filter((item) => item.isInWeek)
+      .reduce((sum, item) => sum + item.points, 0);
 
-const membersRanking = allParticipants
-  .map((p) => {
-    const stats = getParticipantPointsDetails(p.id);
-    return {
-      id: p.id,
-      name: p.name,
-      handle: p.handle,
-      avatar: p.name.charAt(0).toUpperCase(),
-      photoUrl: p.photoUrl,
-      semanal: stats.semanal,
-      mensal: stats.mensal,
-      geral: stats.total,
-    };
-  })
-  .filter((m) => m[rankingMode] > 0)
-  .sort((a, b) => b[rankingMode] - a[rankingMode]);
+    return { total, mensal, semanal, history, allDates };
+  };
+
+  const membersRanking = allParticipants
+    .map((p) => {
+      const stats = getParticipantPointsDetails(p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        handle: p.handle,
+        avatar: p.name.charAt(0).toUpperCase(),
+        photoUrl: p.photoUrl,
+        semanal: stats.semanal,
+        mensal: stats.mensal,
+        geral: stats.total,
+      };
+    })
+    .filter((m) => m[rankingMode] > 0)
+    .sort((a, b) => b[rankingMode] - a[rankingMode]);
 
   const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
@@ -1456,7 +1594,7 @@ const membersRanking = allParticipants
   const filterMembers = (search) => {
     const term = search.trim().toLowerCase();
     if (!term) return [];
-   return allParticipants.filter(
+    return allParticipants.filter(
       (p) =>
         p.name.toLowerCase().includes(term) ||
         p.handle.toLowerCase().includes(term)
@@ -1464,6 +1602,7 @@ const membersRanking = allParticipants
   };
 
   const filteredStreakParticipants = filterMembers(streakSearch);
+  const filteredDesencalhandoParticipants = filterMembers(desencalhandoSearch);
   const filteredCommentParticipants = filterMembers(commentMemberSearch);
   const filteredReplyParticipants = filterMembers(replyMemberSearch);
 
@@ -1503,26 +1642,88 @@ const membersRanking = allParticipants
     triggerBotAlert('Sessão encerrada. Pesquise outro participante para acessar.');
   };
 
+  const handleUnlockDesencalhando = (e) => {
+    e.preventDefault();
+    if (!pendingDesencalhandoUser) return;
+    if (desencalhandoPassInput !== String(pendingDesencalhandoUser.password || '')) {
+      setDesencalhandoPassError('Senha incorreta. Tente novamente.');
+      return;
+    }
+    setActiveDesencalhandoUser(pendingDesencalhandoUser);
+    setPendingDesencalhandoUser(null);
+    setDesencalhandoPassInput('');
+    setDesencalhandoPassError('');
+    setDesencalhandoSearch('');
+    setDesencalhandoDropdownOpen(false);
+    triggerBotAlert(`Bem-vindo(a), ${pendingDesencalhandoUser.name}! Seus desafios do Desencalhando a Estante foram desbloqueados.`);
+  };
+
+  const handleCompleteDesencalhandoChallenge = async (challenge) => {
+    if (!activeDesencalhandoUser) {
+      triggerBotAlert('Pesquise seu nome e digite sua senha para marcar um desafio!');
+      return;
+    }
+    const userDoc = desencalhandoDocs.find((d) => d.id === activeDesencalhandoUser.id);
+    const completed = Array.isArray(userDoc?.completed) ? userDoc.completed : [];
+
+    if (completed.some((c) => c.challengeId === challenge.id)) {
+      triggerBotAlert('Você já cumpriu este desafio!');
+      return;
+    }
+
+    const currentWeekKey = getCurrentSunSatWeekKey();
+    if (completed.some((c) => c.weekKey === currentWeekKey)) {
+      triggerBotAlert('Você já cumpriu 1 desafio nesta semana (domingo a sábado). Volte no próximo domingo!');
+      return;
+    }
+
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const entry = {
+      challengeId: challenge.id,
+      title: challenge.text,
+      date: todayStr,
+      weekKey: currentWeekKey,
+    };
+
+    try {
+      await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
+        handle: activeDesencalhandoUser.handle,
+        name: activeDesencalhandoUser.name,
+        completed: arrayUnion(entry),
+      }).catch(async () => {
+        await setDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
+          handle: activeDesencalhandoUser.handle,
+          name: activeDesencalhandoUser.name,
+          completed: [entry],
+        });
+      });
+      triggerBotAlert(`Desafio "${challenge.text}" concluído! +25 pontos no ranking!`);
+    } catch {
+      triggerBotAlert('Erro ao salvar o desafio. Tente novamente.');
+    }
+  };
+
   const handleRequestCardAccess = (participant) => {
-  setCardPasswordTarget(participant);
-  setCardPasswordInput('');
-  setCardPasswordError('');
-};
+    setCardPasswordTarget(participant);
+    setCardPasswordInput('');
+    setCardPasswordError('');
+  };
 
-const handleUnlockCard = (e) => {
-  e.preventDefault();
-  if (!cardPasswordTarget) return;
+  const handleUnlockCard = (e) => {
+    e.preventDefault();
+    if (!cardPasswordTarget) return;
 
-  if (cardPasswordInput !== String(cardPasswordTarget.password || '')) {
-    setCardPasswordError('Senha incorreta. Digite a senha do dono desta carteirinha.');
-    return;
-  }
+    if (cardPasswordInput !== String(cardPasswordTarget.password || '')) {
+      setCardPasswordError('Senha incorreta. Digite a senha do dono desta carteirinha.');
+      return;
+    }
 
-  setSelectedCard(cardPasswordTarget);
-  setCardPasswordTarget(null);
-  setCardPasswordInput('');
-  setCardPasswordError('');
-};
+    setSelectedCard(cardPasswordTarget);
+    setCardPasswordTarget(null);
+    setCardPasswordInput('');
+    setCardPasswordError('');
+  };
   
   const handleMarkStreakDay = async (monthIndex, day) => {
     if (!activeStreakUser) {
@@ -1637,7 +1838,7 @@ const handleUnlockCard = (e) => {
       triggerBotAlert(
         isBookReview
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
-          : 'Seu comentário foi publicado na comunidade!'
+          : 'Seu comentário foi publicado no Mural de Conversas!'
       );
     } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
@@ -1680,86 +1881,87 @@ const handleUnlockCard = (e) => {
   };
 
   const handleConfirmAdminDelete = async (e) => {
-  e.preventDefault();
-  if (!deleteTarget) return;
+    e.preventDefault();
+    if (!deleteTarget) return;
 
-  try {
-    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
 
-    if (deleteTarget.type === 'post') {
-      await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
-      triggerBotAlert('Comentário/resenha removido pelo administrador.');
-    } else if (deleteTarget.type === 'reply') {
-      const updatedReplies = (deleteTarget.post.replies || []).filter(
-        (r) => r.id !== deleteTarget.reply.id
-      );
-      await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
-        replies: updatedReplies,
-      });
-      triggerBotAlert('Resposta removida pelo administrador.');
+      if (deleteTarget.type === 'post') {
+        await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
+        triggerBotAlert('Comentário/resenha removido pelo administrador.');
+      } else if (deleteTarget.type === 'reply') {
+        const updatedReplies = (deleteTarget.post.replies || []).filter(
+          (r) => r.id !== deleteTarget.reply.id
+        );
+        await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
+          replies: updatedReplies,
+        });
+        triggerBotAlert('Resposta removida pelo administrador.');
+      }
+
+      await signOut(auth);
+      setDeleteTarget(null);
+      setAdminPasswordInput('');
+      setAdminPasswordError('');
+    } catch {
+      setAdminPasswordError('Senha de administrador incorreta.');
+    }
+  };
+
+  const handleAddMember = async (e) => {
+    e.preventDefault();
+    if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
+      setMemberAdminError('Preencha pelo menos Nome, @ e Senha do participante.');
+      return;
     }
 
-    await signOut(auth);
-    setDeleteTarget(null);
-    setAdminPasswordInput('');
-    setAdminPasswordError('');
-  } catch {
-    setAdminPasswordError('Senha de administrador incorreta.');
-  }
-};
-  const handleAddMember = async (e) => {
-  e.preventDefault();
-  if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
-    setMemberAdminError('Preencha pelo menos Nome, @ e Senha do participante.');
-    return;
-  }
+    const cleanHandle = newMember.handle.trim().startsWith('@')
+      ? newMember.handle.trim()
+      : `@${newMember.handle.trim()}`;
 
-  const cleanHandle = newMember.handle.trim().startsWith('@')
-    ? newMember.handle.trim()
-    : `@${newMember.handle.trim()}`;
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-  try {
-    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+      await addDoc(collection(db, 'participants'), {
+        name: newMember.name.trim(),
+        handle: cleanHandle,
+        password: newMember.password.trim(),
+        platform: newMember.platform,
+        photoUrl: newMember.photoUrl.trim(),
+        mainClub: newMember.mainClub,
+        clubs: [],
+        joinDate: newMember.joinDate.trim() || 'jan/2027',
+        favBook: newMember.favBook.trim() || 'A preencher',
+        favCharacter: newMember.favCharacter.trim() || 'A preencher',
+        favGenre: newMember.favGenre.trim() || 'A preencher',
+        favAuthor: newMember.favAuthor.trim() || 'A preencher',
+        stickers: [],
+        stamps: [],
+      });
 
-    await addDoc(collection(db, 'participants'), {
-      name: newMember.name.trim(),
-      handle: cleanHandle,
-      password: newMember.password.trim(),
-      platform: newMember.platform,
-      photoUrl: newMember.photoUrl.trim(),
-      mainClub: newMember.mainClub,
-      clubs: [],
-      joinDate: newMember.joinDate.trim() || 'jan/2027',
-      favBook: newMember.favBook.trim() || 'A preencher',
-      favCharacter: newMember.favCharacter.trim() || 'A preencher',
-      favGenre: newMember.favGenre.trim() || 'A preencher',
-      favAuthor: newMember.favAuthor.trim() || 'A preencher',
-      stickers: [],
-      stamps: [],
-    });
-
-    await signOut(auth);
-    setShowAddMember(false);
-    setMemberAdminPass('');
-    setMemberAdminError('');
-    setNewMember({
-      name: '',
-      handle: '',
-      password: '',
-      platform: 'instagram',
-      photoUrl: '',
-      mainClub: 'Clube do Ando',
-      joinDate: '',
-      favBook: '',
-      favCharacter: '',
-      favGenre: '',
-      favAuthor: '',
-    });
-    triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
-  } catch {
-    setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
-  }
-};
+      await signOut(auth);
+      setShowAddMember(false);
+      setMemberAdminPass('');
+      setMemberAdminError('');
+      setNewMember({
+        name: '',
+        handle: '',
+        password: '',
+        platform: 'instagram',
+        photoUrl: '',
+        mainClub: 'Clube do Ando',
+        joinDate: '',
+        favBook: '',
+        favCharacter: '',
+        favGenre: '',
+        favAuthor: '',
+      });
+      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+    } catch {
+      setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
+    }
+  };
 
   const scrollToStreakCalendar = () => {
     setActiveTab('rota');
@@ -1894,7 +2096,7 @@ const handleUnlockCard = (e) => {
           <strong>Dias passados</strong> são encerrados à meia-noite e não podem ser marcados depois.
         </li>
       </ul>
-    <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
+      <div className="pt-2 flex flex-wrap gap-2 text-[11px] font-semibold">
         <span className="bg-blue-600 text-white px-2.5 py-1 rounded-full">Azul = Marcado</span>
         <span className="bg-[#5ce1e6] text-[#07244b] px-2.5 py-1 rounded-full">Ciano = Hoje (liberado)</span>
         <span className="bg-red-500 text-white px-2.5 py-1 rounded-full">Vermelho = Perdido</span>
@@ -1987,6 +2189,80 @@ const handleUnlockCard = (e) => {
               className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
             >
               Desbloquear Rota
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Modal de Senha do Desencalhando a Estante 2027 */}
+      {pendingDesencalhandoUser && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUnlockDesencalhando}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPendingDesencalhandoUser(null);
+                setDesencalhandoPassInput('');
+                setDesencalhandoPassError('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                {pendingDesencalhandoUser.photoUrl ? (
+                  <img
+                    src={pendingDesencalhandoUser.photoUrl}
+                    alt={pendingDesencalhandoUser.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif italic font-bold text-xl">
+                    {pendingDesencalhandoUser.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#07244b] truncate">
+                  {pendingDesencalhandoUser.name}
+                </p>
+                <p className="text-xs text-slate-500 truncate">
+                  {pendingDesencalhandoUser.handle}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Digite sua senha para desbloquear
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={desencalhandoPassInput}
+                onChange={(e) => {
+                  setDesencalhandoPassInput(e.target.value);
+                  setDesencalhandoPassError('');
+                }}
+                placeholder="Sua senha pessoal"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+              {desencalhandoPassError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{desencalhandoPassError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Desbloquear Desafios
             </button>
           </form>
         </div>
@@ -2130,6 +2406,17 @@ const handleUnlockCard = (e) => {
             </div>
 
             <div className="flex flex-wrap gap-2.5 pt-2">
+              {activeMagazine.maratonaUrl && (
+                <a
+                  href={activeMagazine.maratonaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 inline-flex items-center justify-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm py-2.5 rounded-full transition"
+                >
+                  <BookOpen className="w-4 h-4" /> Maratona.app
+                </a>
+              )}
+
               <button
                 type="button"
                 onClick={() => {
@@ -2225,78 +2512,78 @@ const handleUnlockCard = (e) => {
       )}
 
       {/* Modal de Senha para Acessar a Carteirinha */}
-{cardPasswordTarget && (
-  <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <form
-      onSubmit={handleUnlockCard}
-      className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
-    >
-      <button
-        type="button"
-        onClick={() => {
-          setCardPasswordTarget(null);
-          setCardPasswordInput('');
-          setCardPasswordError('');
-        }}
-        className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
-      >
-        <X className="w-5 h-5" />
-      </button>
+      {cardPasswordTarget && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUnlockCard}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setCardPasswordTarget(null);
+                setCardPasswordInput('');
+                setCardPasswordError('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
 
-      <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-          {cardPasswordTarget.photoUrl ? (
-            <img
-              src={cardPasswordTarget.photoUrl}
-              alt={cardPasswordTarget.name}
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span className="font-serif italic font-bold text-xl">
-              {cardPasswordTarget.name.charAt(0).toUpperCase()}
-            </span>
-          )}
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                {cardPasswordTarget.photoUrl ? (
+                  <img
+                    src={cardPasswordTarget.photoUrl}
+                    alt={cardPasswordTarget.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="font-serif italic font-bold text-xl">
+                    {cardPasswordTarget.name.charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#07244b] truncate">
+                  {cardPasswordTarget.name}
+                </p>
+                <p className="text-xs text-slate-500 truncate">
+                  {cardPasswordTarget.handle}
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Digite sua senha para abrir a carteirinha
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={cardPasswordInput}
+                onChange={(e) => {
+                  setCardPasswordInput(e.target.value);
+                  setCardPasswordError('');
+                }}
+                placeholder="Sua senha pessoal"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+              {cardPasswordError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{cardPasswordError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Acessar Carteirinha
+            </button>
+          </form>
         </div>
-        <div className="min-w-0">
-          <p className="font-bold text-sm text-[#07244b] truncate">
-            {cardPasswordTarget.name}
-          </p>
-          <p className="text-xs text-slate-500 truncate">
-            {cardPasswordTarget.handle}
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
-          <Lock className="w-3.5 h-3.5" /> Digite sua senha para abrir a carteirinha
-        </label>
-        <input
-          type="password"
-          required
-          autoFocus
-          value={cardPasswordInput}
-          onChange={(e) => {
-            setCardPasswordInput(e.target.value);
-            setCardPasswordError('');
-          }}
-          placeholder="Sua senha pessoal"
-          className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-        />
-        {cardPasswordError && (
-          <p className="text-xs text-rose-600 font-semibold mt-1.5">{cardPasswordError}</p>
-        )}
-      </div>
-
-      <button
-        type="submit"
-        className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
-      >
-        Acessar Carteirinha
-      </button>
-    </form>
-  </div>
-)}
+      )}
       
       {/* Modal Carteirinha do Participante */}
       {selectedCard && (() => {
@@ -2485,7 +2772,7 @@ const handleUnlockCard = (e) => {
               <div className="max-h-72 overflow-y-auto space-y-2.5 pr-1">
                 {pointsStats.history.length === 0 ? (
                   <div className="bg-slate-50 border border-dashed border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-500">
-                    Nenhum ponto registrado ainda. Marque presença na <strong>Rota da Ofensiva</strong> (+10 pts) ou publique uma <strong>resenha</strong> (+30 pts)!
+                    Nenhum ponto registrado ainda. Marque presença na <strong>Rota da Ofensiva</strong> (+10 pts), publique uma <strong>resenha</strong> (+30 pts) ou cumpra um desafio no <strong>Desencalhando a Estante</strong> (+25 pts)!
                   </div>
                 ) : (
                   pointsStats.history.map((item) => (
@@ -2497,6 +2784,8 @@ const handleUnlockCard = (e) => {
                         className={`shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${
                           item.type === 'review'
                             ? 'bg-purple-100 text-purple-800'
+                            : item.type === 'desencalhando'
+                            ? 'bg-emerald-100 text-emerald-800'
                             : 'bg-blue-100 text-blue-800'
                         }`}
                       >
@@ -2887,7 +3176,7 @@ const handleUnlockCard = (e) => {
                     }}
                     className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
                   >
-                    <p className="font-bold text-sm text-[#07244b]">Comentários & Resenhas</p>
+                    <p className="font-bold text-sm text-[#07244b]">Mural de Conversas</p>
                     <p className="text-xs text-slate-500">Teorias, reações e resenhas</p>
                   </button>
                   <button
@@ -2999,7 +3288,7 @@ const handleUnlockCard = (e) => {
               Cronograma
             </button>
 
-            {/* Projetos */}
+            {/* Desafios */}
             <div className="relative" ref={projectsDropdownRef}>
               <button
                 onClick={() => {
@@ -3008,12 +3297,12 @@ const handleUnlockCard = (e) => {
                   setCommunityMenuOpen(false);
                 }}
                 className={`inline-flex items-center gap-1 hover:opacity-75 transition ${
-                  activeTab === 'rota' || activeTab === 'desencalhando'
+                  activeTab === 'rota' || activeTab === 'desencalhando' || activeTab === 'sabadando'
                     ? 'underline underline-offset-8 decoration-2'
                     : ''
                 }`}
               >
-                Projetos
+                Desafios
                 <ChevronDown className={`w-4 h-4 transition-transform ${projectsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -3034,7 +3323,17 @@ const handleUnlockCard = (e) => {
                     className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
                   >
                     <p className="font-bold text-sm text-[#07244b]">Desencalhando Estante 2027</p>
-                    <p className="text-xs text-slate-500">Desafio literário de 2027</p>
+                    <p className="text-xs text-slate-500">50 desafios • +25 pts</p>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setActiveTab('sabadando');
+                      setProjectsMenuOpen(false);
+                    }}
+                    className="w-full text-left block px-4 py-2.5 hover:bg-[#5ce1e6]/25 transition"
+                  >
+                    <p className="font-bold text-sm text-[#07244b]">SabadANDO</p>
+                    <p className="text-xs text-slate-500">Maratona em live • 12 horas</p>
                   </button>
                 </div>
               )}
@@ -3074,9 +3373,9 @@ const handleUnlockCard = (e) => {
                 }}
                 className="block w-full text-left font-serif font-bold text-base py-1"
               >
-                Comentários & Resenhas
+                Mural de Conversas
               </button>
-             <button
+              <button
                 type="button"
                 onClick={() => {
                   setActiveTab('participantes');
@@ -3142,7 +3441,7 @@ const handleUnlockCard = (e) => {
             </div>
 
             <div className="space-y-2 pt-3 border-t border-slate-100">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Projetos</p>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Desafios</p>
               <button
                 type="button"
                 onClick={() => {
@@ -3162,6 +3461,16 @@ const handleUnlockCard = (e) => {
                 className="block w-full text-left font-serif font-bold text-base py-1"
               >
                 Desencalhando Estante 2027
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('sabadando');
+                  setMobileMenuOpen(false);
+                }}
+                className="block w-full text-left font-serif font-bold text-base py-1"
+              >
+                SabadANDO
               </button>
             </div>
 
@@ -3292,6 +3601,18 @@ const handleUnlockCard = (e) => {
                           Revista do Livro
                         </button>
 
+                        {slide.maratonaUrl && (
+                          <a
+                            href={slide.maratonaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                          >
+                            <Sparkles className="w-4 h-4" />
+                            Maratona.app
+                          </a>
+                        )}
+
                         <button
                           type="button"
                           onClick={() => goToBookReviews(slide.bookTitle)}
@@ -3350,7 +3671,7 @@ const handleUnlockCard = (e) => {
             </div>
           </section>
 
-{/* 4 QUADRADOS DOS CLUBES */}
+          {/* 4 QUADRADOS DOS CLUBES */}
           <section className="bg-[#07244b] border-b border-white/10 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -3360,13 +3681,13 @@ const handleUnlockCard = (e) => {
                     id={club.id}
                     className={`flex flex-col rounded-3xl border p-5 scroll-mt-24 transition shadow-lg ${club.cardClass}`}
                   >
-                   <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 bg-white ring-2 ring-white/20 shadow-md shrink-0">
-  <img
-    src={club.image}
-    alt={club.name}
-    className="w-full h-full object-cover"
-  />
-</div>
+                    <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 bg-white ring-2 ring-white/20 shadow-md shrink-0">
+                      <img
+                        src={club.image}
+                        alt={club.name}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
 
                     <h3 className="font-serif italic font-bold text-xl text-white mb-2">
                       {club.name}
@@ -3405,6 +3726,32 @@ const handleUnlockCard = (e) => {
             </div>
           </section>
 
+          {/* CAIXA AZUL SABADANDO */}
+          <section className="bg-[#07244b] border-b border-white/10 py-10">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl text-center md:text-left">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
+                    <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+                  </span>
+                  <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
+                    SabadANDO: 12 horas de leitura coletiva
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                    No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Na Ausência dos Homens</strong>. Venha passar o sábado lendo e conversando com a comunidade!
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('sabadando')}
+                  className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                >
+                  Ver página do SabadANDO
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
@@ -3417,7 +3764,7 @@ const handleUnlockCard = (e) => {
                         Clique em Carteirinha para conferir o perfil literário e os pontos de cada membro.
                       </p>
                     </div>
-                   <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
+                    <span className="text-[11px] font-semibold bg-[#07244b]/10 text-[#07244b] px-3 py-1 rounded-full">
                       {allParticipants.length} membros
                     </span>
                   </div>
@@ -3444,15 +3791,15 @@ const handleUnlockCard = (e) => {
                             {p.name}
                           </p>
                           <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">
-  {p.handle}
-</p>
-<button
-  type="button"
-  onClick={() => handleRequestCardAccess(p)}
-  className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
->
-  Carteirinha
-</button>
+                            {p.handle}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleRequestCardAccess(p)}
+                            className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                          >
+                            Carteirinha
+                          </button>
                         </div>
                       ))}
                   </div>
@@ -3495,7 +3842,7 @@ const handleUnlockCard = (e) => {
             </div>
           </section>
 
-          {/* PRÓXIMOS EVENTOS (TEXTO COMPLETO RESTAURADO + TÍTULO "Próximos eventos") */}
+          {/* PRÓXIMOS EVENTOS */}
           <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3679,7 +4026,7 @@ const handleUnlockCard = (e) => {
             </div>
           </section>
 
-          {/* COMENTÁRIOS & RESENHAS (ANTES DA ROTA DA OFENSIVA) */}
+          {/* MURAL DE CONVERSAS (ANTES DA ROTA DA OFENSIVA) */}
           <section className="bg-slate-50 border-t border-b border-slate-200 text-slate-900 py-12">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -3689,7 +4036,7 @@ const handleUnlockCard = (e) => {
                       <MessageSquare className="w-3 h-3" /> Comunidade
                     </span>
                     <h2 className="font-serif italic font-bold text-xl leading-snug">
-                      Comentários & Resenhas
+                      Mural de Conversas
                     </h2>
                     <p className="text-xs text-white/85 leading-relaxed">
                       Pesquise seu usuário cadastrado para publicar teorias ou cadastrar a <strong>resenha</strong> de um livro lido (<strong>+30 pts</strong> por resenha!).
@@ -3882,6 +4229,32 @@ const handleUnlockCard = (e) => {
               </div>
             </div>
           </section>
+
+          {/* SOBRE O ANDREY OLIVEIRA */}
+          <section className="bg-slate-50 border-t border-slate-200 text-slate-900 py-14">
+            <div className="max-w-5xl mx-auto px-6">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
+                <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl overflow-hidden bg-[#07244b] text-[#5ce1e6] shrink-0 shadow-md flex items-center justify-center">
+                  <img
+                    src="/foto-andrey.jpg"
+                    alt="Andrey Oliveira"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="space-y-2.5 text-center md:text-left">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-widest bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
+                    Sobre o criador
+                  </span>
+                  <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-[#07244b]">
+                    Sobre o Andrey Oliveira
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Olá, Sou Andrey Oliveira! Sou licenciado em Letras Vernáculas pela Universidade Federal de Sergipe, atuando como professor de português e literatura. Além disso, sou bacharel em Direito, pela Universidade Tiradentes, tendo como ofício principal a advocacia e o serviço público. Comecei como produtor de conteúdo literário há 6 anos, hoje usando do Instagram e da Twitch como minhas principais redes de fomento a literatura. Antes era um hobbie, afinal ler é minha grande paixão e falar sobre livros faz de mim quem sou, no entanto com o tempo construí uma comunidade e transformou-se em trabalho. Tenho zelo e comprometimento com a literatura, pois enriqueceram a pessoa que sou e o adulto que venho me formando. Organizo eventos presenciais em Aracaju/SE e virtuais a partir das redes sociais para todos que fazem parte de nossa família.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
         </>
       )}
 
@@ -3892,7 +4265,7 @@ const handleUnlockCard = (e) => {
           style={{ backgroundImage: "url('/fundo-portal.png')" }}
         >
           <main className={`mx-auto px-4 sm:px-6 py-10 pb-20 ${activeTab === 'cronograma' ? 'max-w-7xl' : 'max-w-5xl'}`}>
-            {/* ABA COMUNIDADE / COMENTÁRIOS & RESENHAS */}
+            {/* ABA COMUNIDADE / MURAL DE CONVERSAS */}
             {activeTab === 'comunidade' && (
               <div className="max-w-2xl mx-auto space-y-6">
                 <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-4">
@@ -4118,7 +4491,7 @@ const handleUnlockCard = (e) => {
                               )}
                               <div className="min-w-0">
                                 <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                                  Resenha do livro
+                                  Resenha do livro {meta.month ? `• ${meta.month}` : ''}
                                 </p>
                                 <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
                                   {post.reviewBook}
@@ -4315,7 +4688,7 @@ const handleUnlockCard = (e) => {
                       Ainda não há resenhas publicadas.
                     </p>
                     <p className="text-xs text-slate-500">
-                      Assim que alguém cadastrar uma resenha na aba Comentários & Resenhas, a capa do livro e os balões aparecerão aqui automaticamente!
+                      Assim que alguém cadastrar uma resenha na aba Mural de Conversas, a capa do livro e os balões aparecerão aqui automaticamente!
                     </p>
                   </div>
                 ) : (
@@ -4352,6 +4725,9 @@ const handleUnlockCard = (e) => {
                               </p>
                               {book.author && (
                                 <p className="text-[11px] text-slate-500">{book.author}</p>
+                              )}
+                              {book.month && (
+                                <p className="text-[11px] font-semibold text-[#07244b]/80">{book.month}</p>
                               )}
                               <span className="mt-1.5 text-[10px] font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">
                                 {book.reviews.length}{' '}
@@ -4431,294 +4807,305 @@ const handleUnlockCard = (e) => {
               </div>
             )}
 
-           {/* ABA CONQUISTAS / RANKING */}
-{activeTab === 'conquistas' && (
-  <div className="space-y-6">
-    {/* BLOCO 1: Como ganhar pontos (agora no topo) */}
-    <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
-      <div className="flex items-center gap-2">
-        <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
-        <h3 className="font-serif italic font-bold text-xl sm:text-2xl">
-          Como ganhar pontos no ranking
-        </h3>
-      </div>
+            {/* ABA CONQUISTAS / RANKING */}
+            {activeTab === 'conquistas' && (
+              <div className="space-y-6">
+                {/* BLOCO 1: Como ganhar pontos */}
+                <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
+                    <h3 className="font-serif italic font-bold text-xl sm:text-2xl">
+                      Como ganhar pontos no ranking
+                    </h3>
+                  </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
-              <Flame className="w-4 h-4" /> Rota da Ofensiva
-            </p>
-            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-              +10 pts por dia
-            </span>
-          </div>
-          <p className="text-xs text-white/85 leading-relaxed">
-            Acesse a aba <strong>Rota da Ofensiva</strong>, pesquise seu nome, digite sua senha pessoal e clique no <strong>dia de hoje</strong> (entre 00h00 e 23h59) para registrar sua presença diária na comunidade.
-          </p>
-        </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+                          <Flame className="w-4 h-4" /> Rota da Ofensiva
+                        </p>
+                        <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                          +10 pts por dia
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/85 leading-relaxed">
+                        Acesse a aba <strong>Rota da Ofensiva</strong>, pesquise seu nome, digite sua senha pessoal e clique no <strong>dia de hoje</strong> (entre 00h00 e 23h59).
+                      </p>
+                    </div>
 
-        <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
-              <BookOpen className="w-4 h-4" /> Resenhas dos Clubes
-            </p>
-            <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-              +30 pts por livro
-            </span>
-          </div>
-          <p className="text-xs text-white/85 leading-relaxed">
-            Vá na aba <strong>Comentários & Resenhas</strong>, selecione seu usuário cadastrado, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique sua resenha. Vale <strong>1 resenha por livro</strong>.
-          </p>
-        </div>
-      </div>
-    </div>
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+                          <BookOpen className="w-4 h-4" /> Resenhas dos Clubes
+                        </p>
+                        <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                          +30 pts por livro
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/85 leading-relaxed">
+                        Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong>.
+                      </p>
+                    </div>
 
-    {/* BLOCO 2: Pódio com os 3 presentes (Ouro, Prata e Bronze) */}
-    <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-      <div className="text-center space-y-1">
-        <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
-          <Trophy className="w-6 h-6 text-amber-500" /> Premiação do Ranking
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-500">
-          Confira os prêmios oficiais para o pódio da comunidade.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
-        {[
-          {
-            place: '1º Lugar',
-            iconWrap: 'bg-amber-100 border-amber-400 text-amber-600 shadow-amber-200/70',
-            badge: 'bg-amber-500 text-white',
-            cardBorder: 'border-amber-300 bg-amber-50/40',
-          },
-          {
-            place: '2º Lugar',
-            iconWrap: 'bg-slate-100 border-slate-400 text-slate-500 shadow-slate-200/70',
-            badge: 'bg-slate-500 text-white',
-            cardBorder: 'border-slate-300 bg-slate-50/60',
-          },
-          {
-            place: '3º Lugar',
-            iconWrap: 'bg-orange-100 border-orange-400 text-orange-700 shadow-orange-200/70',
-            badge: 'bg-orange-600 text-white',
-            cardBorder: 'border-orange-300 bg-orange-50/40',
-          },
-        ].map((prize) => (
-          <div
-            key={prize.place}
-            className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 shadow-sm ${prize.cardBorder}`}
-          >
-            <div
-              className={`w-20 h-20 rounded-2xl border-2 flex items-center justify-center shadow-md ${prize.iconWrap}`}
-            >
-              <Gift className="w-10 h-10" />
-            </div>
-
-            <span className={`text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full ${prize.badge}`}>
-              {prize.place}
-            </span>
-
-            <div className="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 font-medium leading-relaxed mt-auto">
-              O prêmio oficial da rodada semanal será exposto em janeiro.
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-
-    {/* BLOCO 3: Acompanhe o ranking da comunidade */}
-    <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
-            Acompanhe o ranking da Comunidade do Ando
-          </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Classificação atualizada em tempo real com todos os membros pontuados.
-          </p>
-        </div>
-
-        <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
-          <button
-            type="button"
-            onClick={() => setRankingMode('semanal')}
-            className={`px-3 py-1 rounded-full transition ${
-              rankingMode === 'semanal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
-            }`}
-          >
-            Semanal
-          </button>
-          <button
-            type="button"
-            onClick={() => setRankingMode('mensal')}
-            className={`px-3 py-1 rounded-full transition ${
-              rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
-            }`}
-          >
-            Mensal
-          </button>
-          <button
-            type="button"
-            onClick={() => setRankingMode('geral')}
-            className={`px-3 py-1 rounded-full transition ${
-              rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
-            }`}
-          >
-            Geral
-          </button>
-        </div>
-      </div>
-
-      {/* Filtro de datas (aparece ao clicar em Semanal) */}
-      {rankingMode === 'semanal' && (
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                De (Sábado)
-              </label>
-              <input
-                type="date"
-                value={weekStart}
-                onChange={(e) => setWeekStart(e.target.value)}
-                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                Até (Sexta)
-              </label>
-              <input
-                type="date"
-                value={weekEnd}
-                onChange={(e) => setWeekEnd(e.target.value)}
-                className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col sm:items-end gap-1">
-            <span className="text-[11px] text-slate-500">
-              Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
-              <strong>{formatDateKeyBR(weekEnd)}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                const range = getCurrentSatFriRange();
-                setWeekStart(range.start);
-                setWeekEnd(range.end);
-              }}
-              className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
-            >
-              Voltar para a semana atual (sáb–sex)
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Pódio 1º, 2º e 3º (sempre visíveis, mesmo vazios) */}
-      <div className="space-y-3">
-        {[
-          {
-            pos: 1,
-            label: '1º lugar',
-            iconColor: 'text-amber-500 bg-amber-100 border-amber-300',
-            rowBg: 'bg-amber-50/70 border-amber-200',
-          },
-          {
-            pos: 2,
-            label: '2º lugar',
-            iconColor: 'text-slate-500 bg-slate-100 border-slate-300',
-            rowBg: 'bg-slate-50 border-slate-200',
-          },
-          {
-            pos: 3,
-            label: '3º lugar',
-            iconColor: 'text-orange-700 bg-orange-100 border-orange-300',
-            rowBg: 'bg-orange-50/60 border-orange-200',
-          },
-        ].map((slot) => {
-          const member = membersRanking[slot.pos - 1];
-          return (
-            <div
-              key={slot.pos}
-              className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${slot.rowBg}`}
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${slot.iconColor}`}
-                  title={slot.label}
-                >
-                  <Gift className="w-5 h-5" />
+                    <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-sm flex items-center gap-1.5 text-[#5ce1e6]">
+                          <CheckCircle2 className="w-4 h-4" /> Desencalhando 2027
+                        </p>
+                        <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
+                          +25 pts por semana
+                        </span>
+                      </div>
+                      <p className="text-xs text-white/85 leading-relaxed">
+                        Cumpra 1 desafio por semana (de <strong>domingo a sábado</strong>) na aba <strong>Desencalhando Estante 2027</strong>.
+                      </p>
+                    </div>
+                  </div>
                 </div>
 
-                {member ? (
-                  <>
-                    <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
-                      {member.photoUrl ? (
-                        <img src={member.photoUrl} alt={member.name} className="w-full h-full object-cover" />
-                      ) : (
-                        member.avatar
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-bold text-sm text-[#07244b] truncate">{member.name}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{slot.label} • {member.handle}</p>
-                    </div>
-                  </>
-                ) : (
-                  <div className="min-w-0">
-                    <p className="font-bold text-sm text-slate-500">{slot.label}</p>
-                    <p className="text-xs text-slate-400 italic">
-                      Por enquanto ninguém ocupou esse lugar ainda.
+                {/* BLOCO 2: Pódio com os 3 presentes */}
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+                  <div className="text-center space-y-1">
+                    <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
+                      <Trophy className="w-6 h-6 text-amber-500" /> Premiação do Ranking
+                    </h2>
+                    <p className="text-xs sm:text-sm text-slate-500">
+                      Confira os prêmios oficiais para o pódio da comunidade.
                     </p>
                   </div>
-                )}
-              </div>
 
-              <span className="font-bold text-sm text-[#07244b] shrink-0">
-                {member ? `${member[rankingMode]} pts` : '—'}
-              </span>
-            </div>
-          );
-        })}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+                    {[
+                      {
+                        place: '1º Lugar',
+                        iconWrap: 'bg-amber-100 border-amber-400 text-amber-600 shadow-amber-200/70',
+                        badge: 'bg-amber-500 text-white',
+                        cardBorder: 'border-amber-300 bg-amber-50/40',
+                      },
+                      {
+                        place: '2º Lugar',
+                        iconWrap: 'bg-slate-100 border-slate-400 text-slate-500 shadow-slate-200/70',
+                        badge: 'bg-slate-500 text-white',
+                        cardBorder: 'border-slate-300 bg-slate-50/60',
+                      },
+                      {
+                        place: '3º Lugar',
+                        iconWrap: 'bg-orange-100 border-orange-400 text-orange-700 shadow-orange-200/70',
+                        badge: 'bg-orange-600 text-white',
+                        cardBorder: 'border-orange-300 bg-orange-50/40',
+                      },
+                    ].map((prize) => (
+                      <div
+                        key={prize.place}
+                        className={`rounded-3xl border-2 p-5 flex flex-col items-center text-center gap-3 shadow-sm ${prize.cardBorder}`}
+                      >
+                        <div
+                          className={`w-20 h-20 rounded-2xl border-2 flex items-center justify-center shadow-md ${prize.iconWrap}`}
+                        >
+                          <Gift className="w-10 h-10" />
+                        </div>
 
-        {/* Do 4º lugar em diante (somente o número) */}
-        {membersRanking.slice(3).map((m, idx) => (
-          <div
-            key={m.id}
-            className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="w-10 text-center font-bold text-sm text-slate-500 shrink-0">
-                {idx + 4}
-              </span>
-              <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
-                {m.photoUrl ? (
-                  <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
-                ) : (
-                  m.avatar
-                )}
+                        <span className={`text-xs font-bold uppercase tracking-wider px-3.5 py-1 rounded-full ${prize.badge}`}>
+                          {prize.place}
+                        </span>
+
+                        <div className="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 font-medium leading-relaxed mt-auto">
+                          O prêmio oficial da rodada semanal será exposto em janeiro.
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* BLOCO 3: Ranking */}
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
+                        Acompanhe o ranking da Comunidade do Ando
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Classificação atualizada em tempo real com todos os membros pontuados.
+                      </p>
+                    </div>
+
+                    <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
+                      <button
+                        type="button"
+                        onClick={() => setRankingMode('semanal')}
+                        className={`px-3 py-1 rounded-full transition ${
+                          rankingMode === 'semanal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+                        }`}
+                      >
+                        Semanal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRankingMode('mensal')}
+                        className={`px-3 py-1 rounded-full transition ${
+                          rankingMode === 'mensal' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+                        }`}
+                      >
+                        Mensal
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRankingMode('geral')}
+                        className={`px-3 py-1 rounded-full transition ${
+                          rankingMode === 'geral' ? 'bg-white shadow-sm text-[#07244b]' : 'text-slate-500'
+                        }`}
+                      >
+                        Geral
+                      </button>
+                    </div>
+                  </div>
+
+                  {rankingMode === 'semanal' && (
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                      <div className="flex flex-wrap items-end gap-3">
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                            De (Sábado)
+                          </label>
+                          <input
+                            type="date"
+                            value={weekStart}
+                            onChange={(e) => setWeekStart(e.target.value)}
+                            className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
+                            Até (Sexta)
+                          </label>
+                          <input
+                            type="date"
+                            value={weekEnd}
+                            onChange={(e) => setWeekEnd(e.target.value)}
+                            className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col sm:items-end gap-1">
+                        <span className="text-[11px] text-slate-500">
+                          Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
+                          <strong>{formatDateKeyBR(weekEnd)}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const range = getCurrentSatFriRange();
+                            setWeekStart(range.start);
+                            setWeekEnd(range.end);
+                          }}
+                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+                        >
+                          Voltar para a semana atual (sáb–sex)
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {[
+                      {
+                        pos: 1,
+                        label: '1º lugar',
+                        iconColor: 'text-amber-500 bg-amber-100 border-amber-300',
+                        rowBg: 'bg-amber-50/70 border-amber-200',
+                      },
+                      {
+                        pos: 2,
+                        label: '2º lugar',
+                        iconColor: 'text-slate-500 bg-slate-100 border-slate-300',
+                        rowBg: 'bg-slate-50 border-slate-200',
+                      },
+                      {
+                        pos: 3,
+                        label: '3º lugar',
+                        iconColor: 'text-orange-700 bg-orange-100 border-orange-300',
+                        rowBg: 'bg-orange-50/60 border-orange-200',
+                      },
+                    ].map((slot) => {
+                      const member = membersRanking[slot.pos - 1];
+                      return (
+                        <div
+                          key={slot.pos}
+                          className={`flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${slot.rowBg}`}
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div
+                              className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${slot.iconColor}`}
+                              title={slot.label}
+                            >
+                              <Gift className="w-5 h-5" />
+                            </div>
+
+                            {member ? (
+                              <>
+                                <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                                  {member.photoUrl ? (
+                                    <img src={member.photoUrl} alt={member.name} className="w-full h-full object-cover" />
+                                  ) : (
+                                    member.avatar
+                                  )}
+                                </div>
+                                <div className="min-w-0">
+                                  <p className="font-bold text-sm text-[#07244b] truncate">{member.name}</p>
+                                  <p className="text-[11px] text-slate-500 truncate">{slot.label} • {member.handle}</p>
+                                </div>
+                              </>
+                            ) : (
+                              <div className="min-w-0">
+                                <p className="font-bold text-sm text-slate-500">{slot.label}</p>
+                                <p className="text-xs text-slate-400 italic">
+                                  Por enquanto ninguém ocupou esse lugar ainda.
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          <span className="font-bold text-sm text-[#07244b] shrink-0">
+                            {member ? `${member[rankingMode]} pts` : '—'}
+                          </span>
+                        </div>
+                      );
+                    })}
+
+                    {membersRanking.slice(3).map((m, idx) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-10 text-center font-bold text-sm text-slate-500 shrink-0">
+                            {idx + 4}
+                          </span>
+                          <div className="w-9 h-9 rounded-full bg-[#07244b] text-white font-bold flex items-center justify-center text-sm overflow-hidden shrink-0">
+                            {m.photoUrl ? (
+                              <img src={m.photoUrl} alt={m.name} className="w-full h-full object-cover" />
+                            ) : (
+                              m.avatar
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-sm text-slate-900 truncate">{m.name}</p>
+                            <p className="text-[11px] text-slate-500 truncate">{m.handle}</p>
+                          </div>
+                        </div>
+                        <span className="font-bold text-sm text-[#07244b] shrink-0">
+                          {m[rankingMode]} pts
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="font-semibold text-sm text-slate-900 truncate">{m.name}</p>
-                <p className="text-[11px] text-slate-500 truncate">{m.handle}</p>
-              </div>
-            </div>
-            <span className="font-bold text-sm text-[#07244b] shrink-0">
-              {m[rankingMode]} pts
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  </div>
-)}
+            )}
             
-            {/* ABA PARTICIPANTES (COM "CADASTRE-SE AQUI" + LUPA DE PESQUISA) */}
+            {/* ABA PARTICIPANTES */}
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...allParticipants].reverse();
               const byClub = selectedClubFilter
@@ -4759,7 +5146,6 @@ const handleUnlockCard = (e) => {
                       </p>
                     </div>
 
-                    {/* Lupinha de pesquisa de participante */}
                     <div className="max-w-md mx-auto relative pt-1">
                       <Search className="w-4 h-4 text-slate-400 absolute left-4 top-[calc(50%+2px)] -translate-y-1/2" />
                       <input
@@ -4769,7 +5155,7 @@ const handleUnlockCard = (e) => {
                         placeholder="Pesquisar participante pelo nome ou @..."
                         className="w-full bg-slate-50 border border-slate-200 rounded-full pl-11 pr-9 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                       />
-                     {participantsSearch && (
+                      {participantsSearch && (
                         <button
                           type="button"
                           onClick={() => setParticipantsSearch('')}
@@ -4853,14 +5239,14 @@ const handleUnlockCard = (e) => {
                             )}
                           </div>
                           <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
-<p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
-<button
-  type="button"
-  onClick={() => handleRequestCardAccess(p)}
-  className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
->
-  Carteirinha
-</button>
+                          <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
+                          <button
+                            type="button"
+                            onClick={() => handleRequestCardAccess(p)}
+                            className="mt-auto w-full bg-[#07244b] hover:bg-[#0c3366] text-white text-[11px] font-semibold py-1.5 rounded-full transition"
+                          >
+                            Carteirinha
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -4869,7 +5255,7 @@ const handleUnlockCard = (e) => {
               );
             })()}
 
-            {/* ABA CRONOGRAMA (COM HORÁRIO/LOCAL E LEGENDA COMPLETA) */}
+            {/* ABA CRONOGRAMA */}
             {activeTab === 'cronograma' && (
               <div className="space-y-6">
                 <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -5017,23 +5403,22 @@ const handleUnlockCard = (e) => {
               </div>
             )}
 
-            {/* ABA ROTA DA OFENSIVA (ANO COMPLETO + BUSCA + REGRAS) */}
+            {/* ABA ROTA DA OFENSIVA */}
             {activeTab === 'rota' && (
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                   <div className="lg:col-span-7 space-y-4">
                     <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
-                      <Flame className="w-3.5 h-3.5 text-blue-600" /> Painel Geral • 2027
+                      <Flame className="w-3.5 h-3.5 text-blue-600" /> Desafio 2027
                     </div>
-                    <h2 className="text-3xl font-bold font-serif italic text-[#07244b]">
-                      Rota da Ofensiva — Ano Completo 2027
+                    <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                      Rota da Ofensiva 2027
                     </h2>
                     <p className="text-sm text-slate-600 leading-relaxed">
-                      Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e acompanhe todos os meses de 2027.
+                      Pesquise seu nome, digite sua senha para desbloquear sua <strong>Rota da Ofensiva</strong> e ganhe <strong>+10 pontos</strong> no dia de hoje!
                     </p>
                     {renderStreakSearchBox()}
                   </div>
-
                   {renderStreakRulesCard()}
                 </div>
 
@@ -5074,68 +5459,303 @@ const handleUnlockCard = (e) => {
             )}
 
             {/* ABA DESENCALHANDO ESTANTE 2027 */}
-            {activeTab === 'desencalhando' && (
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-8 sm:p-12 shadow-xl text-center space-y-4">
-                <div className="w-16 h-16 rounded-2xl bg-[#5ce1e6]/30 text-[#07244b] flex items-center justify-center mx-auto">
-                  <BookOpen className="w-8 h-8" />
+            {activeTab === 'desencalhando' && (() => {
+              const userDoc = activeDesencalhandoUser
+                ? desencalhandoDocs.find((d) => d.id === activeDesencalhandoUser.id)
+                : null;
+              const completedList = Array.isArray(userDoc?.completed) ? userDoc.completed : [];
+              const currentWeekKey = getCurrentSunSatWeekKey();
+              const alreadyCompletedThisWeek = completedList.some((c) => c.weekKey === currentWeekKey);
+
+              return (
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 50 Desafios Literários
+                      </div>
+                      <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                        Desencalhando a Estante 2027
+                      </h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>1 desafio por semana</strong> (de <strong>domingo a sábado</strong>).
+                      </p>
+
+                      {/* Busca + senha */}
+                      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        {!activeDesencalhandoUser ? (
+                          <div className="relative">
+                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1.5">
+                              Pesquisar participante para marcar desafios
+                            </label>
+                            <div className="relative">
+                              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={desencalhandoSearch}
+                                onChange={(e) => {
+                                  setDesencalhandoSearch(e.target.value);
+                                  setDesencalhandoDropdownOpen(true);
+                                }}
+                                onFocus={() => setDesencalhandoDropdownOpen(true)}
+                                placeholder="Digite seu nome ou @..."
+                                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                              />
+                            </div>
+                            {desencalhandoDropdownOpen && desencalhandoSearch.trim().length > 0 && (
+                              <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100">
+                                {filteredDesencalhandoParticipants.length === 0 ? (
+                                  <p className="p-3 text-xs text-slate-500 text-center">
+                                    Nenhum participante encontrado com "{desencalhandoSearch}".
+                                  </p>
+                                ) : (
+                                  filteredDesencalhandoParticipants.map((p) => (
+                                    <button
+                                      key={p.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setPendingDesencalhandoUser(p);
+                                        setDesencalhandoPassInput('');
+                                        setDesencalhandoPassError('');
+                                        setDesencalhandoDropdownOpen(false);
+                                      }}
+                                      className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
+                                    >
+                                      <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                                        {p.photoUrl ? (
+                                          <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                          <span className="font-serif italic font-bold text-base">
+                                            {p.name.charAt(0).toUpperCase()}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="font-bold text-sm text-[#07244b] truncate">{p.name}</p>
+                                        <p className="text-xs text-slate-500 truncate">{p.handle}</p>
+                                      </div>
+                                    </button>
+                                  ))
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
+                                {activeDesencalhandoUser.photoUrl ? (
+                                  <img src={activeDesencalhandoUser.photoUrl} alt={activeDesencalhandoUser.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span className="font-serif italic font-bold text-lg">
+                                    {activeDesencalhandoUser.name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                                  Desbloqueado ✓
+                                </p>
+                                <p className="font-bold text-sm text-[#07244b] truncate">
+                                  {activeDesencalhandoUser.name}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-1.5 text-center">
+                                <p className="text-[10px] text-emerald-700 font-bold uppercase">Feitos</p>
+                                <p className="text-lg font-bold text-emerald-700 leading-none">{completedList.length}/50</p>
+                              </div>
+                              <div className="bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5 text-center">
+                                <p className="text-[10px] text-[#07244b] font-bold uppercase">Pts</p>
+                                <p className="text-lg font-bold text-[#07244b] leading-none">{completedList.length * 25}</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setActiveDesencalhandoUser(null)}
+                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
+                                title="Trocar participante"
+                              >
+                                <LogOut className="w-4 h-4" />
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
+                      <h3 className="font-serif italic font-bold text-xl">
+                        Regras do Desafio
+                      </h3>
+                      <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
+                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Mensal e Geral.</li>
+                        <li>Você pode concluir apenas <strong>1 desafio por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
+                        <li>Ao concluir um desafio, ele fica marcado como feito e a trava semanal é ativada até o próximo domingo.</li>
+                      </ul>
+                      {activeDesencalhandoUser && alreadyCompletedThisWeek && (
+                        <div className="bg-amber-500/20 border border-amber-300/50 text-amber-100 rounded-2xl p-3 text-xs font-semibold">
+                          Você já cumpriu seu desafio desta semana (domingo a sábado). Volte no próximo domingo para marcar mais um!
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* 5 Blocos com os 50 desafios */}
+                  <div className="space-y-8">
+                    {DESENCALHANDO_CATEGORIES.map((category) => (
+                      <div key={category.id} className="space-y-3">
+                        <h3 className="font-serif italic font-bold text-xl text-[#07244b] border-b border-slate-200 pb-2">
+                          {category.title}
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                          {category.challenges.map((ch) => {
+                            const isDone = completedList.some((c) => c.challengeId === ch.id);
+                            const isLocked = !isDone && alreadyCompletedThisWeek && activeDesencalhandoUser;
+                            return (
+                              <button
+                                key={ch.id}
+                                type="button"
+                                disabled={isDone || isLocked}
+                                onClick={() => handleCompleteDesencalhandoChallenge(ch)}
+                                className={`rounded-2xl border p-4 text-left flex flex-col justify-between gap-2 transition ${
+                                  isDone
+                                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm'
+                                    : isLocked
+                                    ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                                    : 'bg-white border-slate-200 hover:border-[#07244b] hover:shadow-md cursor-pointer'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span
+                                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                      isDone
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-[#07244b]/10 text-[#07244b]'
+                                    }`}
+                                  >
+                                    {ch.label}
+                                  </span>
+                                  {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                                </div>
+                                <p className="text-xs font-semibold leading-snug">{ch.text}</p>
+                                <span className="text-[10px] font-bold text-slate-500">
+                                  {isDone ? 'Concluído ✓ (+25 pts)' : isLocked ? 'Aguarde domingo' : 'Clique para concluir (+25)'}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <span className="inline-block text-xs font-bold uppercase tracking-widest bg-[#07244b] text-[#5ce1e6] px-3.5 py-1 rounded-full">
-                  Desencalhando Estante 2027
-                </span>
-                <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
-                  Desencalhando Estante em 2027
-                </h2>
-                <p className="text-sm sm:text-base text-slate-600 max-w-lg mx-auto leading-relaxed">
-                  O administrador ainda está fazendo ajustes para a experiência do projeto{' '}
-                  <strong>Desencalhando Estante 2027</strong>. Em breve, todas as dinâmicas, listas e metas de leitura estarão disponíveis por aqui!
-                </p>
+              );
+            })()}
+
+            {/* ABA SABADANDO */}
+            {activeTab === 'sabadando' && (
+              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 max-w-4xl mx-auto">
+                <div className="flex flex-col md:flex-row gap-8 items-center">
+                  <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
+                    <div className="aspect-[2/3] p-6 flex flex-col justify-between bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-sky-900">
+                      <span className="text-[11px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full w-fit">
+                        16 de Janeiro
+                      </span>
+                      <div>
+                        <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
+                        <h3 className="font-serif italic font-bold text-2xl leading-snug">
+                          Na Ausência dos Homens
+                        </h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4 text-center md:text-left">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
+                      <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+                    </span>
+                    <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-[#07244b]">
+                      SabadANDO — 12 horas de leitura
+                    </h2>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      O <strong>SabadANDO</strong> é a nossa maratona mensal de leitura coletiva transmitida na Twitch e Kick, com 12 horas de sprints, bate-papo, música e muita companhia literária!
+                    </p>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      No dia <strong>16 de janeiro de 2027</strong>, o livro escolhido para nos acompanhar durante o SabadANDO é <strong>Na Ausência dos Homens</strong>.
+                    </p>
+
+                    <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                      <a
+                        href="https://www.twitch.tv/andolivconc"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
+                      >
+                        <Twitch className="w-4 h-4" /> Acompanhar na Twitch
+                      </a>
+                      <a
+                        href={INDICATIONS_FORM_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
+                      >
+                        <BookOpen className="w-4 h-4" /> Indicar próximo livro
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
           </main>
         </div>
       )}
 
-      {/* RODAPÉ OFICIAL COMPLETO */}
-      <footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
-        <div className="max-w-7xl mx-auto px-6 space-y-10">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-xl">
-              <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white">
-                Que tal ler a próxima história com a gente?
-              </h2>
-              <p className="text-sm sm:text-base text-white/80">
-                A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <a
-                href={FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-              >
-                Quero fazer parte <ChevronRight className="w-4 h-4" />
-              </a>
-
-              <a
-                href="https://www.instagram.com/andolivconc/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-sm px-6 py-3 rounded-full transition"
-              >
-                <Instagram className="w-4 h-4" /> Seguir @andolivconc
-              </a>
-            </div>
-          </div>
-
-          <div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
+      {/* Rodapé */}
+      <footer className="bg-[#051a36] text-white/75 border-t border-white/10 py-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <div className="text-center sm:text-left space-y-1">
+            <p className="font-serif italic font-bold text-base text-white">
+              Clubes do Ando
+            </p>
             <p>
-              Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
+              Comunidade literária criada por <strong>Andrey Oliveira</strong> (@andolivconc) • Aracaju/SE e o mundo.
             </p>
-            <p className="text-white/55 text-xs">
-              Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
-            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <a
+              href={INDICATIONS_FORM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#5ce1e6] transition font-semibold"
+            >
+              Indicar livros
+            </a>
+            <a
+              href="https://www.instagram.com/andolivconc/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#5ce1e6] transition font-semibold"
+            >
+              Instagram
+            </a>
+            <a
+              href="https://www.twitch.tv/andolivconc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#5ce1e6] transition font-semibold"
+            >
+              Twitch
+            </a>
+            <a
+              href="https://www.catarse.com.br/andolivconc"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#5ce1e6] transition font-semibold"
+            >
+              Catarse
+            </a>
           </div>
         </div>
       </footer>
