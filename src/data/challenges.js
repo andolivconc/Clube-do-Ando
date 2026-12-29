@@ -73,4 +73,17 @@ export const DESENCALHANDO_CATEGORIES = [
       { id: 44, label: 'DESAFIO 4', text: 'O que você associa a um tempo difícil' },
       { id: 45, label: 'DESAFIO 5', text: 'O que você sente culpa de não ter lido' },
       { id: 46, label: 'DESAFIO 6', text: 'O sempre passado na frente de outro' },
-      { id: 47, label: 'DESAFIO 7', text: 'O adiado sem
+      { id: 47, label: 'DESAFIO 7', text: 'O adiado sem motivo claro' },
+      { id: 48, label: 'DESAFIO 8', text: 'O que já tentou começar +1 vez' },
+      { id: 49, label: 'DESAFIO 9', text: 'O deixado para quando tivesse mais tempo' },
+      { id: 50, label: 'DESAFIO 10', text: 'O que acha que não combina mais com você' },
+    ],
+  },
+];
+
+export const getCurrentSunSatWeekKey = () => {
+  const now = new Date();
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - now.getDay());
+  return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
+};
