@@ -54,10 +54,15 @@ import {
   FEATURED_SLIDES,
   INITIAL_READ_BOOKS,
 } from './data/clubs';
+import { DESENCALHANDO_CATEGORIES } from './data/challenges';
 import {
-  DESENCALHANDO_CATEGORIES,
+  MONTH_NAMES,
+  formatDateKeyBR,
   getCurrentSunSatWeekKey,
-} from './data/challenges';
+  getCurrentSatFriRange,
+  parseBookMonthSortValue,
+  formatTimeAgo,
+} from './utils/dates';
 import {
   WEEKDAYS,
   JAN_2027_START_WEEKDAY,
@@ -74,10 +79,6 @@ const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
   imageUrl: `/figurinha-${i + 1}.png`,
 }));
 
-const MONTH_NAMES = [
-  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
-  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
-];
 
 const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   id: i + 1,
@@ -85,14 +86,6 @@ const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   month,
   imageUrl: `/selo-${i + 1}.png`,
 }));
-
-const formatDateKeyBR = (dateKey) => {
-  const parts = String(dateKey || '').split('-');
-  if (parts.length !== 3) return dateKey;
-  const [y, m, d] = parts;
-  const mName = MONTH_NAMES[Number(m) - 1] || m;
-  return `${Number(d)} de ${mName} de ${y}`;
-};
 
 export default function App() {
   const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
@@ -189,20 +182,6 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
-  const getCurrentSatFriRange = () => {
-    const now = new Date();
-    const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
-    const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
-    const start = new Date(now);
-    start.setDate(now.getDate() + diffToSaturday);
-    const end = new Date(start);
-    end.setDate(start.getDate() + 6); // Sexta-feira
-
-    const toISO = (d) =>
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-    return { start: toISO(start), end: toISO(end) };
-  };
 
   const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
   const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
@@ -365,33 +344,6 @@ export default function App() {
     setActiveCatalogBook(null);
     setActiveTab('resenhas');
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Transforma "Janeiro/2027" ou "jan/2027" em um número (ex: 202701) para ordenar do mais recente ao mais antigo
-  const parseBookMonthSortValue = (monthStr) => {
-    if (!monthStr) return 0;
-    const normalized = String(monthStr).toLowerCase().trim();
-    const yearMatch = normalized.match(/\d{4}/);
-    const year = yearMatch ? Number(yearMatch[0]) : 0;
-
-    const monthMap = {
-      jan: 1, janeiro: 1,
-      fev: 2, fevereiro: 2,
-      mar: 3, março: 3, marco: 3,
-      abr: 4, abril: 4,
-      mai: 5, maio: 5,
-      jun: 6, junho: 6,
-      jul: 7, julho: 7,
-      ago: 8, agosto: 8,
-      set: 9, setembro: 9,
-      out: 10, outubro: 10,
-      nov: 11, novembro: 11,
-      dez: 12, dezembro: 12,
-    };
-
-    const monthKey = normalized.split('/')[0].trim();
-    const monthNum = monthMap[monthKey] || 0;
-    return year * 100 + monthNum;
   };
 
   const goToPostInMural = (postId) => {
@@ -566,18 +518,6 @@ export default function App() {
       .filter((m) => m[rankingMode] > 0)
       .sort((a, b) => b[rankingMode] - a[rankingMode]);
   }, [allParticipants, streaksDocs, desencalhandoDocs, posts, rankingMode, weekStart, weekEnd]);
-
-  const formatTimeAgo = (createdAt) => {
-    if (!createdAt) return 'agora';
-    const diffSeconds = Math.floor((Date.now() - createdAt) / 1000);
-    if (diffSeconds < 60) return 'agora mesmo';
-    const diffMinutes = Math.floor(diffSeconds / 60);
-    if (diffMinutes < 60) return `há ${diffMinutes} min`;
-    const diffHours = Math.floor(diffMinutes / 60);
-    if (diffHours < 24) return diffHours === 1 ? 'há 1 hora' : `há ${diffHours} horas`;
-    const diffDays = Math.floor(diffHours / 24);
-    return diffDays === 1 ? 'há 1 dia' : `há ${diffDays} dias`;
-  };
 
   const triggerBotAlert = (message) => {
     setToast(message);
