@@ -770,6 +770,22 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'prsicila-teles',
+    name: 'Priscila Teles',
+    handle: '@priscilateles_oficial',
+    password: '2894',
+    photoUrl: '/foto-pri-teles.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Leituras Nacionais'],
+    joinDate: '29/12/2026',
+    favBook: 'Como Eu era Antes de Você',
+    favCharacter: 'Rom (Deusa de sangue)',
+    favGenre: 'Fantasia/romance/suspense',
+    favAuthor: 'Colleen Hoover',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
