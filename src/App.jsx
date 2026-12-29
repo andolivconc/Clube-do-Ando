@@ -1255,6 +1255,8 @@ export default function App() {
   const [showPointsHistory, setShowPointsHistory] = useState(false);
   const [activeAlbum, setActiveAlbum] = useState(null);
   const [selectedClubFilter, setSelectedClubFilter] = useState(null);
+  const [selectedReviewClubFilter, setSelectedReviewClubFilter] = useState(null);
+  const [highlightedPostId, setHighlightedPostId] = useState(null);
   const [participantsSearch, setParticipantsSearch] = useState('');
 
   // Rota da Ofensiva
@@ -1479,6 +1481,47 @@ export default function App() {
     setActiveCatalogBook(null);
     setActiveTab('resenhas');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Transforma "Janeiro/2027" ou "jan/2027" em um número (ex: 202701) para ordenar do mais recente ao mais antigo
+  const parseBookMonthSortValue = (monthStr) => {
+    if (!monthStr) return 0;
+    const normalized = String(monthStr).toLowerCase().trim();
+    const yearMatch = normalized.match(/\d{4}/);
+    const year = yearMatch ? Number(yearMatch[0]) : 0;
+
+    const monthMap = {
+      jan: 1, janeiro: 1,
+      fev: 2, fevereiro: 2,
+      mar: 3, março: 3, marco: 3,
+      abr: 4, abril: 4,
+      mai: 5, maio: 5,
+      jun: 6, junho: 6,
+      jul: 7, julho: 7,
+      ago: 8, agosto: 8,
+      set: 9, setembro: 9,
+      out: 10, outubro: 10,
+      nov: 11, novembro: 11,
+      dez: 12, dezembro: 12,
+    };
+
+    const monthKey = normalized.split('/')[0].trim();
+    const monthNum = monthMap[monthKey] || 0;
+    return year * 100 + monthNum;
+  };
+
+  const goToPostInMural = (postId) => {
+    setActiveTab('comunidade');
+    setHighlightedPostId(postId);
+    setTimeout(() => {
+      const el = document.getElementById(`post-${postId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 150);
+    setTimeout(() => {
+      setHighlightedPostId(null);
+    }, 3500);
   };
   
   useEffect(() => {
@@ -4794,8 +4837,16 @@ export default function App() {
                 <div className="space-y-4">
                   {posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
-                    return (
-                      <div key={post.id} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl">
+                   return (
+                      <div
+                        key={post.id}
+                        id={`post-${post.id}`}
+                        className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl transition-all duration-300 ${
+                          highlightedPostId === post.id
+                            ? 'ring-4 ring-[#5ce1e6] scale-[1.01]'
+                            : ''
+                        }`}
+                      >
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
@@ -5015,156 +5066,251 @@ export default function App() {
               </div>
             )}
 
-            {/* ABA RESENHAS */}
-            {activeTab === 'resenhas' && (
-              <div className="space-y-6">
-                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
-                      <BookOpen className="w-3.5 h-3.5" /> Resenhas da Comunidade
-                    </span>
-                    <h2 className="font-serif italic font-bold text-2xl sm:text-3xl">
-                      Leia as resenhas dos membros da Comunidade do Ando
-                    </h2>
-                    <p className="text-slate-600 text-sm mt-1">
-                      Os livros aparecem aqui automaticamente assim que a primeira resenha é publicada. Deslize os balões para o lado para ler todas!
-                    </p>
+           {/* ABA RESENHAS */}
+            {activeTab === 'resenhas' && (() => {
+              const filteredReviewBooks = selectedReviewClubFilter
+                ? reviewsByBook.filter((b) => b.club === selectedReviewClubFilter)
+                : reviewsByBook;
+
+              const sortedReviewBooks = [...filteredReviewBooks].sort((a, b) => {
+                if (a.title === focusedReviewBook) return -1;
+                if (b.title === focusedReviewBook) return 1;
+                return parseBookMonthSortValue(b.month) - parseBookMonthSortValue(a.month);
+              });
+
+              return (
+                <div className="space-y-6">
+                  <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
+                        <BookOpen className="w-3.5 h-3.5" /> Resenhas da Comunidade
+                      </span>
+                      <h2 className="font-serif italic font-bold text-2xl sm:text-3xl">
+                        Leia as resenhas dos membros da Comunidade do Ando
+                      </h2>
+                      <p className="text-slate-600 text-sm mt-1">
+                        Os livros aparecem aqui automaticamente assim que a primeira resenha é publicada, sempre com os mais recentes no topo. Deslize os balões para o lado para ler todas!
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('comunidade')}
+                      className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                    >
+                      + Publicar resenha
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('comunidade')}
-                    className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                  >
-                    + Publicar resenha
-                  </button>
-                </div>
-
-                {reviewsByBook.length === 0 ? (
-                  <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
-                    <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
-                    <p className="font-bold text-base text-[#07244b]">
-                      Ainda não há resenhas publicadas.
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Assim que alguém cadastrar uma resenha na aba Mural de Conversas, a capa do livro e os balões aparecerão aqui automaticamente!
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-6">
-                    {[...reviewsByBook]
-                      .sort((a, b) =>
-                        a.title === focusedReviewBook ? -1 : b.title === focusedReviewBook ? 1 : 0
-                      )
-                      .map((book) => (
-                        <div
-                          key={book.title}
-                          className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 sm:p-6 shadow-xl border-2 ${
-                            focusedReviewBook === book.title ? 'border-[#5ce1e6]' : 'border-transparent'
+                  {/* Filtros por clube (igual à aba Participantes) */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {CLUB_FILTERS.map((club) => {
+                      const isSelected = selectedReviewClubFilter === club.id;
+                      return (
+                        <button
+                          key={club.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedReviewClubFilter(isSelected ? null : club.id)
+                          }
+                          className={`bg-white/95 rounded-2xl p-4 shadow-lg flex flex-col items-center gap-2.5 transition border-2 ${
+                            isSelected
+                              ? 'border-[#5ce1e6] ring-4 ring-[#5ce1e6]/30'
+                              : 'border-transparent'
                           }`}
                         >
-                          <div className="flex flex-col md:flex-row gap-5 items-start">
-                            {/* Capa à esquerda */}
-                            <div className="w-36 sm:w-40 shrink-0 mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
-                              <div className="w-36 sm:w-40 h-56 rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br from-[#07244b] to-slate-900 text-white">
-                                {book.cover ? (
-                                  <img
-                                    src={book.cover}
-                                    alt={book.title}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <div className="w-full h-full p-4 flex items-end font-serif italic font-bold text-base">
-                                    {book.title}
-                                  </div>
-                                )}
-                              </div>
-                              <p className="font-serif italic font-bold text-sm text-[#07244b] mt-2.5 leading-snug">
-                                {book.title}
-                              </p>
-                              {book.author && (
-                                <p className="text-[11px] text-slate-500">{book.author}</p>
-                              )}
-                              {book.month && (
-                                <p className="text-[11px] font-semibold text-[#07244b]/80">{book.month}</p>
-                              )}
-                              <span className="mt-1.5 text-[10px] font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">
-                                {book.reviews.length}{' '}
-                                {book.reviews.length === 1 ? 'resenha' : 'resenhas'}
-                              </span>
-                            </div>
+                          <div className="w-20 h-20 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center">
+                            <img
+                              src={club.logo}
+                              alt={club.name}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <span className="text-sm font-serif italic font-bold text-[#07244b] text-center">
+                            {club.name}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                            {/* Balões rolando para o lado */}
-                            <div className="flex-1 min-w-0 w-full">
-                              <div className="flex gap-4 overflow-x-auto pb-3 scroll-smooth">
-                                {book.reviews.map((rev) => {
-                                  const isHidden = rev.spoiler && !revealedSpoilers[rev.id];
-                                  return (
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-xs font-semibold text-white/90">
+                      {selectedReviewClubFilter
+                        ? `Mostrando resenhas de: ${selectedReviewClubFilter} (${sortedReviewBooks.length})`
+                        : `Todos os clubes (${sortedReviewBooks.length} ${
+                            sortedReviewBooks.length === 1 ? 'livro' : 'livros'
+                          })`}
+                    </p>
+                    {selectedReviewClubFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedReviewClubFilter(null)}
+                        className="text-xs font-bold bg-white text-[#07244b] hover:bg-blue-50 px-3.5 py-1.5 rounded-full transition shadow-sm"
+                      >
+                        Mostrar todos os clubes
+                      </button>
+                    )}
+                  </div>
+
+                  {sortedReviewBooks.length === 0 ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
+                      <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
+                      <p className="font-bold text-base text-[#07244b]">
+                        {selectedReviewClubFilter
+                          ? `Ainda não há resenhas cadastradas para o ${selectedReviewClubFilter}.`
+                          : 'Ainda não há resenhas publicadas.'}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        Assim que alguém cadastrar uma resenha na aba Mural de Conversas, a capa do livro e os balões aparecerão aqui automaticamente!
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {sortedReviewBooks.map((book) => {
+                        const clubInfo = CLUB_FILTERS.find((c) => c.id === book.club);
+
+                        return (
+                          <div
+                            key={book.title}
+                            className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 sm:p-6 shadow-xl border-2 ${
+                              focusedReviewBook === book.title
+                                ? 'border-[#5ce1e6]'
+                                : 'border-transparent'
+                            }`}
+                          >
+                            <div className="flex flex-col md:flex-row gap-5 items-start">
+                              {/* Capa à esquerda com logo circular do clube no canto superior esquerdo */}
+                              <div className="w-36 sm:w-40 shrink-0 mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
+                                <div className="relative w-36 sm:w-40 h-56 rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br from-[#07244b] to-slate-900 text-white">
+                                  {clubInfo && (
                                     <div
-                                      key={rev.id}
-                                      className="w-72 sm:w-80 shrink-0 bg-slate-50 border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-3"
+                                      className="absolute top-2 left-2 z-10 w-8 h-8 rounded-full overflow-hidden border-2 border-white shadow-md bg-[#07244b] flex items-center justify-center"
+                                      title={clubInfo.name}
                                     >
-                                      <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2.5 min-w-0">
-                                          <div className="w-9 h-9 rounded-full bg-[#07244b] text-[#5ce1e6] font-bold flex items-center justify-center text-xs overflow-hidden shrink-0">
-                                            {rev.photoUrl ? (
-                                              <img
-                                                src={rev.photoUrl}
-                                                alt={rev.author}
-                                                className="w-full h-full object-cover"
-                                              />
-                                            ) : (
-                                              rev.avatar
+                                      <img
+                                        src={clubInfo.logo}
+                                        alt={clubInfo.name}
+                                        className="w-full h-full object-cover"
+                                      />
+                                    </div>
+                                  )}
+
+                                  {book.cover ? (
+                                    <img
+                                      src={book.cover}
+                                      alt={book.title}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <div className="w-full h-full p-4 flex items-end font-serif italic font-bold text-base">
+                                      {book.title}
+                                    </div>
+                                  )}
+                                </div>
+                                <p className="font-serif italic font-bold text-sm text-[#07244b] mt-2.5 leading-snug">
+                                  {book.title}
+                                </p>
+                                {book.author && (
+                                  <p className="text-[11px] text-slate-500">{book.author}</p>
+                                )}
+                                {book.month && (
+                                  <p className="text-[11px] font-semibold text-[#07244b]/80">
+                                    {book.month}
+                                  </p>
+                                )}
+                                <span className="mt-1.5 text-[10px] font-bold bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full">
+                                  {book.reviews.length}{' '}
+                                  {book.reviews.length === 1 ? 'resenha' : 'resenhas'}
+                                </span>
+                              </div>
+
+                              {/* Balões rolando para o lado (altura fixa igual à da capa: h-56) */}
+                              <div className="flex-1 min-w-0 w-full">
+                                <div className="flex gap-4 overflow-x-auto pb-3 scroll-smooth">
+                                  {book.reviews.map((rev) => {
+                                    const isHidden = rev.spoiler && !revealedSpoilers[rev.id];
+                                    const isLongReview = String(rev.content || '').length > 220;
+
+                                    return (
+                                      <div
+                                        key={rev.id}
+                                        className="w-72 sm:w-80 h-56 shrink-0 bg-slate-50 border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col justify-between gap-2 overflow-hidden"
+                                      >
+                                        <div className="flex items-center justify-between gap-2 shrink-0">
+                                          <div className="flex items-center gap-2.5 min-w-0">
+                                            <div className="w-9 h-9 rounded-full bg-[#07244b] text-[#5ce1e6] font-bold flex items-center justify-center text-xs overflow-hidden shrink-0">
+                                              {rev.photoUrl ? (
+                                                <img
+                                                  src={rev.photoUrl}
+                                                  alt={rev.author}
+                                                  className="w-full h-full object-cover"
+                                                />
+                                              ) : (
+                                                rev.avatar
+                                              )}
+                                            </div>
+                                            <div className="min-w-0">
+                                              <p className="font-bold text-xs text-[#07244b] truncate">
+                                                {rev.author}
+                                              </p>
+                                              <p className="text-[10px] text-slate-500 truncate">
+                                                {rev.handle} • {formatTimeAgo(rev.createdAt)}
+                                              </p>
+                                            </div>
+                                          </div>
+                                          {rev.spoiler && (
+                                            <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
+                                              Spoiler
+                                            </span>
+                                          )}
+                                        </div>
+
+                                        {isHidden ? (
+                                          <div className="flex-1 flex items-center justify-center bg-slate-200/70 rounded-2xl p-4 text-center">
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                setRevealedSpoilers({
+                                                  ...revealedSpoilers,
+                                                  [rev.id]: true,
+                                                })
+                                              }
+                                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                                            >
+                                              <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                                            </button>
+                                          </div>
+                                        ) : (
+                                          <div className="flex-1 min-h-0 flex flex-col justify-between gap-2">
+                                            <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line line-clamp-5 overflow-hidden">
+                                              {rev.content}
+                                            </p>
+                                            {isLongReview && (
+                                              <button
+                                                type="button"
+                                                onClick={() => goToPostInMural(rev.id)}
+                                                className="self-start text-[11px] font-bold text-[#07244b] hover:text-[#0c3a75] underline underline-offset-2 transition shrink-0"
+                                              >
+                                                Ver mais
+                                              </button>
                                             )}
                                           </div>
-                                          <div className="min-w-0">
-                                            <p className="font-bold text-xs text-[#07244b] truncate">
-                                              {rev.author}
-                                            </p>
-                                            <p className="text-[10px] text-slate-500 truncate">
-                                              {rev.handle} • {formatTimeAgo(rev.createdAt)}
-                                            </p>
-                                          </div>
-                                        </div>
-                                        {rev.spoiler && (
-                                          <span className="text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full shrink-0">
-                                            Spoiler
-                                          </span>
                                         )}
                                       </div>
-
-                                      {isHidden ? (
-                                        <div className="bg-slate-200/70 rounded-2xl p-4 text-center">
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              setRevealedSpoilers({
-                                                ...revealedSpoilers,
-                                                [rev.id]: true,
-                                              })
-                                            }
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
-                                          >
-                                            <Eye className="w-3.5 h-3.5" /> Revelar spoiler
-                                          </button>
-                                        </div>
-                                      ) : (
-                                        <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
-                                          {rev.content}
-                                        </p>
-                                      )}
-                                    </div>
-                                  );
-                                })}
+                                    );
+                                  })}
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
-                  </div>
-                )}
-              </div>
-            )}
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
 
             {/* ABA CONQUISTAS / RANKING */}
             {activeTab === 'conquistas' && (
