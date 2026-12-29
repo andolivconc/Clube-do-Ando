@@ -5823,8 +5823,8 @@ export default function App() {
                   <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
                     {!brokenImages['sabadando-cover'] ? (
                       <img
-                        src="/capa-ausencia-dos-homens.jpg"
-                        alt="Na Ausência dos Homens"
+                        src="/foto-sol-limão.jpg"
+                        alt="Sol de Limão"
                         onError={() =>
                           setBrokenImages((prev) => ({ ...prev, 'sabadando-cover': true }))
                         }
@@ -5838,7 +5838,7 @@ export default function App() {
                         <div>
                           <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
                           <h3 className="font-serif italic font-bold text-2xl leading-snug">
-                            Na Ausência dos Homens
+                            Sol de Limão
                           </h3>
                         </div>
                       </div>
