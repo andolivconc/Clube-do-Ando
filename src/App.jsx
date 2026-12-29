@@ -689,7 +689,7 @@ const PARTICIPANTS = [
   {
     id: 'laris-silva',
     name: 'Laris Silva',
-    handle: '@larissdsx ',
+    handle: '@larissdsx',
     password: '5971',
     platform: 'twitch',
     photoUrl: '/foto-laris-silva.jpg',
@@ -711,7 +711,7 @@ const PARTICIPANTS = [
     platform: 'twitch',
     photoUrl: '/foto-jonas-santos.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Clube Intergalático'],
+    clubs: ['Clube Intergaláctico'],
     joinDate: '27/07/2024',
     favBook: 'Um Dia - David Nicholls',
     favCharacter: 'Emma',
@@ -727,7 +727,7 @@ const PARTICIPANTS = [
     password: '9632',
     photoUrl: '/foto-cinthia-borges.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Leituras Nacionais'],
+    clubs: ['Clube Leituras Nacionais'],
     joinDate: '28/12/2026',
     favBook: 'Noites Brancas',
     favCharacter: 'Raskólnikov',
@@ -744,7 +744,7 @@ const PARTICIPANTS = [
     platform: 'twitch',
     photoUrl: '/foto-gael-lopes.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Leituras Nacionais'],
+    clubs: ['Clube Leituras Nacionais'],
     joinDate: '07/10/2023',
     favBook: 'Flores para Algernon',
     favCharacter: 'Roman Kitt',
@@ -761,7 +761,7 @@ const PARTICIPANTS = [
     platform: 'twitch',
     photoUrl: '/foto-geisi-rocha.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Leituras Nacionais'],
+    clubs: ['Clube Leituras Nacionais'],
     joinDate: '01/04/2024',
     favBook: 'Orgulho e Preconceito',
     favCharacter: 'Percy Jackson',
@@ -771,13 +771,13 @@ const PARTICIPANTS = [
     stamps: [],
   },
   {
-    id: 'prsicila-teles',
+    id: 'priscila-teles',
     name: 'Priscila Teles',
     handle: '@priscilateles_oficial',
     password: '2894',
     photoUrl: '/foto-pri-teles.jpg',
     mainClub: 'Clube do Ando',
-    clubs: ['Leituras Nacionais'],
+    clubs: ['Clube Leituras Nacionais'],
     joinDate: '29/12/2026',
     favBook: 'Como Eu era Antes de Você',
     favCharacter: 'Rom (Deusa de sangue)',
@@ -1053,7 +1053,7 @@ const CLUB_CATALOGS = [
       },
       {
         title: 'A Biblioteca da Meia-Noite',
-        author: 'Colleen Hoover',
+        author: 'Matt Haig',
         month: 'Setembro/2026',
         cover: '/capa-biblioteca-meia.jpg',
       },
@@ -1137,7 +1137,7 @@ const CLUB_CATALOGS = [
       },
       {
         title: 'O Paciente Inglês',
-        author: 'Michael Ondaatjse',
+        author: 'Michael Ondaatje',
         month: 'Junho/2025',
         cover: '/capa-paciente-ingles.jpg',
       },
@@ -1274,6 +1274,7 @@ export default function App() {
   const [desencalhandoPassError, setDesencalhandoPassError] = useState('');
   const [activeDesencalhandoUser, setActiveDesencalhandoUser] = useState(null);
   const [desencalhandoDocs, setDesencalhandoDocs] = useState([]);
+  const [confirmDesencalhandoChallenge, setConfirmDesencalhandoChallenge] = useState(null);
 
   // Exclusão com senha de Administrador (comentários e respostas)
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -1330,6 +1331,7 @@ export default function App() {
   const [newPostSpoiler, setNewPostSpoiler] = useState(false);
   const [isBookReview, setIsBookReview] = useState(false);
   const [selectedReviewBook, setSelectedReviewBook] = useState('');
+  const [reviewBookSearch, setReviewBookSearch] = useState('');
 
   // Respostas
   const [replyingTo, setReplyingTo] = useState(null);
@@ -1694,6 +1696,24 @@ export default function App() {
     );
   };
 
+  const getMemberReviewsThisWeekCount = (member) => {
+    if (!member) return 0;
+    const currentWeekKey = getCurrentSunSatWeekKey();
+    return posts.filter((p) => {
+      if (!p.isReview) return false;
+      const isSameMember = p.authorId === member.id || p.handle === member.handle;
+      if (!isSameMember) return false;
+
+      if (p.weekKey) return p.weekKey === currentWeekKey;
+      if (!p.createdAt) return false;
+      const d = new Date(p.createdAt);
+      const sunday = new Date(d);
+      sunday.setDate(d.getDate() - d.getDay());
+      const postWeekKey = `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
+      return postWeekKey === currentWeekKey;
+    }).length;
+  };
+
   const handleUnlockStreak = async (e) => {
     e.preventDefault();
     if (!pendingParticipant) return;
@@ -1780,7 +1800,32 @@ export default function App() {
       triggerBotAlert(`Desafio "${challenge.text}" concluído! +25 pontos no ranking!`);
     } catch {
       triggerBotAlert('Erro ao salvar o desafio. Tente novamente.');
+    } finally {
+      setConfirmDesencalhandoChallenge(null);
     }
+  };
+
+  const handleRequestDesencalhandoChallenge = (challenge) => {
+    if (!activeDesencalhandoUser) {
+      triggerBotAlert('Pesquise seu nome e digite sua senha para marcar um desafio!');
+      return;
+    }
+    const userDoc = desencalhandoDocs.find((d) => d.id === activeDesencalhandoUser.id);
+    const completed = Array.isArray(userDoc?.completed) ? userDoc.completed : [];
+
+    if (completed.some((c) => c.challengeId === challenge.id)) {
+      triggerBotAlert('Você já cumpriu este desafio!');
+      return;
+    }
+
+    const currentWeekKey = getCurrentSunSatWeekKey();
+    const completedThisWeekCount = completed.filter((c) => c.weekKey === currentWeekKey).length;
+    if (completedThisWeekCount >= 2) {
+      triggerBotAlert('Você já cumpriu 2 desafios nesta semana (domingo a sábado). Volte no próximo domingo!');
+      return;
+    }
+
+    setConfirmDesencalhandoChallenge(challenge);
   };
 
   const handleRequestCardAccess = (participant) => {
@@ -1882,6 +1927,10 @@ export default function App() {
     if (!newPostText.trim()) return;
 
     if (isBookReview) {
+      if (getMemberReviewsThisWeekCount(selectedCommentMember) >= 2) {
+        triggerBotAlert('Você já publicou 2 resenhas nesta semana (domingo a sábado). Volte no próximo domingo!');
+        return;
+      }
       if (!selectedReviewBook) {
         triggerBotAlert('Escolha o livro que você está resenhando!');
         return;
@@ -1893,6 +1942,7 @@ export default function App() {
     }
 
     const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
+    const currentWeekKey = getCurrentSunSatWeekKey();
 
     try {
       await addDoc(collection(db, 'comments'), {
@@ -1902,6 +1952,7 @@ export default function App() {
         avatar: selectedCommentMember.name.charAt(0).toUpperCase(),
         photoUrl: selectedCommentMember.photoUrl || '',
         createdAt: Date.now(),
+        weekKey: currentWeekKey,
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
         isReview: isBookReview,
@@ -1914,6 +1965,7 @@ export default function App() {
       setNewPostSpoiler(false);
       setIsBookReview(false);
       setSelectedReviewBook('');
+      setReviewBookSearch('');
       triggerBotAlert(
         isBookReview
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
@@ -2371,6 +2423,54 @@ export default function App() {
               Desbloquear Desafios
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
+      {confirmDesencalhandoChallenge && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center">
+            <button
+              type="button"
+              onClick={() => setConfirmDesencalhandoChallenge(null)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+              <CheckCircle2 className="w-6 h-6" />
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#07244b]/10 text-[#07244b] px-2.5 py-0.5 rounded-full">
+                {confirmDesencalhandoChallenge.label}
+              </span>
+              <h3 className="text-lg font-bold font-serif italic text-[#07244b] leading-snug">
+                {confirmDesencalhandoChallenge.text}
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                Certeza que concluiu esse desafio? Você só consegue fazer correções nas marcações solicitando alterações ao Ando.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmDesencalhandoChallenge(null)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCompleteDesencalhandoChallenge(confirmDesencalhandoChallenge)}
+                className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Sim, concluí!
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
@@ -4527,53 +4627,135 @@ export default function App() {
                   </div>
 
                   {/* Opção de Cadastrar Resenha */}
-                  <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 space-y-2.5">
+                  <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 space-y-3">
                     <label className="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={isBookReview}
                         onChange={(e) => {
                           setIsBookReview(e.target.checked);
-                          if (!e.target.checked) setSelectedReviewBook('');
+                          if (!e.target.checked) {
+                            setSelectedReviewBook('');
+                            setReviewBookSearch('');
+                          }
                         }}
                         className="rounded text-purple-700"
                       />
-                      Cadastrar resenha de livro lido (+30 pontos)
+                      Cadastrar resenha de livro lido (+30 pontos • máx. 2 por semana)
                     </label>
 
-                    {isBookReview && (
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] text-purple-800">
-                          Escolha o livro (apenas 1 resenha permitida por livro; já resenhados ficam bloqueados):
-                        </p>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {availableReviewBooks.map((book) => {
-                            const alreadyReviewed = hasMemberReviewedBook(selectedCommentMember, book.title);
-                            const isSelected = selectedReviewBook === book.title;
-                            return (
+                    {isBookReview && (() => {
+                      const reviewsThisWeek = getMemberReviewsThisWeekCount(selectedCommentMember);
+                      const reachedWeeklyLimit = selectedCommentMember && reviewsThisWeek >= 2;
+                      const term = reviewBookSearch.trim().toLowerCase();
+
+                      const filteredBooks = term
+                        ? availableReviewBooks.filter((b) =>
+                            b.title.toLowerCase().includes(term)
+                          )
+                        : availableReviewBooks;
+
+                      const groupedByClub = filteredBooks.reduce((acc, book) => {
+                        const clubKey = book.club || 'Outros Livros';
+                        if (!acc[clubKey]) acc[clubKey] = [];
+                        acc[clubKey].push(book);
+                        return acc;
+                      }, {});
+
+                      const clubEntries = Object.entries(groupedByClub);
+
+                      return (
+                        <div className="space-y-3">
+                          {reachedWeeklyLimit && (
+                            <div className="bg-amber-100 border border-amber-300 text-amber-900 rounded-xl p-2.5 text-xs font-semibold">
+                              Você já publicou 2 resenhas nesta semana (domingo a sábado). Volte no próximo domingo para publicar mais!
+                            </div>
+                          )}
+
+                          <p className="text-[11px] text-purple-800">
+                            Pesquise ou escolha o livro abaixo (1 resenha por livro e até 2 resenhas por semana, de domingo a sábado):
+                          </p>
+
+                          {/* Campo de pesquisa */}
+                          <div className="relative">
+                            <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                            <input
+                              type="text"
+                              value={reviewBookSearch}
+                              onChange={(e) => setReviewBookSearch(e.target.value)}
+                              placeholder="Pesquisar livro..."
+                              className="w-full bg-white border border-purple-200 rounded-xl pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600"
+                            />
+                            {reviewBookSearch && (
                               <button
-                                key={book.title}
                                 type="button"
-                                disabled={alreadyReviewed}
-                                onClick={() => setSelectedReviewBook(book.title)}
-                                className={`text-left px-3 py-2 rounded-xl border text-xs transition ${
-                                  alreadyReviewed
-                                    ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
-                                    : isSelected
-                                    ? 'bg-purple-600 text-white border-purple-700 font-bold shadow-sm'
-                                    : 'bg-white text-slate-800 border-purple-200 hover:border-purple-500'
-                                }`}
+                                onClick={() => setReviewBookSearch('')}
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                aria-label="Limpar busca"
                               >
-                                <p className="truncate font-semibold">{book.title}</p>
-                                <p className={`text-[10px] truncate ${alreadyReviewed ? 'text-slate-400' : isSelected ? 'text-purple-100' : 'text-slate-500'}`}>
-                                  {alreadyReviewed ? 'Resenha já publicada ✓' : book.club}
-                                </p>
+                                <X className="w-3.5 h-3.5" />
                               </button>
-                            );
-                          })}
+                            )}
+                          </div>
+
+                          {/* Lista agrupada por clube (todos os quadradinhos visíveis) */}
+                          {clubEntries.length === 0 ? (
+                            <div className="bg-white border border-dashed border-purple-300 rounded-xl p-4 text-center text-xs text-purple-900 font-semibold">
+                              Esse livro nunca foi lido na comunidade do Ando.
+                            </div>
+                          ) : (
+                            <div className="space-y-4">
+                              {clubEntries.map(([clubName, books]) => (
+                                <div key={clubName} className="space-y-1.5">
+                                  <p className="text-[11px] font-bold uppercase tracking-wider text-purple-900 border-b border-purple-200 pb-1">
+                                    {clubName} ({books.length})
+                                  </p>
+                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    {books.map((book) => {
+                                      const alreadyReviewed = hasMemberReviewedBook(selectedCommentMember, book.title);
+                                      const isSelected = selectedReviewBook === book.title;
+                                      const isDisabled = alreadyReviewed || reachedWeeklyLimit;
+                                      return (
+                                        <button
+                                          key={book.title}
+                                          type="button"
+                                          disabled={isDisabled}
+                                          onClick={() => setSelectedReviewBook(book.title)}
+                                          className={`text-left px-3 py-2 rounded-xl border text-xs transition ${
+                                            isDisabled
+                                              ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed'
+                                              : isSelected
+                                              ? 'bg-purple-600 text-white border-purple-700 font-bold shadow-sm'
+                                              : 'bg-white text-slate-800 border-purple-200 hover:border-purple-500'
+                                          }`}
+                                        >
+                                          <p className="truncate font-semibold">{book.title}</p>
+                                          <p
+                                            className={`text-[10px] truncate ${
+                                              isDisabled
+                                                ? 'text-slate-400'
+                                                : isSelected
+                                                ? 'text-purple-100'
+                                                : 'text-slate-500'
+                                            }`}
+                                          >
+                                            {alreadyReviewed
+                                              ? 'Resenha já publicada ✓'
+                                              : reachedWeeklyLimit
+                                              ? 'Limite semanal atingido'
+                                              : book.club}
+                                          </p>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
 
                   <textarea
@@ -5021,8 +5203,8 @@ export default function App() {
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
-                        Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong>.
-                      </p>
+  Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong> e até <strong>2 resenhas por semana</strong> (de domingo a sábado).
+</p>
                     </div>
 
                     <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
@@ -5796,7 +5978,7 @@ export default function App() {
                                 key={ch.id}
                                 type="button"
                                 disabled={isDone || isLocked}
-                                onClick={() => handleCompleteDesencalhandoChallenge(ch)}
+                                onClick={() => handleRequestDesencalhandoChallenge(ch)}
                                 className={`rounded-2xl border p-4 text-left flex flex-col justify-between gap-2 transition ${
                                   isDone
                                     ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm'
@@ -5839,7 +6021,7 @@ export default function App() {
                   <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
                     {!brokenImages['sabadando-cover'] ? (
                       <img
-                        src="/foto-sol-limão.jpg"
+                        src="/foto-sol-limao.jpg"
                         alt="Sol de Limão"
                         onError={() =>
                           setBrokenImages((prev) => ({ ...prev, 'sabadando-cover': true }))
