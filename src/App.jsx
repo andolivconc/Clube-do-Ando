@@ -753,6 +753,23 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'geisi-rocha',
+    name: 'Geisiane Rocha',
+    handle: '@geisychrox11',
+    password: '8963',
+    platform: 'twitch',
+    photoUrl: '/foto-geisi-rocha.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Leituras Nacionais'],
+    joinDate: '01/04/2024',
+    favBook: 'Orgulho e Preconceito',
+    favCharacter: 'Percy Jackson',
+    favGenre: 'Romance',
+    favAuthor: 'Rick Riordan',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
