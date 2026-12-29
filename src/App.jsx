@@ -4321,7 +4321,7 @@ export default function App() {
           SabadANDO: 12 horas de leitura coletiva
         </h2>
         <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-          No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Na Ausência dos Homens</strong>. Venha passar o sábado lendo e conversando com a comunidade!
+          No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Sol de Limão</strong>. Venha passar o sábado lendo e conversando com a comunidade!
         </p>
       </div>
       <button
@@ -5821,17 +5821,28 @@ export default function App() {
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 max-w-4xl mx-auto">
                 <div className="flex flex-col md:flex-row gap-8 items-center">
                   <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
-                    <div className="aspect-[2/3] p-6 flex flex-col justify-between bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-sky-900">
-                      <span className="text-[11px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full w-fit">
-                        16 de Janeiro
-                      </span>
-                      <div>
-                        <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
-                        <h3 className="font-serif italic font-bold text-2xl leading-snug">
-                          Na Ausência dos Homens
-                        </h3>
+                    {!brokenImages['sabadando-cover'] ? (
+                      <img
+                        src="/capa-ausencia-dos-homens.jpg"
+                        alt="Na Ausência dos Homens"
+                        onError={() =>
+                          setBrokenImages((prev) => ({ ...prev, 'sabadando-cover': true }))
+                        }
+                        className="w-full aspect-[2/3] object-cover"
+                      />
+                    ) : (
+                      <div className="aspect-[2/3] p-6 flex flex-col justify-between bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-sky-900">
+                        <span className="text-[11px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full w-fit">
+                          16 de Janeiro
+                        </span>
+                        <div>
+                          <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
+                          <h3 className="font-serif italic font-bold text-2xl leading-snug">
+                            Na Ausência dos Homens
+                          </h3>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
 
                   <div className="space-y-4 text-center md:text-left">
@@ -5845,7 +5856,7 @@ export default function App() {
                       O <strong>SabadANDO</strong> é a nossa maratona mensal de leitura coletiva transmitida na Twitch e Kick, com 12 horas de sprints, bate-papo, música e muita companhia literária!
                     </p>
                     <p className="text-sm text-slate-700 leading-relaxed">
-                      No dia <strong>16 de janeiro de 2027</strong>, o livro escolhido para nos acompanhar durante o SabadANDO é <strong>Na Ausência dos Homens</strong>.
+                      No dia <strong>16 de janeiro de 2027</strong>, o livro escolhido para nos acompanhar durante o SabadANDO é <strong>Sol de Limão</strong>.
                     </p>
 
                     <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
