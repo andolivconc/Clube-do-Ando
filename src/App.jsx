@@ -39,8 +39,9 @@ import {
   Search,
   Lock,
   LogOut,
-  History,
+ History,
   CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 import {
   ADMIN_EMAIL,
@@ -208,6 +209,7 @@ export default function App() {
 
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
@@ -360,26 +362,36 @@ export default function App() {
     }, 3500);
   };
   
-useEffect(() => {
-    const loadInitialData = async () => {
-      try {
-        const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
-          getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'))),
-          getDocs(collection(db, 'streaks')),
-          getDocs(collection(db, 'desencalhando')),
-          getDocs(collection(db, 'participants')),
-        ]);
+const loadAllData = async (showFeedback = false) => {
+    setIsRefreshing(true);
+    try {
+      const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
+        getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'))),
+        getDocs(collection(db, 'streaks')),
+        getDocs(collection(db, 'desencalhando')),
+        getDocs(collection(db, 'participants')),
+      ]);
 
-        setPosts(commentsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-        setStreaksDocs(streaksSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-        setDesencalhandoDocs(desencSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-        setExtraParticipants(participantsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-      } catch (err) {
-        console.error('Erro ao carregar dados iniciais:', err);
+      setPosts(commentsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setStreaksDocs(streaksSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setDesencalhandoDocs(desencSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setExtraParticipants(participantsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+
+      if (showFeedback) {
+        triggerBotAlert('Dados atualizados com sucesso!');
       }
-    };
+    } catch (err) {
+      console.error('Erro ao carregar dados:', err);
+      if (showFeedback) {
+        triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
+      }
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
-    loadInitialData();
+  useEffect(() => {
+    loadAllData(false);
   }, []);
   
  const allParticipants = useMemo(
@@ -3977,13 +3989,24 @@ useEffect(() => {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('comunidade')}
-                      className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                    >
-                      + Publicar resenha
-                    </button>
+<div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-[#07244b] font-semibold text-xs px-4 py-2.5 rounded-full transition disabled:opacity-60"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                        Atualizar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('comunidade')}
+                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                      >
+                        + Publicar resenha
+                      </button>
+                    </div>
                   </div>
 
                   {/* Filtros por clube (igual à aba Participantes) */}
@@ -4312,15 +4335,27 @@ useEffect(() => {
                 {/* BLOCO 3: Ranking */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
-                        Acompanhe o ranking da Comunidade do Ando
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Classificação atualizada em tempo real com todos os membros pontuados.
-                      </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div>
+                        <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
+                          Acompanhe o ranking da Comunidade do Ando
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Classificação com todos os membros pontuados.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-full transition disabled:opacity-60"
+                        title="Atualizar dados do ranking"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                        {isRefreshing ? 'Atualizando...' : 'Atualizar'}
+                      </button>
                     </div>
-
+                    
                     <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
                       <button
                         type="button"
