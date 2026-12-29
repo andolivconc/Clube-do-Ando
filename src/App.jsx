@@ -3512,7 +3512,7 @@ export default function App() {
                               <p className="p-3 text-xs text-slate-500 text-center">Nenhum membro encontrado.</p>
                             ) : (
                               filteredCommentParticipants.map((p) => (
-                                <button
+                               <button
                                   key={p.id}
                                   type="button"
                                   onClick={() => {
@@ -3523,18 +3523,18 @@ export default function App() {
                                   className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
                                 >
                                   <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                            {p.photoUrl ? (
-                              <img
-                                src={p.photoUrl}
-                                alt={p.name}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              p.name.charAt(0).toUpperCase()
-                            )}
-                          </div>
+                                    {p.photoUrl ? (
+                                      <img
+                                        src={p.photoUrl}
+                                        alt={p.name}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-full h-full object-cover"
+                                      />
+                                    ) : (
+                                      p.name.charAt(0).toUpperCase()
+                                    )}
+                                  </div>
                                   <div>
                                     <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
                                     <p className="text-xs text-slate-500">{p.handle}</p>
