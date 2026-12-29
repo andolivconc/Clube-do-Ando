@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { db, auth } from './firebase';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
@@ -1404,7 +1404,7 @@ export default function App() {
     } catch {}
   }, [readBooks]);
 
-  const availableReviewBooks = (() => {
+ const availableReviewBooks = useMemo(() => {
     const list = [];
     const seen = new Set();
     FEATURED_SLIDES.forEach((s) => {
@@ -1428,7 +1428,7 @@ export default function App() {
       });
     });
     return list;
-  })();
+  }, [readBooks]);
 
   const findBookMeta = (bookTitle) => {
     const slideMatch = FEATURED_SLIDES.find((s) => s.bookTitle === bookTitle);
@@ -1460,7 +1460,7 @@ export default function App() {
   };
 
   // Agrupa automaticamente todas as resenhas publicadas por livro
-  const reviewsByBook = (() => {
+  const reviewsByBook = useMemo(() => {
     const map = new Map();
     posts
       .filter((p) => p.isReview && p.reviewBook)
@@ -1474,7 +1474,7 @@ export default function App() {
         map.get(p.reviewBook).reviews.push(p);
       });
     return Array.from(map.values());
-  })();
+  }, [posts, readBooks]);
 
   const goToBookReviews = (bookTitle) => {
     setFocusedReviewBook(bookTitle || '');
@@ -1572,7 +1572,10 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  const allParticipants = [...PARTICIPANTS, ...extraParticipants];
+ const allParticipants = useMemo(
+    () => [...PARTICIPANTS, ...extraParticipants],
+    [extraParticipants]
+  );
 
   const currentMonthKey = (() => {
     const now = new Date();
@@ -1661,22 +1664,24 @@ export default function App() {
     return { total, mensal, semanal, history, allDates };
   };
 
-  const membersRanking = allParticipants
-    .map((p) => {
-      const stats = getParticipantPointsDetails(p.id);
-      return {
-        id: p.id,
-        name: p.name,
-        handle: p.handle,
-        avatar: p.name.charAt(0).toUpperCase(),
-        photoUrl: p.photoUrl,
-        semanal: stats.semanal,
-        mensal: stats.mensal,
-        geral: stats.total,
-      };
-    })
-    .filter((m) => m[rankingMode] > 0)
-    .sort((a, b) => b[rankingMode] - a[rankingMode]);
+  const membersRanking = useMemo(() => {
+    return allParticipants
+      .map((p) => {
+        const stats = getParticipantPointsDetails(p.id);
+        return {
+          id: p.id,
+          name: p.name,
+          handle: p.handle,
+          avatar: p.name.charAt(0).toUpperCase(),
+          photoUrl: p.photoUrl,
+          semanal: stats.semanal,
+          mensal: stats.mensal,
+          geral: stats.total,
+        };
+      })
+      .filter((m) => m[rankingMode] > 0)
+      .sort((a, b) => b[rankingMode] - a[rankingMode]);
+  }, [allParticipants, streaksDocs, desencalhandoDocs, posts, rankingMode, weekStart, weekEnd]);
 
   const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
@@ -3151,6 +3156,8 @@ export default function App() {
                         <img
                           src={item.imageUrl}
                           alt={item.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover rounded-xl"
                         />
                       ) : (
@@ -4292,6 +4299,8 @@ export default function App() {
                           <img
                             src={book.cover}
                             alt={book.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-60 object-cover rounded-lg shadow-md group-hover:scale-[1.02] transition-transform"
                           />
                         ) : (
@@ -4378,8 +4387,14 @@ export default function App() {
                               >
                                 <div className="w-6 h-6 rounded-full bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 overflow-hidden">
                                   {p.photoUrl ? (
-                                    <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                                  ) : (
+                              <img
+                                src={p.photoUrl}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
                                     p.name.charAt(0).toUpperCase()
                                   )}
                                 </div>
@@ -4624,12 +4639,19 @@ export default function App() {
                                   className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
                                 >
                                   <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                                    {p.photoUrl ? (
-                                      <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                                    ) : (
-                                      p.name.charAt(0).toUpperCase()
-                                    )}
-                                  </div>
+                                   <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
+                            {p.photoUrl ? (
+                              <img
+                                src={p.photoUrl}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              p.name.charAt(0).toUpperCase()
+                            )}
+                          </div>
                                   <div>
                                     <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
                                     <p className="text-xs text-slate-500">{p.handle}</p>
@@ -5200,6 +5222,8 @@ export default function App() {
                                     <img
                                       src={book.cover}
                                       alt={book.title}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="w-full h-full object-cover"
                                     />
                                   ) : (
