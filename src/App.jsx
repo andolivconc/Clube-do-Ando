@@ -112,7 +112,70 @@ export default function App() {
     } else {
       window.location.hash = activeTab;
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
+
+  // Fechar modais com a tecla ESC
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      setActiveMagazine(null);
+      setActiveCatalogBook(null);
+      setActiveAlbum(null);
+      setShowPointsHistory(false);
+      setSelectedCard(null);
+      setCardPasswordTarget(null);
+      setPendingParticipant(null);
+      setPendingDesencalhandoUser(null);
+      setConfirmDesencalhandoChallenge(null);
+      setDeleteTarget(null);
+      setShowAddBook(false);
+      setShowAddMember(false);
+      setClubsMenuOpen(false);
+      setCommunityMenuOpen(false);
+      setProjectsMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
+
+  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
+  useEffect(() => {
+    const hasOpenModal = Boolean(
+      activeMagazine ||
+        activeCatalogBook ||
+        activeAlbum ||
+        showPointsHistory ||
+        selectedCard ||
+        cardPasswordTarget ||
+        pendingParticipant ||
+        pendingDesencalhandoUser ||
+        confirmDesencalhandoChallenge ||
+        deleteTarget ||
+        showAddBook ||
+        showAddMember
+    );
+
+    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [
+    activeMagazine,
+    activeCatalogBook,
+    activeAlbum,
+    showPointsHistory,
+    selectedCard,
+    cardPasswordTarget,
+    pendingParticipant,
+    pendingDesencalhandoUser,
+    confirmDesencalhandoChallenge,
+    deleteTarget,
+    showAddBook,
+    showAddMember,
+  ]);
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -210,6 +273,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
@@ -385,10 +449,11 @@ const loadAllData = async (showFeedback = false) => {
       if (showFeedback) {
         triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
       }
-    } finally {
+  } finally {
       setIsRefreshing(false);
+      setIsInitialLoading(false);
     }
-  };
+  }; 
 
   useEffect(() => {
     loadAllData(false);
@@ -3339,7 +3404,12 @@ const loadAllData = async (showFeedback = false) => {
                       </button>
                     </div>
                   </div>
-                  {posts.length === 0 ? (
+                 {isInitialLoading ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200 gap-2">
+                      <RefreshCw className="w-5 h-5 text-[#07244b]/50 animate-spin" />
+                      <p className="text-xs font-semibold text-slate-500">Carregando comentários...</p>
+                    </div>
+                  ) : posts.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
                       <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
                       <p className="text-xs font-semibold text-slate-600">Ainda não há comentários.</p>
@@ -3757,7 +3827,17 @@ const loadAllData = async (showFeedback = false) => {
                     </button>
                   </div>
 
-                  {posts.map((post) => {
+                  {isInitialLoading ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
+                      <RefreshCw className="w-6 h-6 text-[#07244b] animate-spin" />
+                      <p className="text-sm font-semibold text-[#07244b]">Carregando mural...</p>
+                    </div>
+                  ) : posts.length === 0 ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
+                      Ainda não há publicações no mural. Seja a primeira pessoa a comentar!
+                    </div>
+                  ) : (
+                  posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                    return (
                       <div
@@ -3983,7 +4063,7 @@ const loadAllData = async (showFeedback = false) => {
                         )}
                       </div>
                     );
-                  })}
+                  }))}
                 </div>
               </div>
             )}
@@ -4086,7 +4166,12 @@ const loadAllData = async (showFeedback = false) => {
                     )}
                   </div>
 
-                  {sortedReviewBooks.length === 0 ? (
+                 {isInitialLoading ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
+                      <RefreshCw className="w-7 h-7 text-[#07244b] animate-spin" />
+                      <p className="font-bold text-sm text-[#07244b]">Carregando resenhas...</p>
+                    </div>
+                  ) : sortedReviewBooks.length === 0 ? (
                     <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
                       <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
                       <p className="font-bold text-base text-[#07244b]">
