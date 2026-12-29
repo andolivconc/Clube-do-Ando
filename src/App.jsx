@@ -3323,10 +3323,21 @@ const loadAllData = async (showFeedback = false) => {
                   </div>
                 </form>
 
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
-                    <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        title="Atualizar comentários"
+                        className="p-1 rounded-full text-slate-400 hover:text-[#07244b] hover:bg-slate-100 transition disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                      </button>
+                    </div>
                   </div>
                   {posts.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
@@ -3731,6 +3742,21 @@ const loadAllData = async (showFeedback = false) => {
 
                 {/* Feed */}
                 <div className="space-y-4">
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-xs font-semibold text-white/90">
+                      {posts.length} {posts.length === 1 ? 'publicação' : 'publicações'} no mural
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => loadAllData(true)}
+                      disabled={isRefreshing}
+                      className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#07244b] font-semibold text-xs px-3.5 py-1.5 rounded-full transition shadow-sm disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                      {isRefreshing ? 'Atualizando...' : 'Atualizar'}
+                    </button>
+                  </div>
+
                   {posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                    return (
