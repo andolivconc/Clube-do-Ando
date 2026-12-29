@@ -9,7 +9,7 @@ import {
   setDoc,
   arrayUnion,
   doc,
-  onSnapshot,
+  getDocs,
   orderBy,
   query,
 } from 'firebase/firestore';
@@ -360,54 +360,28 @@ export default function App() {
     }, 3500);
   };
   
-  useEffect(() => {
-    const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const loadedPosts = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setPosts(loadedPosts);
-    });
-    return () => unsubscribe();
-  }, []);
+useEffect(() => {
+    const loadInitialData = async () => {
+      try {
+        const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
+          getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'))),
+          getDocs(collection(db, 'streaks')),
+          getDocs(collection(db, 'desencalhando')),
+          getDocs(collection(db, 'participants')),
+        ]);
 
-  useEffect(() => {
-    const q = query(collection(db, 'streaks'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setStreaksDocs(rows);
-    });
-    return () => unsubscribe();
-  }, []);
+        setPosts(commentsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+        setStreaksDocs(streaksSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+        setDesencalhandoDocs(desencSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+        setExtraParticipants(participantsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      } catch (err) {
+        console.error('Erro ao carregar dados iniciais:', err);
+      }
+    };
 
-  useEffect(() => {
-    const q = query(collection(db, 'desencalhando'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setDesencalhandoDocs(rows);
-    });
-    return () => unsubscribe();
+    loadInitialData();
   }, []);
-
-  useEffect(() => {
-    const q = query(collection(db, 'participants'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setExtraParticipants(rows);
-    });
-    return () => unsubscribe();
-  }, []);
-
+  
  const allParticipants = useMemo(
     () => [...PARTICIPANTS, ...extraParticipants],
     [extraParticipants]
@@ -657,7 +631,7 @@ export default function App() {
       weekKey: currentWeekKey,
     };
 
-    try {
+   try {
       await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
         handle: activeDesencalhandoUser.handle,
         name: activeDesencalhandoUser.name,
@@ -668,6 +642,25 @@ export default function App() {
           name: activeDesencalhandoUser.name,
           completed: [entry],
         });
+      });
+      setDesencalhandoDocs((prev) => {
+        const exists = prev.some((d) => d.id === activeDesencalhandoUser.id);
+        if (exists) {
+          return prev.map((d) =>
+            d.id === activeDesencalhandoUser.id
+              ? { ...d, completed: [...(d.completed || []), entry] }
+              : d
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: activeDesencalhandoUser.id,
+            handle: activeDesencalhandoUser.handle,
+            name: activeDesencalhandoUser.name,
+            completed: [entry],
+          },
+        ];
       });
       triggerBotAlert(`Desafio "${challenge.text}" concluído! +25 pontos no ranking!`);
     } catch {
@@ -742,7 +735,7 @@ export default function App() {
     }
     setCheckedDates2027([...checkedDates2027, dateKey]);
 
-    try {
+  try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
         name: activeStreakUser.name,
@@ -753,6 +746,25 @@ export default function App() {
           name: activeStreakUser.name,
           dates: [dateKey],
         });
+      });
+      setStreaksDocs((prev) => {
+        const exists = prev.some((d) => d.id === activeStreakUser.id);
+        if (exists) {
+          return prev.map((d) =>
+            d.id === activeStreakUser.id
+              ? { ...d, dates: Array.from(new Set([...(d.dates || []), dateKey])) }
+              : d
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: activeStreakUser.id,
+            handle: activeStreakUser.handle,
+            name: activeStreakUser.name,
+            dates: [dateKey],
+          },
+        ];
       });
       triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
     } catch {
@@ -816,8 +828,8 @@ export default function App() {
     const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
     const currentWeekKey = getCurrentSunSatWeekKey();
 
-    try {
-      await addDoc(collection(db, 'comments'), {
+   try {
+      const newPostData = {
         authorId: selectedCommentMember.id,
         author: selectedCommentMember.name,
         handle: selectedCommentMember.handle,
@@ -830,7 +842,10 @@ export default function App() {
         isReview: isBookReview,
         reviewBook: isBookReview ? selectedReviewBook : '',
         reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
-      });
+        replies: [],
+      };
+      const docRef = await addDoc(collection(db, 'comments'), newPostData);
+      setPosts((prev) => [{ id: docRef.id, ...newPostData }, ...prev]);
       setSelectedCommentMember(null);
       setCommentMemberSearch('');
       setNewPostText('');
@@ -868,10 +883,15 @@ export default function App() {
       spoiler: replySpoiler,
     };
 
-    try {
+   try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId ? { ...p, replies: [...(p.replies || []), newReply] } : p
+        )
+      );
       setSelectedReplyMember(null);
       setReplyMemberSearch('');
       setReplyText('');
@@ -892,6 +912,7 @@ export default function App() {
 
       if (deleteTarget.type === 'post') {
         await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
+        setPosts((prev) => prev.filter((p) => p.id !== deleteTarget.post.id));
         triggerBotAlert('Comentário/resenha removido pelo administrador.');
       } else if (deleteTarget.type === 'reply') {
         const updatedReplies = (deleteTarget.post.replies || []).filter(
@@ -900,6 +921,11 @@ export default function App() {
         await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
           replies: updatedReplies,
         });
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === deleteTarget.post.id ? { ...p, replies: updatedReplies } : p
+          )
+        );
         triggerBotAlert('Resposta removida pelo administrador.');
       } else if (deleteTarget.type === 'point') {
         const { item } = deleteTarget;
@@ -911,6 +937,11 @@ export default function App() {
           await updateDoc(doc(db, 'desencalhando', item.meta.participantId), {
             completed: updatedCompleted,
           });
+          setDesencalhandoDocs((prev) =>
+            prev.map((d) =>
+              d.id === item.meta.participantId ? { ...d, completed: updatedCompleted } : d
+            )
+          );
           triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
         } else if (item.type === 'streak') {
           const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
@@ -920,12 +951,18 @@ export default function App() {
           await updateDoc(doc(db, 'streaks', item.meta.participantId), {
             dates: updatedDates,
           });
+          setStreaksDocs((prev) =>
+            prev.map((d) =>
+              d.id === item.meta.participantId ? { ...d, dates: updatedDates } : d
+            )
+          );
           if (activeStreakUser?.id === item.meta.participantId) {
             setCheckedDates2027(updatedDates);
           }
           triggerBotAlert('Presença removida da Rota da Ofensiva (-10 pts).');
         } else if (item.type === 'review') {
           await deleteDoc(doc(db, 'comments', item.meta.reviewId));
+          setPosts((prev) => prev.filter((p) => p.id !== item.meta.reviewId));
           triggerBotAlert('Resenha removida (-30 pts).');
         }
       }
@@ -953,7 +990,7 @@ export default function App() {
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      await addDoc(collection(db, 'participants'), {
+     const memberData = {
         name: newMember.name.trim(),
         handle: cleanHandle,
         password: newMember.password.trim(),
@@ -968,7 +1005,9 @@ export default function App() {
         favAuthor: newMember.favAuthor.trim() || 'A preencher',
         stickers: [],
         stamps: [],
-      });
+      };
+      const docRef = await addDoc(collection(db, 'participants'), memberData);
+      setExtraParticipants((prev) => [...prev, { id: docRef.id, ...memberData }]);
 
       await signOut(auth);
       setShowAddMember(false);
