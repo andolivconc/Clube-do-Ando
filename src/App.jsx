@@ -736,6 +736,23 @@ const PARTICIPANTS = [
     stickers: [],
     stamps: [],
   },
+  {
+    id: 'gabriel-lopes',
+    name: 'Gabriel Lopes',
+    handle: '@gaelzinhu',
+    password: '1357',
+    platform: 'twitch',
+    photoUrl: '/foto-gael-lopes.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Leituras Nacionais'],
+    joinDate: '07/10/2023',
+    favBook: 'Flores para Algernon',
+    favCharacter: 'Roman Kitt',
+    favGenre: 'Romantasia',
+    favAuthor: 'Brittainy C. Cherry',
+    stickers: [],
+    stamps: [],
+  },
 ];
 
 const CLUB_FILTERS = [
