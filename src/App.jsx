@@ -56,14 +56,17 @@ import {
 } from './data/clubs';
 import {
   DESENCALHANDO_CATEGORIES,
+  getCurrentSunSatWeekKey,
+} from './data/challenges';
+import {
   WEEKDAYS,
   JAN_2027_START_WEEKDAY,
   JAN_2027_DAYS,
   MONTHS_2027,
   getVisibleMonths2027,
   SCHEDULE_JAN_2027,
-  getCurrentSunSatWeekKey,
-} from './data/challenges';
+} from './data/schedule';
+import { PARTICIPANTS } from './data/participants';
 
 const PARTICIPANTS = [
   {
