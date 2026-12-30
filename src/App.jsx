@@ -1019,6 +1019,10 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
+  const [participantsVisibleCount, setParticipantsVisibleCount] = useState(24);
+  const [postsVisibleCount, setPostsVisibleCount] = useState(10);
+  const [reviewBooksVisibleCount, setReviewBooksVisibleCount] = useState(5);
+  const [rankingVisibleCount, setRankingVisibleCount] = useState(5);
   const getCurrentSunSatRange = () => {
     const now = new Date();
     const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
@@ -1078,6 +1082,22 @@ export default function App() {
     return () => clearInterval(timer);
   }, [activeTab]);
 
+  useEffect(() => {
+    setPostsVisibleCount(10);
+  }, [activeTab]);
+
+  useEffect(() => {
+    setParticipantsVisibleCount(24);
+  }, [activeTab, selectedClubFilter, participantsSearch]);
+
+  useEffect(() => {
+    setReviewBooksVisibleCount(5);
+  }, [activeTab, selectedReviewClubFilter, focusedReviewBook]);
+
+  useEffect(() => {
+    setRankingVisibleCount(5);
+  }, [activeTab, rankingMode, weekStart, weekEnd]);
+  
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -4998,9 +5018,9 @@ const handleSelectMemberForAdminEdit = (member) => {
                   </div>
                 </form>
 
-                {/* Feed */}
+               {/* Feed */}
                 <div className="space-y-4">
-                  {posts.map((post) => {
+                  {posts.slice(0, postsVisibleCount).map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                    return (
                       <div
@@ -5229,12 +5249,29 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 </div>
                                 <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
                               </div>
-                            ))}
+                            </div>
                           </div>
                         )}
                       </div>
                     );
                   })}
+
+                  {posts.length > 10 && (
+                    <div className="pt-2 flex flex-col items-center gap-2">
+                      <p className="text-xs font-semibold text-white/90">
+                        Mostrando {Math.min(postsVisibleCount, posts.length)} de {posts.length}
+                      </p>
+                      {postsVisibleCount < posts.length && (
+                        <button
+                          type="button"
+                          onClick={() => setPostsVisibleCount((prev) => prev + 10)}
+                          className="bg-white hover:bg-blue-50 text-[#07244b] font-bold text-xs px-6 py-2.5 rounded-full shadow-lg transition"
+                        >
+                          Ver mais (+10)
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -5340,7 +5377,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                     </div>
                   ) : (
                     <div className="space-y-6">
-                      {sortedReviewBooks.map((book) => {
+                      {sortedReviewBooks.slice(0, reviewBooksVisibleCount).map((book) => {
                         const clubInfo = CLUB_FILTERS.find((c) => c.id === book.club);
 
                         return (
@@ -5476,14 +5513,31 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 </div>
                               </div>
                             </div>
-                          </div>
+                      </div>
                         );
                       })}
+
+                      {sortedReviewBooks.length > 5 && (
+                        <div className="pt-2 flex flex-col items-center gap-2">
+                          <p className="text-xs font-semibold text-white/90">
+                            Mostrando {Math.min(reviewBooksVisibleCount, sortedReviewBooks.length)} de {sortedReviewBooks.length}
+                          </p>
+                          {reviewBooksVisibleCount < sortedReviewBooks.length && (
+                            <button
+                              type="button"
+                              onClick={() => setReviewBooksVisibleCount((prev) => prev + 5)}
+                              className="bg-white hover:bg-blue-50 text-[#07244b] font-bold text-xs px-6 py-2.5 rounded-full shadow-lg transition"
+                            >
+                              Ver mais livros (+5)
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
               );
-            })()}
+            })()}  
 
             {/* ABA CONQUISTAS / RANKING */}
             {activeTab === 'conquistas' && (
@@ -5752,7 +5806,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                       );
                     })}
 
-                    {membersRanking.slice(3).map((m, idx) => (
+                    {membersRanking.slice(3, Math.max(3, rankingVisibleCount)).map((m, idx) => (
                       <div
                         key={m.id}
                         className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-100"
@@ -5779,6 +5833,23 @@ const handleSelectMemberForAdminEdit = (member) => {
                       </div>
                     ))}
                   </div>
+
+                  {membersRanking.length > 5 && (
+                    <div className="pt-2 flex flex-col items-center gap-2">
+                      <p className="text-xs font-semibold text-slate-500">
+                        Mostrando {Math.min(rankingVisibleCount, membersRanking.length)} de {membersRanking.length}
+                      </p>
+                      {rankingVisibleCount < membersRanking.length && (
+                        <button
+                          type="button"
+                          onClick={() => setRankingVisibleCount((prev) => prev + 5)}
+                          className="bg-[#07244b] hover:bg-[#0c3366] text-white font-bold text-xs px-6 py-2.5 rounded-full transition"
+                        >
+                          Ver mais (+5)
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -5880,8 +5951,8 @@ const handleSelectMemberForAdminEdit = (member) => {
                   <div className="flex items-center justify-between px-1">
                     <p className="text-xs font-semibold text-white/90">
                       {selectedClubFilter
-                        ? `Mostrando participantes de: ${selectedClubFilter} (${filteredParticipants.length})`
-                        : `Todos os participantes (${filteredParticipants.length})`}
+                        ? `Mostrando ${Math.min(participantsVisibleCount, filteredParticipants.length)} de ${filteredParticipants.length} em ${selectedClubFilter}`
+                        : `Mostrando ${Math.min(participantsVisibleCount, filteredParticipants.length)} de ${filteredParticipants.length} participantes`}
                     </p>
                     {(selectedClubFilter || participantsSearch) && (
                       <button
@@ -5902,8 +5973,9 @@ const handleSelectMemberForAdminEdit = (member) => {
                       Nenhum participante encontrado com os filtros atuais.
                     </div>
                   ) : (
+                    <div className="space-y-5">
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                      {filteredParticipants.map((p) => (
+                      {filteredParticipants.slice(0, participantsVisibleCount).map((p) => (
                         <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
   <SmartImage
@@ -5929,6 +6001,24 @@ const handleSelectMemberForAdminEdit = (member) => {
                           </button>
                         </div>
                       ))}
+                    </div>
+
+                    {filteredParticipants.length > 24 && (
+                      <div className="flex flex-col items-center gap-2">
+                        <p className="text-xs font-semibold text-white/90">
+                          Mostrando {Math.min(participantsVisibleCount, filteredParticipants.length)} de {filteredParticipants.length}
+                        </p>
+                        {participantsVisibleCount < filteredParticipants.length && (
+                          <button
+                            type="button"
+                            onClick={() => setParticipantsVisibleCount((prev) => prev + 24)}
+                            className="bg-white hover:bg-blue-50 text-[#07244b] font-bold text-xs px-6 py-2.5 rounded-full shadow-lg transition"
+                          >
+                            Ver mais (+24)
+                          </button>
+                        )}
+                      </div>
+                    )}
                     </div>
                   )}
                 </div>
