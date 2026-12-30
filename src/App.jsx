@@ -4602,7 +4602,7 @@ const loadAllData = async (showFeedback = false) => {
                       <div className="flex flex-wrap items-end gap-3">
                         <div>
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                            De (Sábado)
+                            De (Domingo)
                           </label>
                           <input
                             type="date"
@@ -4613,7 +4613,7 @@ const loadAllData = async (showFeedback = false) => {
                         </div>
                         <div>
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                            Até (Sexta)
+                            Até (Sábado)
                           </label>
                           <input
                             type="date"
