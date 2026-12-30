@@ -1,10 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { db, auth } from './firebase';
-import {
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   collection,
   addDoc,
@@ -23,6 +19,7 @@ import {
   ChevronRight,
   Flame,
   Trophy,
+  Award,
   Gift,
   Eye,
   EyeOff,
@@ -91,15 +88,6 @@ const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   imageUrl: `/selo-${i + 1}.png`,
 }));
 
-const getMemberAuthEmail = (handle) => {
-  const clean = String(handle || '')
-    .trim()
-    .toLowerCase()
-    .replace(/^@+/, '')
-    .replace(/[^a-z0-9._-]/g, '');
-  return `${clean}@clubedoando.app`;
-};
-
 export default function App() {
   const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
 
@@ -116,12 +104,6 @@ export default function App() {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 80);
-  };
-
-  const scrollToStreakCalendar = () => {
-    setProjectsMenuOpen(false);
-    setClubsMenuOpen(false);
-    scrollToSection('rota-da-ofensiva');
   };
   
   useEffect(() => {
@@ -149,8 +131,6 @@ export default function App() {
       setDeleteTarget(null);
       setShowAddBook(false);
       setShowAddMember(false);
-      setAdminUnlocked(false);
-      setEditingMemberId(null);
       setClubsMenuOpen(false);
       setCommunityMenuOpen(false);
       setProjectsMenuOpen(false);
@@ -209,13 +189,9 @@ export default function App() {
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
- // Painel Admin de Participantes (Cadastrar + Editar + Selos/Figurinhas)
+  // Participantes extras cadastrados via site (Admin)
   const [extraParticipants, setExtraParticipants] = useState([]);
   const [showAddMember, setShowAddMember] = useState(false);
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
-  const [adminPanelTab, setAdminPanelTab] = useState('cadastrar'); // 'cadastrar' | 'editar'
-  const [editMemberSearch, setEditMemberSearch] = useState('');
-  const [editingMemberId, setEditingMemberId] = useState(null);
   const [memberAdminPass, setMemberAdminPass] = useState('');
   const [memberAdminError, setMemberAdminError] = useState('');
   const [newMember, setNewMember] = useState({
@@ -230,8 +206,6 @@ export default function App() {
     favCharacter: '',
     favGenre: '',
     favAuthor: '',
-    stickers: [],
-    stamps: [],
   });
 
   // Ranking e comentários
@@ -317,6 +291,7 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [newBookAuthor, setNewBookAuthor] = useState('');
   const [newBookMonth, setNewBookMonth] = useState('jan/2027');
   const [newBookCover, setNewBookCover] = useState('');
+  const shelfRef = useRef(null);
   const eventsShelfRef = useRef(null);
 
   // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
@@ -666,19 +641,13 @@ const loadAllData = async (showFeedback = false) => {
     }).length;
   };
 
- const handleUnlockStreak = async (e) => {
+  const handleUnlockStreak = async (e) => {
     e.preventDefault();
     if (!pendingParticipant) return;
-
-    try {
-      const authEmail = getMemberAuthEmail(pendingParticipant.handle);
-      await signInWithEmailAndPassword(auth, authEmail, passwordInput);
-      await signOut(auth);
-    } catch {
+    if (passwordInput !== String(pendingParticipant.password || '')) {
       setPasswordError('Senha incorreta. Tente novamente.');
       return;
     }
-
     const streakDoc = streaksDocs.find((r) => r.id === pendingParticipant.id);
     const savedDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
 
@@ -698,19 +667,13 @@ const loadAllData = async (showFeedback = false) => {
     triggerBotAlert('Sessão encerrada. Pesquise outro participante para acessar.');
   };
 
- const handleUnlockDesencalhando = async (e) => {
+  const handleUnlockDesencalhando = (e) => {
     e.preventDefault();
     if (!pendingDesencalhandoUser) return;
-
-    try {
-      const authEmail = getMemberAuthEmail(pendingDesencalhandoUser.handle);
-      await signInWithEmailAndPassword(auth, authEmail, desencalhandoPassInput);
-      await signOut(auth);
-    } catch {
+    if (desencalhandoPassInput !== String(pendingDesencalhandoUser.password || '')) {
       setDesencalhandoPassError('Senha incorreta. Tente novamente.');
       return;
     }
-
     setActiveDesencalhandoUser(pendingDesencalhandoUser);
     setPendingDesencalhandoUser(null);
     setDesencalhandoPassInput('');
@@ -817,15 +780,11 @@ const loadAllData = async (showFeedback = false) => {
     setCardPasswordError('');
   };
 
-  const handleUnlockCard = async (e) => {
+  const handleUnlockCard = (e) => {
     e.preventDefault();
     if (!cardPasswordTarget) return;
 
-    try {
-      const authEmail = getMemberAuthEmail(cardPasswordTarget.handle);
-      await signInWithEmailAndPassword(auth, authEmail, cardPasswordInput);
-      await signOut(auth);
-    } catch {
+    if (cardPasswordInput !== String(cardPasswordTarget.password || '')) {
       setCardPasswordError('Senha incorreta. Digite a senha do dono desta carteirinha.');
       return;
     }
@@ -899,6 +858,10 @@ const loadAllData = async (showFeedback = false) => {
     eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
   };
 
+  const scrollShelf = (direction) => {
+    if (!shelfRef.current) return;
+    shelfRef.current.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' });
+  };
 
   const handleAddBook = (e) => {
     e.preventDefault();
@@ -1105,85 +1068,6 @@ const loadAllData = async (showFeedback = false) => {
     }
   };
 
-  const handleOpenEditMember = (participant) => {
-    setEditingMemberId(participant.id);
-    setNewMember({
-      name: participant.name || '',
-      handle: participant.handle || '',
-      password: '',
-      platform: participant.platform || 'instagram',
-      photoUrl: participant.photoUrl || '',
-      mainClub: participant.mainClub || 'Clube do Ando',
-      joinDate: participant.joinDate || 'jan/2027',
-      favBook: participant.favBook || '',
-      favCharacter: participant.favCharacter || '',
-      favGenre: participant.favGenre || '',
-      favAuthor: participant.favAuthor || '',
-      stickers: Array.isArray(participant.stickers) ? participant.stickers : [],
-      stamps: Array.isArray(participant.stamps) ? participant.stamps : [],
-    });
-    setMemberAdminError('');
-  };
-
-  const handleSaveEditedMember = async (e) => {
-    e.preventDefault();
-    if (!editingMemberId) return;
-    if (!newMember.name.trim() || !newMember.handle.trim()) {
-      setMemberAdminError('Preencha pelo menos Nome e @ do participante.');
-      return;
-    }
-
-    const cleanHandle = newMember.handle.trim().startsWith('@')
-      ? newMember.handle.trim()
-      : `@${newMember.handle.trim()}`;
-
-    setIsSubmitting(true);
-    try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-
-      const updatedData = {
-        name: newMember.name.trim(),
-        handle: cleanHandle,
-        platform: newMember.platform,
-        photoUrl: newMember.photoUrl.trim(),
-        mainClub: newMember.mainClub,
-        joinDate: newMember.joinDate.trim() || 'jan/2027',
-        favBook: newMember.favBook.trim() || 'A preencher',
-        favCharacter: newMember.favCharacter.trim() || 'A preencher',
-        favGenre: newMember.favGenre.trim() || 'A preencher',
-        favAuthor: newMember.favAuthor.trim() || 'A preencher',
-        stickers: Array.isArray(newMember.stickers) ? newMember.stickers : [],
-        stamps: Array.isArray(newMember.stamps) ? newMember.stamps : [],
-      };
-
-      const isExtra = extraParticipants.some((p) => p.id === editingMemberId);
-      if (isExtra) {
-        await updateDoc(doc(db, 'participants', editingMemberId), updatedData);
-        setExtraParticipants((prev) =>
-          prev.map((p) => (p.id === editingMemberId ? { ...p, ...updatedData } : p))
-        );
-      } else {
-        await setDoc(doc(db, 'participants', editingMemberId), updatedData, { merge: true });
-        setExtraParticipants((prev) => {
-          const exists = prev.some((p) => p.id === editingMemberId);
-          if (exists) {
-            return prev.map((p) => (p.id === editingMemberId ? { ...p, ...updatedData } : p));
-          }
-          return [...prev, { id: editingMemberId, ...updatedData }];
-        });
-      }
-
-      await signOut(auth);
-      setMemberAdminPass('');
-      setMemberAdminError('');
-      triggerBotAlert(`Dados, selos e figurinhas de ${updatedData.name} salvos!`);
-    } catch {
-      setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
@@ -1195,29 +1079,13 @@ const loadAllData = async (showFeedback = false) => {
       ? newMember.handle.trim()
       : `@${newMember.handle.trim()}`;
 
-    setIsSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      const memberEmail = getMemberAuthEmail(cleanHandle);
-      try {
-        await createUserWithEmailAndPassword(auth, memberEmail, newMember.password.trim());
-      } catch (authErr) {
-        if (authErr?.code === 'auth/email-already-in-use') {
-          setMemberAdminError('Já existe um usuário Auth cadastrado com esse @.');
-          return;
-        }
-        if (authErr?.code === 'auth/weak-password') {
-          setMemberAdminError('A senha deve ter pelo menos 6 caracteres.');
-          return;
-        }
-        throw authErr;
-      }
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-
-      const memberData = {
+     const memberData = {
         name: newMember.name.trim(),
         handle: cleanHandle,
+        password: newMember.password.trim(),
         platform: newMember.platform,
         photoUrl: newMember.photoUrl.trim(),
         mainClub: newMember.mainClub,
@@ -1227,15 +1095,14 @@ const loadAllData = async (showFeedback = false) => {
         favCharacter: newMember.favCharacter.trim() || 'A preencher',
         favGenre: newMember.favGenre.trim() || 'A preencher',
         favAuthor: newMember.favAuthor.trim() || 'A preencher',
-        stickers: Array.isArray(newMember.stickers) ? newMember.stickers : [],
-        stamps: Array.isArray(newMember.stamps) ? newMember.stamps : [],
+        stickers: [],
+        stamps: [],
       };
       const docRef = await addDoc(collection(db, 'participants'), memberData);
       setExtraParticipants((prev) => [...prev, { id: docRef.id, ...memberData }]);
 
       await signOut(auth);
       setShowAddMember(false);
-      setEditingMemberId(null);
       setMemberAdminPass('');
       setMemberAdminError('');
       setNewMember({
@@ -1250,19 +1117,18 @@ const loadAllData = async (showFeedback = false) => {
         favCharacter: '',
         favGenre: '',
         favAuthor: '',
-        stickers: [],
-        stamps: [],
       });
-triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
-    } catch (err) {
-      setMemberAdminError(
-        err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
-          ? 'Senha de administrador incorreta.'
-          : 'Erro ao cadastrar participante. Tente novamente.'
-      );
-    } finally {
-      setIsSubmitting(false);
+      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+    } catch {
+      setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
     }
+  };
+
+  const scrollToStreakCalendar = () => {
+    setActiveTab('rota');
+    setProjectsMenuOpen(false);
+    setClubsMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Bloco reutilizável da barra de busca da Rota da Ofensiva
@@ -2410,303 +2276,165 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
         </div>
       )}
 
-    {/* Painel Admin de Participantes */}
+      {/* Modal Cadastrar Participante (Admin) */}
       {showAddMember && (
         <div
-          onClick={() => {
-            setShowAddMember(false);
-            setAdminUnlocked(false);
-            setEditingMemberId(null);
-          }}
+          onClick={() => setShowAddMember(false)}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
         >
-          <div
+          <form
+            onSubmit={handleAddMember}
             onClick={(e) => e.stopPropagation()}
-            className="bg-white text-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4"
+            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-3"
           >
             <button
               type="button"
-              onClick={() => {
-                setShowAddMember(false);
-                setAdminUnlocked(false);
-                setEditingMemberId(null);
-              }}
+              onClick={() => setShowAddMember(false)}
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
             >
               <X className="w-5 h-5" />
             </button>
 
             <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
-              Painel Admin — Participantes
+              Cadastrar participante
             </h3>
 
-            {!adminUnlocked ? (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  setIsSubmitting(true);
-                  try {
-                    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-                    await signOut(auth);
-                    setAdminUnlocked(true);
-                    setMemberAdminError('');
-                  } catch {
-                    setMemberAdminError('Senha de administrador incorreta.');
-                  } finally {
-                    setIsSubmitting(false);
-                  }
-                }}
-                className="space-y-3"
-              >
-                <label className="block text-xs font-bold text-rose-700">
-                  Senha do Administrador *
-                </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div>
+                <label className="font-bold text-slate-600">Nome *</label>
                 <input
-                  type="password"
                   required
-                  autoFocus
-                  value={memberAdminPass}
-                  onChange={(e) => {
-                    setMemberAdminPass(e.target.value);
-                    setMemberAdminError('');
-                  }}
-                  placeholder="Digite a senha de administrador"
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+                  value={newMember.name}
+                  onChange={(e) => setNewMember({ ...newMember, name: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
                 />
-                {memberAdminError && (
-                  <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
-                )}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition disabled:opacity-60"
-                >
-                  {isSubmitting ? 'Validando...' : 'Desbloquear painel'}
-                </button>
-              </form>
-            ) : (
-              <div className="space-y-4">
-                <div className="flex gap-2 bg-slate-100 p-1 rounded-full w-fit text-xs font-bold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAdminPanelTab('cadastrar');
-                      setEditingMemberId(null);
-                      setNewMember({
-                        name: '', handle: '', password: '', platform: 'instagram',
-                        photoUrl: '', mainClub: 'Clube do Ando', joinDate: '',
-                        favBook: '', favCharacter: '', favGenre: '', favAuthor: '',
-                        stickers: [], stamps: [],
-                      });
-                    }}
-                    className={`px-4 py-1.5 rounded-full ${
-                      adminPanelTab === 'cadastrar' ? 'bg-[#07244b] text-white' : 'text-slate-600'
-                    }`}
-                  >
-                    Cadastrar novo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAdminPanelTab('editar')}
-                    className={`px-4 py-1.5 rounded-full ${
-                      adminPanelTab === 'editar' ? 'bg-[#07244b] text-white' : 'text-slate-600'
-                    }`}
-                  >
-                    Editar existente
-                  </button>
-                </div>
-
-                {adminPanelTab === 'editar' && (
-                  <div className="space-y-2 bg-slate-50 border border-slate-200 rounded-2xl p-3">
-                    <input
-                      type="text"
-                      value={editMemberSearch}
-                      onChange={(e) => setEditMemberSearch(e.target.value)}
-                      placeholder="Pesquisar participante pelo nome ou @..."
-                      className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs"
-                    />
-                    {editMemberSearch.trim() && (
-                      <div className="max-h-40 overflow-y-auto divide-y divide-slate-100 bg-white rounded-xl border border-slate-200">
-                        {filterMembers(editMemberSearch).map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              handleOpenEditMember(p);
-                              setEditMemberSearch('');
-                            }}
-                            className="w-full text-left px-3 py-2 text-xs hover:bg-blue-50 flex justify-between"
-                          >
-                            <span className="font-bold text-[#07244b]">{p.name}</span>
-                            <span className="text-slate-500">{p.handle}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {editingMemberId && (
-                      <p className="text-[11px] font-bold text-emerald-700">
-                        Editando: {newMember.name} ({newMember.handle})
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                <form
-                  onSubmit={adminPanelTab === 'editar' ? handleSaveEditedMember : handleAddMember}
-                  className="space-y-3"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div>
-                      <label className="font-bold text-slate-600">Nome *</label>
-                      <input required value={newMember.name} onChange={(e) => setNewMember({ ...newMember, name: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">@ do perfil *</label>
-                      <input required value={newMember.handle} onChange={(e) => setNewMember({ ...newMember, handle: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    {adminPanelTab === 'cadastrar' && (
-                      <div>
-                        <label className="font-bold text-slate-600">Senha (mín. 6 chars) *</label>
-                        <input type="password" required minLength={6} value={newMember.password} onChange={(e) => setNewMember({ ...newMember, password: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                      </div>
-                    )}
-                    <div>
-                      <label className="font-bold text-slate-600">Clube Principal</label>
-                      <select value={newMember.mainClub} onChange={(e) => setNewMember({ ...newMember, mainClub: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white">
-                        <option value="Clube do Ando">Clube do Ando</option>
-                        <option value="Clube Entre Linhas">Clube Entre Linhas</option>
-                        <option value="Clube Leituras Nacionais">Clube Leituras Nacionais</option>
-                        <option value="Clube Intergaláctico">Clube Intergaláctico</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Rede social</label>
-                      <select value={newMember.platform} onChange={(e) => setNewMember({ ...newMember, platform: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white">
-                        <option value="instagram">Instagram</option>
-                        <option value="twitch">Twitch</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Data de entrada</label>
-                      <input value={newMember.joinDate} onChange={(e) => setNewMember({ ...newMember, joinDate: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <label className="font-bold text-slate-600">Link da foto</label>
-                      <input value={newMember.photoUrl} onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Livro favorito</label>
-                      <input value={newMember.favBook} onChange={(e) => setNewMember({ ...newMember, favBook: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Autor(a) favorito(a)</label>
-                      <input value={newMember.favAuthor} onChange={(e) => setNewMember({ ...newMember, favAuthor: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Personagem favorito</label>
-                      <input value={newMember.favCharacter} onChange={(e) => setNewMember({ ...newMember, favCharacter: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                    <div>
-                      <label className="font-bold text-slate-600">Gênero literário</label>
-                      <input value={newMember.favGenre} onChange={(e) => setNewMember({ ...newMember, favGenre: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                  </div>
-
-                  {/* Selos 1 a 12 */}
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-[#07244b]">Selos (1 a 12)</p>
-                    <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
-                      {Array.from({ length: 12 }, (_, i) => i + 1).map((num) => {
-                        const active = (newMember.stamps || []).includes(num);
-                        return (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() =>
-                              setNewMember((prev) => ({
-                                ...prev,
-                                stamps: active
-                                  ? prev.stamps.filter((x) => x !== num)
-                                  : [...prev.stamps, num],
-                              }))
-                            }
-                            className={`py-1.5 rounded-lg text-xs font-bold border ${
-                              active ? 'bg-[#07244b] text-[#5ce1e6] border-[#07244b]' : 'bg-slate-50 text-slate-600 border-slate-200'
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Figurinhas 1 a 12 */}
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-[#07244b]">Figurinhas (1 a 12)</p>
-                    <div className="grid grid-cols-6 sm:grid-cols-12 gap-1.5">
-                      {Array.from({ length: 12 }, (_, i) => i + 1).map((num) => {
-                        const active = (newMember.stickers || []).includes(num);
-                        return (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() =>
-                              setNewMember((prev) => ({
-                                ...prev,
-                                stickers: active
-                                  ? prev.stickers.filter((x) => x !== num)
-                                  : [...prev.stickers, num],
-                              }))
-                            }
-                            className={`py-1.5 rounded-lg text-xs font-bold border ${
-                              active ? 'bg-purple-700 text-white border-purple-700' : 'bg-slate-50 text-slate-600 border-slate-200'
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100">
-                    <label className="block text-xs font-bold text-rose-700 mb-1">
-                      Confirmar Senha do Administrador *
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      value={memberAdminPass}
-                      onChange={(e) => {
-                        setMemberAdminPass(e.target.value);
-                        setMemberAdminError('');
-                      }}
-                      className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
-                    />
-                    {memberAdminError && (
-                      <p className="text-xs text-rose-600 font-semibold mt-1">{memberAdminError}</p>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition disabled:opacity-60"
-                  >
-                    {isSubmitting
-                      ? 'Salvando...'
-                      : adminPanelTab === 'editar'
-                      ? 'Salvar alterações do participante'
-                      : 'Salvar participante'}
-                  </button>
-                </form>
               </div>
-            )}
-          </div>
+              <div>
+                <label className="font-bold text-slate-600">@ do perfil *</label>
+                <input
+                  required
+                  placeholder="@usuario"
+                  value={newMember.handle}
+                  onChange={(e) => setNewMember({ ...newMember, handle: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Senha da Rota *</label>
+                <input
+                  required
+                  placeholder="Ex: 1234"
+                  value={newMember.password}
+                  onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Clube Principal</label>
+                <select
+                  value={newMember.mainClub}
+                  onChange={(e) => setNewMember({ ...newMember, mainClub: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white"
+                >
+                  <option value="Clube do Ando">Clube do Ando</option>
+                  <option value="Clube Entre Linhas">Clube Entre Linhas</option>
+                  <option value="Clube Leituras Nacionais">Clube Leituras Nacionais</option>
+                  <option value="Clube Intergaláctico">Clube Intergaláctico</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Rede social</label>
+                <select
+                  value={newMember.platform}
+                  onChange={(e) => setNewMember({ ...newMember, platform: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white"
+                >
+                  <option value="instagram">Instagram</option>
+                  <option value="twitch">Twitch</option>
+                </select>
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Data de entrada</label>
+                <input
+                  placeholder="Ex: jan/2027"
+                  value={newMember.joinDate}
+                  onChange={(e) => setNewMember({ ...newMember, joinDate: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="font-bold text-slate-600">Link da foto (opcional)</label>
+                <input
+                  placeholder="https://... ou /foto-nome.jpg"
+                  value={newMember.photoUrl}
+                  onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Livro favorito</label>
+                <input
+                  value={newMember.favBook}
+                  onChange={(e) => setNewMember({ ...newMember, favBook: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Autor(a) favorito(a)</label>
+                <input
+                  value={newMember.favAuthor}
+                  onChange={(e) => setNewMember({ ...newMember, favAuthor: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Personagem favorito</label>
+                <input
+                  value={newMember.favCharacter}
+                  onChange={(e) => setNewMember({ ...newMember, favCharacter: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+              <div>
+                <label className="font-bold text-slate-600">Gênero literário</label>
+                <input
+                  value={newMember.favGenre}
+                  onChange={(e) => setNewMember({ ...newMember, favGenre: e.target.value })}
+                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-slate-100">
+              <label className="block text-xs font-bold text-rose-700 mb-1">
+                Senha do Administrador *
+              </label>
+              <input
+                type="password"
+                required
+                value={memberAdminPass}
+                onChange={(e) => {
+                  setMemberAdminPass(e.target.value);
+                  setMemberAdminError('');
+                }}
+                placeholder="Digite a senha de administrador"
+                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
+              />
+              {memberAdminError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1">{memberAdminError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Salvar participante
+            </button>
+          </form>
         </div>
       )}
-      
+
       {/* BARRA SUPERIOR CIANO / TURQUESA */}
       <header className="bg-[#5ce1e6] text-[#07244b] shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
