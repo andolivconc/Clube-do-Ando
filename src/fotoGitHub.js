@@ -1,5 +1,5 @@
 const GITHUB_OWNER = 'andolivconc';
-const GITHUB_REPO = 'clube-do-ando';
+const GITHUB_REPO = 'Clube-do-Ando';
 const GITHUB_BRANCH = 'main';
 const GITHUB_FOLDER = 'public'; // ex.: 'fotos' ou deixe '' se estiver na raiz
 
