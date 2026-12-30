@@ -36,8 +36,13 @@ export function getUrlsFotoGitHub(srcOrSlug = '') {
 
   const addVariants = (path) => {
     if (!path) return;
-    const prefix = GITHUB_FOLDER ? `${GITHUB_FOLDER.replace(/^\/+|\/+$/g, '')}/` : '';
-    const fullPath = path.startsWith(prefix) ? path : `${prefix}${path}`;
+    const folder = GITHUB_FOLDER.replace(/^\/+|\/+$/g, '');
+    const normalizedPath = path.replace(/^\/+/, '');
+    const fullPath =
+      folder && !normalizedPath.startsWith(`${folder}/`)
+        ? `${folder}/${normalizedPath}`
+        : normalizedPath;
+
     candidates.push(
       `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${fullPath}`,
       `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${fullPath}`
@@ -46,9 +51,10 @@ export function getUrlsFotoGitHub(srcOrSlug = '') {
 
   addVariants(cleanPath);
   if (!cleanPath.includes('.')) {
+    const slugSemPrefixo = slug.replace(/^fotos\//, '');
     ['jpg', 'jpeg', 'png', 'webp'].forEach((ext) => {
       addVariants(`${slug}.${ext}`);
-      addVariants(`fotos/${slug}.${ext}`);
+      addVariants(`fotos/${slugSemPrefixo}.${ext}`);
     });
   }
 
