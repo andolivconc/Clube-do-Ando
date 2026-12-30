@@ -18,19 +18,21 @@ export const getCurrentSunSatWeekKey = () => {
   return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
 };
 
-export const getCurrentSatFriRange = () => {
+export const getCurrentSunSatRange = () => {
   const now = new Date();
-  const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
-  const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
-  const start = new Date(now);
-  start.setDate(now.getDate() + diffToSaturday);
-  const end = new Date(start);
-  end.setDate(start.getDate() + 6); // Sexta-feira
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - now.getDay()); // Volta até o domingo
 
-  const toISO = (d) =>
+  const saturday = new Date(sunday);
+  saturday.setDate(sunday.getDate() + 6); // Vai até o sábado
+
+  const format = (d) =>
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-  return { start: toISO(start), end: toISO(end) };
+  return {
+    start: format(sunday),
+    end: format(saturday),
+  };
 };
 
 export const parseBookMonthSortValue = (monthStr) => {
