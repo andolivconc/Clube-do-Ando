@@ -43,6 +43,40 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+const resolvePhotoCandidates = (src, fallbackSlug = '') => {
+  const candidates = [];
+  const rawSrc = typeof src === 'string' ? src.trim() : '';
+  const rawSlug = String(fallbackSlug || '').trim();
+
+  // 1) Se já for URL completa ou data URI, tenta primeiro
+  if (/^https?:\/\//i.test(rawSrc) || rawSrc.startsWith('data:')) {
+    candidates.push(rawSrc);
+  }
+
+  // 2) Tenta o helper do GitHub (com src e com slug normalizado)
+  const normalizedSlug =
+    typeof normalizarSlugFoto === 'function'
+      ? normalizarSlugFoto(rawSlug.replace(/^@/, ''))
+      : rawSlug.replace(/^@/, '').toLowerCase();
+
+  if (typeof getUrlsFotoGitHub === 'function') {
+    for (const key of [rawSrc, rawSlug, normalizedSlug].filter(Boolean)) {
+      const urls = getUrlsFotoGitHub(key);
+      if (Array.isArray(urls)) candidates.push(...urls.filter(Boolean));
+      else if (typeof urls === 'string' && urls) candidates.push(urls);
+    }
+  }
+
+  // 3) Caminho relativo local como último recurso
+  if (rawSrc && !/^https?:\/\//i.test(rawSrc) && !rawSrc.startsWith('data:')) {
+    const clean = rawSrc.replace(/^\/+/, '');
+    const base = (import.meta?.env?.BASE_URL || '/').replace(/\/+$/, '');
+    candidates.push(base ? `${base}/${clean}` : `/${clean}`, `/${clean}`);
+  }
+
+  return [...new Set(candidates)];
+};
+
 function SmartImage({ src, slug = '', alt, className = '', fallback = null }) {
   const candidates = React.useMemo(
     () => resolvePhotoCandidates(src, slug),
@@ -2047,13 +2081,17 @@ const handleSelectMemberForAdminEdit = (member) => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
-              {activeStreakUser.photoUrl ? (
-                <img src={activeStreakUser.photoUrl} alt={activeStreakUser.name} className="w-full h-full object-cover" />
-              ) : (
-                <span className="font-serif italic font-bold text-lg">
-                  {activeStreakUser.name.charAt(0).toUpperCase()}
-                </span>
-              )}
+              <SmartImage
+                src={activeStreakUser.photoUrl}
+                slug={activeStreakUser.handle || activeStreakUser.name}
+                alt={activeStreakUser.name}
+                className="w-full h-full object-cover"
+                fallback={
+                  <span className="font-serif italic font-bold text-lg">
+                    {activeStreakUser.name.charAt(0).toUpperCase()}
+                  </span>
+                }
+              />
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
@@ -2208,17 +2246,17 @@ const handleSelectMemberForAdminEdit = (member) => {
 
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                {pendingParticipant.photoUrl ? (
-                  <img
-                    src={pendingParticipant.photoUrl}
-                    alt={pendingParticipant.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-serif italic font-bold text-xl">
-                    {pendingParticipant.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <SmartImage
+                  src={pendingParticipant.photoUrl}
+                  slug={pendingParticipant.handle || pendingParticipant.name}
+                  alt={pendingParticipant.name}
+                  className="w-full h-full object-cover"
+                  fallback={
+                    <span className="font-serif italic font-bold text-xl">
+                      {pendingParticipant.name.charAt(0).toUpperCase()}
+                    </span>
+                  }
+                />
               </div>
               <div className="min-w-0">
                 <p className="font-bold text-sm text-[#07244b] truncate">
@@ -2282,17 +2320,17 @@ const handleSelectMemberForAdminEdit = (member) => {
 
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                {pendingDesencalhandoUser.photoUrl ? (
-                  <img
-                    src={pendingDesencalhandoUser.photoUrl}
-                    alt={pendingDesencalhandoUser.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-serif italic font-bold text-xl">
-                    {pendingDesencalhandoUser.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <SmartImage
+                  src={pendingDesencalhandoUser.photoUrl}
+                  slug={pendingDesencalhandoUser.handle || pendingDesencalhandoUser.name}
+                  alt={pendingDesencalhandoUser.name}
+                  className="w-full h-full object-cover"
+                  fallback={
+                    <span className="font-serif italic font-bold text-xl">
+                      {pendingDesencalhandoUser.name.charAt(0).toUpperCase()}
+                    </span>
+                  }
+                />
               </div>
               <div className="min-w-0">
                 <p className="font-bold text-sm text-[#07244b] truncate">
@@ -2661,17 +2699,17 @@ const handleSelectMemberForAdminEdit = (member) => {
 
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                {cardPasswordTarget.photoUrl ? (
-                  <img
-                    src={cardPasswordTarget.photoUrl}
-                    alt={cardPasswordTarget.name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="font-serif italic font-bold text-xl">
-                    {cardPasswordTarget.name.charAt(0).toUpperCase()}
-                  </span>
-                )}
+                <SmartImage
+                  src={cardPasswordTarget.photoUrl}
+                  slug={cardPasswordTarget.handle || cardPasswordTarget.name}
+                  alt={cardPasswordTarget.name}
+                  className="w-full h-full object-cover"
+                  fallback={
+                    <span className="font-serif italic font-bold text-xl">
+                      {cardPasswordTarget.name.charAt(0).toUpperCase()}
+                    </span>
+                  }
+                />
               </div>
               <div className="min-w-0">
                 <p className="font-bold text-sm text-[#07244b] truncate">
@@ -2740,17 +2778,17 @@ const handleSelectMemberForAdminEdit = (member) => {
                 <div
                   className={`w-20 h-20 rounded-2xl overflow-hidden bg-white/15 border-2 shrink-0 flex items-center justify-center ${theme.photoBorder}`}
                 >
-                  {selectedCard.photoUrl ? (
-                    <img
-                      src={selectedCard.photoUrl}
-                      alt={selectedCard.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-serif italic font-bold text-3xl text-white">
-                      {selectedCard.name?.charAt(0).toUpperCase()}
-                    </span>
-                  )}
+                  <SmartImage
+                    src={selectedCard.photoUrl}
+                    slug={selectedCard.handle || selectedCard.name}
+                    alt={selectedCard.name}
+                    className="w-full h-full object-cover"
+                    fallback={
+                      <span className="font-serif italic font-bold text-3xl text-white">
+                        {selectedCard.name?.charAt(0).toUpperCase()}
+                      </span>
+                    }
+                  />
                 </div>
                 <div className="min-w-0">
                   <span
@@ -4978,10 +5016,13 @@ const handleSelectMemberForAdminEdit = (member) => {
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
                               {post.photoUrl ? (
-                                <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
-                              ) : (
-                                post.avatar
-                              )}
+                                <SmartImage
+                                src={post.photoUrl}
+                                slug={post.handle || post.author}
+                                alt={post.author}
+                                className="w-full h-full object-cover"
+                                fallback={post.avatar}
+                              />
                             </div>
                             <div>
                               <p className="font-semibold text-sm">{post.author}</p>
@@ -5159,11 +5200,13 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 <div className="flex items-center justify-between mb-1.5">
                                   <div className="flex items-center gap-2">
                                     <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
-                                      {reply.photoUrl ? (
-                                        <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
-                                      ) : (
-                                        reply.avatar
-                                      )}
+                                      <SmartImage
+                                        src={reply.photoUrl}
+                                        slug={reply.handle || reply.author}
+                                        alt={reply.author}
+                                        className="w-full h-full object-cover"
+                                        fallback={reply.avatar}
+                                      />
                                     </div>
                                     <div>
                                       <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
@@ -5865,10 +5908,13 @@ const handleSelectMemberForAdminEdit = (member) => {
                         <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
                             {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                            ) : (
-                              p.name.charAt(0).toUpperCase()
-                            )}
+                              <SmartImage
+                              src={p.photoUrl}
+                              slug={p.handle || p.name}
+                              alt={p.name}
+                              className="w-full h-full object-cover"
+                              fallback={p.name.charAt(0).toUpperCase()}
+                            />
                           </div>
                           <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
                           <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
