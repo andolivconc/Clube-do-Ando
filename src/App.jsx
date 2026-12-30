@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { db, auth } from './firebase';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getUrlsFotoGitHub, normalizarSlugFoto } from './fotoGitHub';
 import {
   collection,
   addDoc,
@@ -19,7 +20,6 @@ import {
   ChevronRight,
   Flame,
   Trophy,
-  Award,
   Gift,
   Eye,
   EyeOff,
