@@ -345,8 +345,6 @@ const INITIAL_READ_BOOKS = [
 ];
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-const JAN_2027_START_WEEKDAY = 5;
-const JAN_2027_DAYS = 31;
 
 const MONTHS_2027 = [
   { name: 'Janeiro 2027', monthIndex: 0, days: 31, startWeekday: 5 },
@@ -940,6 +938,7 @@ export default function App() {
   const dropdownRef = useRef(null);
   const communityDropdownRef = useRef(null);
   const projectsDropdownRef = useRef(null);
+  const eventsShelfRef = useRef(null);
 
   const [currentSlide, setCurrentSlide] = useState(0);
   const [activeMagazine, setActiveMagazine] = useState(null);
@@ -1089,7 +1088,7 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Estante de livros lidos
+
   const [readBooks, setReadBooks] = useState(() => {
     try {
       const saved = localStorage.getItem('clubedoando_read_books');
@@ -1098,13 +1097,6 @@ export default function App() {
       return INITIAL_READ_BOOKS;
     }
   });
-  const [showAddBook, setShowAddBook] = useState(false);
-  const [newBookTitle, setNewBookTitle] = useState('');
-  const [newBookAuthor, setNewBookAuthor] = useState('');
-  const [newBookMonth, setNewBookMonth] = useState('jan/2027');
-  const [newBookCover, setNewBookCover] = useState('');
-  const shelfRef = useRef(null);
-  const eventsShelfRef = useRef(null);
 
   useEffect(() => {
     try {
@@ -1659,8 +1651,6 @@ const handleSelectMemberForAdminEdit = (member) => {
       triggerBotAlert('Você já garantiu os +10 pts de hoje!');
       return;
     }
-    setCheckedDates2027([...checkedDates2027, dateKey]);
-
     try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
@@ -1673,9 +1663,10 @@ const handleSelectMemberForAdminEdit = (member) => {
           dates: [dateKey],
         });
       });
+      setCheckedDates2027((prev) => (prev.includes(dateKey) ? prev : [...prev, dateKey]));
       triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
     } catch {
-      triggerBotAlert('Presença salva aqui, mas houve um erro ao enviar para o ranking.');
+      triggerBotAlert('Não foi possível salvar sua presença no ranking. Tente novamente.');
     }
   };
 
@@ -1684,30 +1675,6 @@ const handleSelectMemberForAdminEdit = (member) => {
     eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
   };
 
-  const scrollShelf = (direction) => {
-    if (!shelfRef.current) return;
-    shelfRef.current.scrollBy({ left: direction === 'left' ? -300 : 300, behavior: 'smooth' });
-  };
-
-  const handleAddBook = (e) => {
-    e.preventDefault();
-    if (!newBookTitle.trim()) return;
-    const book = {
-      id: Date.now(),
-      title: newBookTitle.trim(),
-      author: newBookAuthor.trim() || 'Autor(a)',
-      month: newBookMonth.trim() || 'jan/2027',
-      tag: '',
-      coverUrl: newBookCover.trim(),
-      color: 'from-[#07244b] via-blue-900 to-slate-900',
-    };
-    setReadBooks([book, ...readBooks]);
-    setNewBookTitle('');
-    setNewBookAuthor('');
-    setNewBookCover('');
-    setShowAddBook(false);
-    triggerBotAlert(`"${book.title}" foi adicionado aos livros lidos e já está disponível para resenha!`);
-  };
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
@@ -2181,65 +2148,31 @@ const handleSelectMemberForAdminEdit = (member) => {
 
  const memberAdminDropdownRef = useRef(null);
   const commentMemberDropdownRef = useRef(null);
+  const communityCommentMemberDropdownRef = useRef(null);
   const replyMemberDropdownRef = useRef(null);
 
   useEffect(() => {
-    if (!memberAdminDropdownOpen) return;
+    const hasOpenDropdown =
+      memberAdminDropdownOpen || commentMemberDropdownOpen || replyMemberDropdownOpen;
+    if (!hasOpenDropdown) return;
 
     const handlePointerDownOutside = (event) => {
       if (
+        memberAdminDropdownOpen &&
         memberAdminDropdownRef.current &&
         !memberAdminDropdownRef.current.contains(event.target)
       ) {
         setMemberAdminDropdownOpen(false);
       }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setMemberAdminDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDownOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDownOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [memberAdminDropdownOpen]);
-
-  useEffect(() => {
-    if (!commentMemberDropdownOpen) return;
-
-    const handlePointerDownOutside = (event) => {
       if (
-        commentMemberDropdownRef.current &&
-        !commentMemberDropdownRef.current.contains(event.target)
+        commentMemberDropdownOpen &&
+        !commentMemberDropdownRef.current?.contains(event.target) &&
+        !communityCommentMemberDropdownRef.current?.contains(event.target)
       ) {
         setCommentMemberDropdownOpen(false);
       }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setCommentMemberDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handlePointerDownOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDownOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [commentMemberDropdownOpen]);
-
-  useEffect(() => {
-    if (!replyMemberDropdownOpen) return;
-
-    const handlePointerDownOutside = (event) => {
       if (
+        replyMemberDropdownOpen &&
         replyMemberDropdownRef.current &&
         !replyMemberDropdownRef.current.contains(event.target)
       ) {
@@ -2249,6 +2182,8 @@ const handleSelectMemberForAdminEdit = (member) => {
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
+        setMemberAdminDropdownOpen(false);
+        setCommentMemberDropdownOpen(false);
         setReplyMemberDropdownOpen(false);
       }
     };
@@ -2259,7 +2194,11 @@ const handleSelectMemberForAdminEdit = (member) => {
       document.removeEventListener('mousedown', handlePointerDownOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [replyMemberDropdownOpen]);
+  }, [
+    memberAdminDropdownOpen,
+    commentMemberDropdownOpen,
+    replyMemberDropdownOpen,
+  ]);
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
@@ -3128,69 +3067,6 @@ const handleSelectMemberForAdminEdit = (member) => {
           </div>
         );
       })()}
-
-      {/* Modal Adicionar Livro Lido */}
-      {showAddBook && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={handleAddBook} className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
-            <button
-              type="button"
-              onClick={() => setShowAddBook(false)}
-              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <h3 className="text-xl font-bold font-serif italic text-[#07244b]">Adicionar livro à estante</h3>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Título do livro *</label>
-              <input
-                type="text"
-                required
-                value={newBookTitle}
-                onChange={(e) => setNewBookTitle(e.target.value)}
-                placeholder="Ex: Amor Teoricamente"
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Autor(a)</label>
-              <input
-                type="text"
-                value={newBookAuthor}
-                onChange={(e) => setNewBookAuthor(e.target.value)}
-                placeholder="Ex: Ali Hazelwood"
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Mês / Ano</label>
-              <input
-                type="text"
-                value={newBookMonth}
-                onChange={(e) => setNewBookMonth(e.target.value)}
-                placeholder="Ex: dez/2026"
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-600 mb-1">Link da imagem da capa (opcional)</label>
-              <input
-                type="url"
-                value={newBookCover}
-                onChange={(e) => setNewBookCover(e.target.value)}
-                placeholder="https://..."
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-              />
-            </div>
-           <button
-              type="submit"
-              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
-            >
-              Salvar na estante
-            </button>
-          </form>
-        </div>
-      )}
 
       {/* Etapa 1: Somente senha do Administrador */}
       {adminGateOpen && (
@@ -4868,8 +4744,8 @@ const handleSelectMemberForAdminEdit = (member) => {
                     <label className="block text-xs font-bold text-[#07244b]">
                       Pesquise seu usuário de membro cadastrado
                     </label>
-                    {!selectedCommentMember ? (
-                      <div className="relative">
+                   {!selectedCommentMember ? (
+                      <div ref={communityCommentMemberDropdownRef} className="relative">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
@@ -6077,14 +5953,14 @@ const handleSelectMemberForAdminEdit = (member) => {
                     </div>
 
                     <div className="grid grid-cols-7 gap-2.5">
-                      {Array.from({ length: JAN_2027_START_WEEKDAY }).map((_, i) => (
+                      {Array.from({ length: MONTHS_2027[0].startWeekday }).map((_, i) => (
                         <div
                           key={`sched-empty-${i}`}
                           className="min-h-[115px] rounded-2xl bg-slate-50/60 border border-dashed border-slate-200"
                         />
                       ))}
 
-                      {Array.from({ length: JAN_2027_DAYS }).map((_, i) => {
+                      {Array.from({ length: MONTHS_2027[0].days }).map((_, i) => {
                         const day = i + 1;
                         const isPast = isPastJan2027(day);
                         const dayEvents = SCHEDULE_JAN_2027[day] || [];
