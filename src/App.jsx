@@ -446,410 +446,6 @@ const SCHEDULE_JAN_2027 = {
   ],
 };
 
-const PARTICIPANTS = [
-  {
-    id: 'andrey-oliveira',
-    name: 'Andrey Oliveira',
-    handle: '@andolivconc',
-    password: '1018',
-    photoUrl: '/foto-andrey.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais', 'Clube Entre Linhas', 'Clube Intergaláctico'],
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-  },
-  {
-    id: 'ellen-gallotti',
-    name: 'Ellen Gallotti',
-    handle: '@psi.gallotti',
-    password: '2530',
-    photoUrl: '/foto-ellen-gallotti.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'rayanne-barros',
-    name: 'Rayanne Barros',
-    handle: '@_rayannebarros',
-    password: '5060',
-    photoUrl: '/foto-rayanne-barros.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'ivone-dantas',
-    name: 'Ivone Dantas',
-    handle: '@draivonedantas',
-    password: '7414',
-    photoUrl: '/foto-ivone-dantas.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'thais-cardoso',
-    name: 'Thais Cardoso',
-    handle: '@_thacardosoo',
-    password: '3325',
-    photoUrl: '/foto-thais-cardoso.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'vanessa-lavigne',
-    name: 'Vanessa Lavigne',
-    handle: '@nessa_lavigne',
-    password: '5963',
-    photoUrl: '/foto-vanessa-lavigne.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'larissa-bomfim',
-    name: 'Larissa Bomfim',
-    handle: '@larissabomfiim',
-    password: '1020',
-    photoUrl: '/foto-larissa-bomfim.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'O Que o Sol Faz Com as Flores',
-    favCharacter: 'Hercule Poirot',
-    favGenre: 'Suspense',
-    favAuthor: 'Rupi Kaur',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'julya-santana',
-    name: 'Julya Santana',
-    handle: '@julyamariia',
-    password: '7852',
-    photoUrl: '/foto-julya-santana.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'julia-souto',
-    name: 'Júlia Souto',
-    handle: '@juliasoutof',
-    password: '4125',
-    photoUrl: '/foto-julia-souto.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'isabella-poloniski',
-    name: 'Isabella Poloniski',
-    handle: '@isa_poloniski',
-    password: '3962',
-    platform: 'twitch',
-    photoUrl: '/foto-isa-poloniski.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
-    joinDate: '31/03/2023',
-    favBook: 'Os Esquecidos de Domingo',
-    favCharacter: 'Ove - Um Homem Chamado Ove',
-    favGenre: 'Romance',
-    favAuthor: 'Clarice Lispector',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'ana-duarte',
-    name: 'Ana Duarte',
-    handle: '@anacduarte29',
-    password: '3558',
-    photoUrl: '/foto-ana-duarte.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '16/03/2023',
-    favBook: 'O menino, a toupeira, a raposa e o cavalo',
-    favCharacter: 'não decidido',
-    favGenre: 'Ficção histórica',
-    favAuthor: 'Maurício Gomyde',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'denise-ferreira',
-    name: 'Denise Ferreira',
-    handle: '@brisadmf',
-    password: '9632',
-    platform: 'twitch',
-    photoUrl: '/foto-denise-ferreira.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
-    joinDate: '03/01/2024',
-    favBook: 'Triste fim de Policarpo Quaresma',
-    favCharacter: 'Policarpo Quaresma',
-    favGenre: 'Ficção histórica',
-    favAuthor: 'Lima Barreto',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'marcos-souza',
-    name: 'Marcos Souza',
-    handle: '@marxyan',
-    password: '8523',
-    platform: 'twitch',
-    photoUrl: '/foto-marcos-souza.jpg',
-    mainClub: 'Clube Leituras Nacionais',
-    clubs: ['Clube do Ando', 'Clube Intergaláctico'],
-    joinDate: '06/02/2024',
-    favBook: 'Morte em Veneza',
-    favCharacter: 'Orfeu, de "Sal", da Letícia Wierzchowski',
-    favGenre: 'Drama Contemporâneo',
-    favAuthor: 'Michael Löwi',
-    stickers: [],
-    stamps: [],
-  },
-   {
-    id: 'lucimary-leite',
-    name: 'Lucimary Leite',
-    handle: '@xclans',
-    password: '9842',
-    platform: 'twitch',
-    photoUrl: '/foto-lucimary-leite.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '14/02/2026',
-    favBook: 'Misery',
-    favCharacter: 'Conde de Monte-Cristo',
-    favGenre: 'Suspense',
-    favAuthor: 'Cassandra Clare',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'allan-emanuel',
-    name: 'Allan Emanuel',
-    handle: '@babypuppet_real123',
-    password: '9317',
-    platform: 'twitch',
-    photoUrl: '/foto-allan-emanuel.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '01/08/2024',
-    favBook: 'Jardim secreto',
-    favCharacter: 'Miss Marple',
-    favGenre: 'Ficção de Cura',
-    favAuthor: 'Lucinda Riley',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'roberta-brito',
-    name: 'Roberta Brito',
-    handle: '@robertaabritto',
-    password: '5647',
-    photoUrl: '/foto-roberta-brito.jpg',
-    mainClub: 'Clube Entre Linhas',
-    joinDate: 'jan/2025',
-    favBook: 'A preencher',
-    favCharacter: 'A preencher',
-    favGenre: 'A preencher',
-    favAuthor: 'A preencher',
-    stickers: [],
-    stamps: [],
-  },
-    {
-    id: 'eliane-sadakane',
-    name: 'Eliane Sadakane',
-    handle: '@eliane_sadakane',
-    password: '0289',
-    platform: 'twitch',
-    photoUrl: '/foto-eliane-sadakane.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Intergaláctico'],
-    joinDate: '23/03/2023',
-    favBook: 'Os Miseráveis',
-    favCharacter: 'Jean Valjean',
-    favGenre: 'Romance de Ficção Histórica',
-    favAuthor: 'Charles Dickens',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'cibelle-carvalho',
-    name: 'Cibele de Carvalho',
-    handle: '@mocadabiblioteca',
-    password: '0287',
-    photoUrl: '/foto-cibelle-carvalho.jpg',
-    mainClub: 'Clube Leituras Nacionais',
-    clubs: ['Clube do Ando'],
-    joinDate: '27/12/2026',
-    favBook: 'Ivanhoé',
-    favCharacter: 'Ivanhoé',
-    favGenre: 'Clássicos/ Suspense',
-    favAuthor: 'Jorge Amado',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'nath-gomes',
-    name: 'Nathália Gomes',
-    handle: '@leiturasdanath',
-    password: '0277',
-    photoUrl: '/foto-nath-gomes.jpg',
-    mainClub: 'Clube Leituras Nacionais',
-    clubs: ['Clube do Ando'],
-    joinDate: '27/12/2026',
-    favBook: 'A Maldição do Titã',
-    favCharacter: 'Percy Jackson',
-    favGenre: 'Romance',
-    favAuthor: 'Rick Riordan',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'laris-silva',
-    name: 'Laris Silva',
-    handle: '@larissdsx',
-    password: '5971',
-    platform: 'twitch',
-    photoUrl: '/foto-laris-silva.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '17/12/2023',
-    favBook: 'A Vida Invisível de Addie Larue ',
-    favCharacter: 'Aelin e Dorian',
-    favGenre: 'Romance',
-    favAuthor: 'Stephen king',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'jonas-santos',
-    name: 'Jonas Santos',
-    handle: '@jonasdabahia',
-    password: '2469',
-    platform: 'twitch',
-    photoUrl: '/foto-jonas-santos.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Intergaláctico'],
-    joinDate: '27/07/2024',
-    favBook: 'Um Dia - David Nicholls',
-    favCharacter: 'Emma',
-    favGenre: 'Fantasia',
-    favAuthor: 'Markus Zusak',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'cinthia-borges',
-    name: 'Cinthia Borges',
-    handle: '@existindonomundo',
-    password: '9632',
-    photoUrl: '/foto-cinthia-borges.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '28/12/2026',
-    favBook: 'Noites Brancas',
-    favCharacter: 'Raskólnikov',
-    favGenre: 'Ficção',
-    favAuthor: 'Dostoievski',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'gabriel-lopes',
-    name: 'Gabriel Lopes',
-    handle: '@gaelzinhu',
-    password: '1357',
-    platform: 'twitch',
-    photoUrl: '/foto-gael-lopes.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '07/10/2023',
-    favBook: 'Flores para Algernon',
-    favCharacter: 'Roman Kitt',
-    favGenre: 'Romantasia',
-    favAuthor: 'Brittainy C. Cherry',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'geisi-rocha',
-    name: 'Geisiane Rocha',
-    handle: '@geisychrox11',
-    password: '8963',
-    platform: 'twitch',
-    photoUrl: '/foto-geisi-rocha.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '01/04/2024',
-    favBook: 'Orgulho e Preconceito',
-    favCharacter: 'Percy Jackson',
-    favGenre: 'Romance',
-    favAuthor: 'Rick Riordan',
-    stickers: [],
-    stamps: [],
-  },
-  {
-    id: 'priscila-teles',
-    name: 'Priscila Teles',
-    handle: '@priscilateles_oficial',
-    password: '2894',
-    photoUrl: '/foto-pri-teles.jpg',
-    mainClub: 'Clube do Ando',
-    clubs: ['Clube Leituras Nacionais'],
-    joinDate: '29/12/2026',
-    favBook: 'Como Eu era Antes de Você',
-    favCharacter: 'Rom (Deusa de sangue)',
-    favGenre: 'Fantasia/romance/suspense',
-    favAuthor: 'Colleen Hoover',
-    stickers: [],
-    stamps: [],
-  },
-];
-
 const CLUB_FILTERS = [
   { id: 'Clube do Ando', name: 'Clube do Ando', logo: '/logo-clube-do-ando.jpg', fallback: 'CA' },
   { id: 'Clube Entre Linhas', name: 'Clube Entre Linhas', logo: '/logo-entre-linhas.jpg', fallback: 'EL' },
@@ -1378,7 +974,6 @@ export default function App() {
   const [showMemberPassword, setShowMemberPassword] = useState(false);
   const [memberAdminError, setMemberAdminError] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
-  const [editingMemberIsStatic, setEditingMemberIsStatic] = useState(false);
   const [memberAdminSearch, setMemberAdminSearch] = useState('');
   const [memberAdminDropdownOpen, setMemberAdminDropdownOpen] = useState(false);
   const [confirmDeleteMember, setConfirmDeleteMember] = useState(null);
@@ -1672,16 +1267,7 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  const hiddenParticipantIds = new Set(
-  extraParticipants
-    .filter((p) => p?.hidden === true && p?.id)
-    .map((p) => p.id)
-);
-
-const allParticipants = [
-  ...PARTICIPANTS.filter((p) => !hiddenParticipantIds.has(p.id) && p.hidden !== true),
-  ...extraParticipants.filter((p) => p?.hidden !== true),
-];
+ const allParticipants = extraParticipants.filter((p) => p?.hidden !== true);
 
   const currentMonthKey = (() => {
     const now = new Date();
@@ -1842,10 +1428,8 @@ const allParticipants = [
 
   const filteredAdminParticipants = filterMembers(memberAdminSearch);
 
-  const handleSelectMemberForAdminEdit = (member) => {
-    const isStatic = PARTICIPANTS.some((sp) => sp.id === member.id);
+ const handleSelectMemberForAdminEdit = (member) => {
     setEditingMemberId(member.id);
-    setEditingMemberIsStatic(isStatic);
     setConfirmDeleteMember(null);
     setMemberAdminError('');
     setMemberAdminSearch('');
@@ -1866,6 +1450,12 @@ const allParticipants = [
       stickers: Array.isArray(member.stickers) ? member.stickers : [],
       stamps: Array.isArray(member.stamps) ? member.stamps : [],
     });
+
+    if (auth.currentUser?.email === ADMIN_EMAIL && !memberAdminPass) {
+      setMemberAdminError(
+        'Sessão aberta sem senha em memória: se falhar ao salvar ou excluir, reabra pelo acesso do administrador.'
+      );
+    }
   };
 
   const hasMemberReviewedBook = (member, bookTitle) => {
@@ -2273,7 +1863,6 @@ const allParticipants = [
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminGatePassword);
       setMemberAdminPass(adminGatePassword);
       setEditingMemberId(null);
-      setEditingMemberIsStatic(false);
       setMemberAdminSearch('');
       setMemberAdminDropdownOpen(false);
       setNewMember({
@@ -2312,46 +1901,6 @@ const allParticipants = [
     });
   };
 
-  const handleMigrateParticipantsToFirestore = async () => {
-    try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-
-      for (const p of PARTICIPANTS) {
-        const otherClubs = Array.isArray(p.clubs)
-          ? p.clubs.filter((c) => c !== p.mainClub)
-          : [];
-
-        await setDoc(
-          doc(db, 'participants', p.id),
-          {
-            name: p.name,
-            handle: p.handle,
-            password: String(p.password || ''),
-            platform: p.platform || 'instagram',
-            photoUrl: p.photoUrl || '',
-            mainClub: p.mainClub || 'Clube do Ando',
-            clubs: otherClubs,
-            joinDate: p.joinDate || 'jan/2025',
-            favBook: p.favBook || 'A preencher',
-            favCharacter: p.favCharacter || 'A preencher',
-            favGenre: p.favGenre || 'A preencher',
-            favAuthor: p.favAuthor || 'A preencher',
-            stickers: Array.isArray(p.stickers) ? p.stickers : [],
-            stamps: Array.isArray(p.stamps) ? p.stamps : [],
-            hidden: false,
-          },
-          { merge: true }
-        );
-      }
-
-      await signOut(auth);
-      triggerBotAlert(`${PARTICIPANTS.length} participantes enviados para o Firestore!`);
-    } catch (err) {
-      console.error(err);
-      setMemberAdminError('Erro na migração. Confira a senha do admin e as regras do Firestore.');
-    }
-  };
-
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
@@ -2382,17 +1931,25 @@ const allParticipants = [
       stamps: Array.isArray(newMember.stamps) ? newMember.stamps : [],
     };
 
-    try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+   const ensureAdminAuth = async () => {
+      if (memberAdminPass) {
+        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+        return true;
+      }
+      if (auth.currentUser?.email === ADMIN_EMAIL) {
+        return true;
+      }
+      return false;
+    };
 
-      if (editingMemberId && editingMemberIsStatic) {
-        await setDoc(
-          doc(db, 'participants', editingMemberId),
-          { ...payload, hidden: false },
-          { merge: true }
-        );
-        triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
-      } else if (editingMemberId) {
+    try {
+      const authed = await ensureAdminAuth();
+      if (!authed) {
+        setMemberAdminError('Sessão expirada. Reabra pelo acesso do administrador para salvar.');
+        return;
+      }
+
+      if (editingMemberId) {
         await updateDoc(doc(db, 'participants', editingMemberId), payload);
         triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
       } else {
@@ -2400,22 +1957,38 @@ const allParticipants = [
         triggerBotAlert(`${payload.name} cadastrado(a) com sucesso!`);
       }
 
-      await signOut(auth);
       setShowAddMember(false);
       setEditingMemberId(null);
-      setEditingMemberIsStatic(false);
       setMemberAdminPass('');
       setMemberAdminError('');
     } catch {
       setMemberAdminError('Sessão expirada ou senha de administrador incorreta ao salvar.');
+    } finally {
+      await signOut(auth).catch(() => {});
     }
   };
 
  const handleDeleteExtraParticipant = async (participant) => {
     const isExtra = extraParticipants.some((ep) => ep.id === participant.id);
 
+    const ensureAdminAuth = async () => {
+      if (memberAdminPass) {
+        await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+        return true;
+      }
+      if (auth.currentUser?.email === ADMIN_EMAIL) {
+        return true;
+      }
+      return false;
+    };
+
     try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+      const authed = await ensureAdminAuth();
+      if (!authed) {
+        setMemberAdminError('Sessão expirada. Reabra pelo acesso do administrador para excluir.');
+        return;
+      }
+
       if (isExtra) {
         await deleteDoc(doc(db, 'participants', participant.id));
       } else {
@@ -2425,14 +1998,16 @@ const allParticipants = [
           { merge: true }
         );
       }
-      await signOut(auth);
       setConfirmDeleteMember(null);
       setShowAddMember(false);
       setEditingMemberId(null);
-      setEditingMemberIsStatic(false);
+      setMemberAdminPass('');
+      setMemberAdminError('');
       triggerBotAlert(`${participant.name} foi excluído(a) com sucesso.`);
     } catch {
       setMemberAdminError('Erro ao excluir participante. Verifique a senha do administrador.');
+    } finally {
+      await signOut(auth).catch(() => {});
     }
   };
   
@@ -3612,9 +3187,8 @@ const allParticipants = [
                 {editingMemberId && (
                   <button
                     type="button"
-                    onClick={() => {
+                   onClick={() => {
                       setEditingMemberId(null);
-                      setEditingMemberIsStatic(false);
                       setConfirmDeleteMember(null);
                       setNewMember({
                         name: '',
@@ -3906,20 +3480,12 @@ const allParticipants = [
               <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
             )}
 
-          <div className="flex flex-col gap-2.5 pt-2">
+         <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="submit"
                 className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
               >
                 {editingMemberId ? 'Salvar alterações' : 'Salvar participante'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleMigrateParticipantsToFirestore}
-                className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-full transition"
-              >
-                Migrar array PARTICIPANTS para o Firestore (1x)
               </button>
 
               {editingMemberId && (
@@ -4573,8 +4139,9 @@ const allParticipants = [
                     className={`flex flex-col rounded-3xl border p-5 scroll-mt-24 transition shadow-lg ${club.cardClass}`}
                   >
                     <div className="w-36 h-36 mx-auto rounded-full overflow-hidden mb-4 bg-white ring-2 ring-white/20 shadow-md shrink-0">
-                      <img
+                      <SmartImage
                         src={club.image}
+                        slug={club.id}
                         alt={club.name}
                         className="w-full h-full object-cover"
                       />
