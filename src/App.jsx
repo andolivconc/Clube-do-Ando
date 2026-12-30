@@ -1245,7 +1245,7 @@ const loadAllData = async (showFeedback = false) => {
       </h3>
       <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
         <li>
-          Cada dia marcado vale <strong>+10 pontos</strong> no Ranking Mensal e Geral.
+          Cada dia marcado vale <strong>+10 pontos</strong> no Ranking Semanal, Mensal e Geral.
         </li>
         <li>
           Você só pode marcar o <strong>dia de hoje</strong>, entre <strong>00h00 e 23h59</strong>.
@@ -3378,7 +3378,7 @@ const loadAllData = async (showFeedback = false) => {
                       Mural de Conversas
                     </h2>
                     <p className="text-xs text-white/85 leading-relaxed">
-                      Pesquise seu usuário cadastrado para publicar teorias ou cadastrar a <strong>resenha</strong> de um livro lido (<strong>+30 pts</strong> por resenha!).
+                      Pesquise seu usuário cadastrado para publicar teorias aqui, ou clique em <strong>“Ver todos os comentários”</strong> para cadastrar a <strong>resenha</strong> de um livro lido (<strong>+30 pts</strong> por resenha!).
                     </p>
                   </div>
                   <button
@@ -4205,12 +4205,15 @@ const loadAllData = async (showFeedback = false) => {
                         Atualizar
                       </button>
                       <button
-                        type="button"
-                        onClick={() => setActiveTab('comunidade')}
-                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                      >
-                        + Publicar resenha
-                      </button>
+  type="button"
+  onClick={() => {
+    setIsBookReview(true);
+    setActiveTab('comunidade');
+  }}
+  className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+>
+  + Publicar resenha
+</button>
                     </div>
                   </div>
 
@@ -4478,7 +4481,7 @@ const loadAllData = async (showFeedback = false) => {
                           <CheckCircle2 className="w-4 h-4" /> Desencalhando 2027
                         </p>
                         <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-                          +25 pts por semana
+                          +25 pts por desafio
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
@@ -5227,7 +5230,7 @@ const loadAllData = async (showFeedback = false) => {
                         Regras do Desafio
                       </h3>
                       <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
-                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Mensal e Geral.</li>
+                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Semanal, Mensal e Geral.</li>
                         <li>Você pode concluir apenas <strong>2 desafios por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
                         <li>Ao concluir um desafio, ele fica marcado como feito e a trava semanal é ativada até o próximo domingo.</li>
                       </ul>
