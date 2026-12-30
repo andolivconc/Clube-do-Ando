@@ -3487,8 +3487,10 @@ const handleSelectMemberForAdminEdit = (member) => {
               )}
             </div>
           </form>
+        </div>
+      )}
 
-          {/* Modal Confirmar Exclusão de Membro (Admin) */}
+      {/* Modal Confirmar Exclusão de Membro (Admin) */}
       {confirmDeleteMember && (
         <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center">
@@ -3532,8 +3534,6 @@ const handleSelectMemberForAdminEdit = (member) => {
               </button>
             </div>
           </div>
-        </div>
-      )}
         </div>
       )}
       
@@ -4219,14 +4219,18 @@ const handleSelectMemberForAdminEdit = (member) => {
                           className="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm flex flex-col items-center text-center hover:border-[#5ce1e6] transition"
                         >
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
-                            {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                            ) : (
-                              <span className="font-serif italic font-bold text-3xl">
-                                {p.name?.charAt(0).toUpperCase()}
-                              </span>
-                            )}
-                          </div>
+  <SmartImage
+    src={p.photoUrl}
+    slug={p.handle || p.name}
+    alt={p.name}
+    className="w-full h-full object-cover"
+    fallback={
+      <span className="font-serif italic font-bold text-3xl">
+        {p.name?.charAt(0).toUpperCase()}
+      </span>
+    }
+  />
+</div>
                           <p className="font-bold text-xs text-[#07244b] leading-snug line-clamp-1 w-full">
                             {p.name}
                           </p>
