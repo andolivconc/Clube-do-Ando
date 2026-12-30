@@ -868,6 +868,23 @@ const getCurrentSunSatWeekKey = () => {
   return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
 };
 
+// Ponto único de validação de senha de participante (curto prazo no cliente).
+// Futuro: substituir o corpo desta função por chamada a Cloud Function / Auth.
+const verifyParticipantPassword = (participant, rawInput) => {
+  if (!participant) return false;
+  const expected = String(participant.password || '').trim();
+  const provided = String(rawInput || '').trim();
+  if (!expected || !provided) return false;
+  return provided === expected;
+};
+
+// Remove o campo `password` antes de manter o participante em estados de sessão/UI.
+const stripParticipantSecret = (participant) => {
+  if (!participant) return null;
+  const { password: _removed, ...safeParticipant } = participant;
+  return safeParticipant;
+};
+
 export default function App() {
   const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
 
@@ -1054,7 +1071,7 @@ export default function App() {
       setCurrentSlide((prev) => (prev + 1) % FEATURED_SLIDES.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, [activeTab, currentSlide]);
+  }, [activeTab]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -1489,21 +1506,22 @@ const handleSelectMemberForAdminEdit = (member) => {
   const handleUnlockStreak = async (e) => {
     e.preventDefault();
     if (!pendingParticipant) return;
-    if (passwordInput !== String(pendingParticipant.password || '')) {
+    if (!verifyParticipantPassword(pendingParticipant, passwordInput)) {
       setPasswordError('Senha incorreta. Tente novamente.');
       return;
     }
-    const streakDoc = streaksDocs.find((r) => r.id === pendingParticipant.id);
+    const safeUser = stripParticipantSecret(pendingParticipant);
+    const streakDoc = streaksDocs.find((r) => r.id === safeUser.id);
     const savedDates = Array.isArray(streakDoc?.dates) ? streakDoc.dates : [];
 
-    setActiveStreakUser(pendingParticipant);
+    setActiveStreakUser(safeUser);
     setCheckedDates2027(savedDates);
     setPendingParticipant(null);
     setPasswordInput('');
     setPasswordError('');
     setStreakSearch('');
     setStreakDropdownOpen(false);
-    triggerBotAlert(`Bem-vindo(a), ${pendingParticipant.name}! Sua Rota da Ofensiva foi desbloqueada.`);
+    triggerBotAlert(`Bem-vindo(a), ${safeUser.name}! Sua Rota da Ofensiva foi desbloqueada.`);
   };
 
   const handleLockStreak = () => {
@@ -1515,17 +1533,18 @@ const handleSelectMemberForAdminEdit = (member) => {
   const handleUnlockDesencalhando = (e) => {
     e.preventDefault();
     if (!pendingDesencalhandoUser) return;
-    if (desencalhandoPassInput !== String(pendingDesencalhandoUser.password || '')) {
+    if (!verifyParticipantPassword(pendingDesencalhandoUser, desencalhandoPassInput)) {
       setDesencalhandoPassError('Senha incorreta. Tente novamente.');
       return;
     }
-    setActiveDesencalhandoUser(pendingDesencalhandoUser);
+    const safeUser = stripParticipantSecret(pendingDesencalhandoUser);
+    setActiveDesencalhandoUser(safeUser);
     setPendingDesencalhandoUser(null);
     setDesencalhandoPassInput('');
     setDesencalhandoPassError('');
     setDesencalhandoSearch('');
     setDesencalhandoDropdownOpen(false);
-    triggerBotAlert(`Bem-vindo(a), ${pendingDesencalhandoUser.name}! Seus desafios do Desencalhando a Estante foram desbloqueados.`);
+    triggerBotAlert(`Bem-vindo(a), ${safeUser.name}! Seus desafios do Desencalhando a Estante foram desbloqueados.`);
   };
 
   const handleCompleteDesencalhandoChallenge = async (challenge) => {
@@ -1610,12 +1629,12 @@ const handleSelectMemberForAdminEdit = (member) => {
     e.preventDefault();
     if (!cardPasswordTarget) return;
 
-    if (cardPasswordInput !== String(cardPasswordTarget.password || '')) {
+    if (!verifyParticipantPassword(cardPasswordTarget, cardPasswordInput)) {
       setCardPasswordError('Senha incorreta. Digite a senha do dono desta carteirinha.');
       return;
     }
 
-    setSelectedCard(cardPasswordTarget);
+    setSelectedCard(stripParticipantSecret(cardPasswordTarget));
     setCardPasswordTarget(null);
     setCardPasswordInput('');
     setCardPasswordError('');
@@ -1852,6 +1871,7 @@ const handleSelectMemberForAdminEdit = (member) => {
   };
 
   const openAdminParticipantGate = () => {
+    setMemberAdminPass('');
     setAdminGatePassword('');
     setAdminGateError('');
     setShowGatePassword(false);
@@ -3592,29 +3612,52 @@ const handleSelectMemberForAdminEdit = (member) => {
             </div>
           </form>
 
-          {confirmDeleteMember && (
-            <div className="mt-4 bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
-              <p className="text-xs font-bold text-rose-900">
-                Confirmar exclusão de {confirmDeleteMember.name} ({confirmDeleteMember.handle})?
-              </p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleDeleteExtraParticipant(confirmDeleteMember)}
-                  className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-1.5 rounded-full"
-                >
-                  Sim, excluir
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeleteMember(null)}
-                  className="bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-1.5 rounded-full"
-                >
-                  Cancelar
-                </button>
-              </div>
+          {/* Modal Confirmar Exclusão de Membro (Admin) */}
+      {confirmDeleteMember && (
+        <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center">
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteMember(null)}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+              aria-label="Fechar confirmação de exclusão"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+              <Trash2 className="w-6 h-6" />
             </div>
-          )}
+
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
+                Excluir participante?
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Confirmar exclusão de{' '}
+                <strong>{confirmDeleteMember.name}</strong> ({confirmDeleteMember.handle})?
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteMember(null)}
+                className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteExtraParticipant(confirmDeleteMember)}
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
+              >
+                Sim, excluir
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
         </div>
       )}
       
