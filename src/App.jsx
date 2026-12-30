@@ -43,34 +43,6 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-const resolvePhotoCandidates = (src, fallbackSlug = '') => {
-  const candidates = [];
-  const normalizedSlug =
-    typeof normalizarSlugFoto === 'function'
-      ? normalizarSlugFoto(fallbackSlug || src || '')
-      : fallbackSlug;
-
-  if (typeof getUrlsFotoGitHub === 'function') {
-    const fromGitHub = getUrlsFotoGitHub(src || normalizedSlug);
-    if (Array.isArray(fromGitHub)) {
-      candidates.push(...fromGitHub.filter(Boolean));
-    } else if (typeof fromGitHub === 'string' && fromGitHub) {
-      candidates.push(fromGitHub);
-    }
-  }
-  if (src) {
-    if (/^https?:\/\//i.test(src) || src.startsWith('data:')) {
-      candidates.push(src);
-    } else {
-      const clean = src.replace(/^\/+/, '');
-      const base = (import.meta?.env?.BASE_URL || '/').replace(/\/+$/, '');
-      candidates.push(`${base}/${clean}`, `/${clean}`);
-    }
-  }
-
-  return [...new Set(candidates)];
-};
-
 function SmartImage({ src, slug = '', alt, className = '', fallback = null }) {
   const candidates = React.useMemo(
     () => resolvePhotoCandidates(src, slug),
