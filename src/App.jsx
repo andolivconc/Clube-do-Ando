@@ -1427,8 +1427,7 @@ export default function App() {
   const filteredReplyParticipants = filterMembers(replyMemberSearch);
 
   const filteredAdminParticipants = filterMembers(memberAdminSearch);
-
- const handleSelectMemberForAdminEdit = (member) => {
+const handleSelectMemberForAdminEdit = (member) => {
     setEditingMemberId(member.id);
     setConfirmDeleteMember(null);
     setMemberAdminError('');
@@ -1437,7 +1436,7 @@ export default function App() {
     setNewMember({
       name: member.name || '',
       handle: member.handle || '',
-      password: member.password || '',
+      password: '',
       platform: member.platform || 'instagram',
       photoUrl: member.photoUrl || '',
       mainClub: member.mainClub || 'Clube do Ando',
@@ -2060,13 +2059,17 @@ export default function App() {
                     className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
                   >
                     <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                      {p.photoUrl ? (
-                        <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="font-serif italic font-bold text-base">
-                          {p.name.charAt(0).toUpperCase()}
-                        </span>
-                      )}
+                     <SmartImage
+                        src={p.photoUrl}
+                        slug={p.handle || p.name}
+                        alt={p.name}
+                        className="w-full h-full object-cover"
+                        fallback={
+                          <span className="font-serif italic font-bold text-base">
+                            {p.name.charAt(0).toUpperCase()}
+                          </span>
+                        }
+                      />
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-[#07244b] truncate">{p.name}</p>
@@ -2152,6 +2155,34 @@ export default function App() {
       </div>
     </div>
   );
+
+  const memberAdminDropdownRef = useRef(null);
+
+  useEffect(() => {
+    if (!memberAdminDropdownOpen) return;
+
+    const handlePointerDownOutside = (event) => {
+      if (
+        memberAdminDropdownRef.current &&
+        !memberAdminDropdownRef.current.contains(event.target)
+      ) {
+        setMemberAdminDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMemberAdminDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDownOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDownOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [memberAdminDropdownOpen]);
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
@@ -3214,7 +3245,10 @@ export default function App() {
                 )}
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 relative">
+              <div
+                ref={memberAdminDropdownRef}
+                className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 relative"
+              >
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b]">
                   Pesquisar participante para editar ou excluir (sem senha)
                 </label>
@@ -3224,11 +3258,6 @@ export default function App() {
                     type="text"
                     value={memberAdminSearch}
                     onFocus={() => setMemberAdminDropdownOpen(true)}
-                   onBlur={(e) => {
-  if (!e.currentTarget.parentElement?.parentElement?.contains(e.relatedTarget)) {
-    setMemberAdminDropdownOpen(false);
-  }
-}}
                     onChange={(e) => {
                       setMemberAdminSearch(e.target.value);
                       setMemberAdminDropdownOpen(true);
@@ -3238,7 +3267,10 @@ export default function App() {
                   />
                 </div>
                 {memberAdminDropdownOpen && memberAdminSearch.trim().length > 0 && (
-                  <div className="absolute left-3 right-3 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto z-30 divide-y divide-slate-100">
+                  <div
+                    role="listbox"
+                    className="absolute left-3 right-3 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto z-30 divide-y divide-slate-100"
+                  >
                     {filteredAdminParticipants.length === 0 ? (
                       <p className="p-3 text-xs text-slate-500 text-center">
                         Nenhum participante encontrado com "{memberAdminSearch}".
@@ -3248,7 +3280,6 @@ export default function App() {
                         <button
                           key={p.id}
                           type="button"
-                          onMouseDown={(e) => e.preventDefault()}
                           onClick={() => handleSelectMemberForAdminEdit(p)}
                           className="w-full flex items-center gap-3 p-2.5 hover:bg-blue-50 text-left transition"
                         >
@@ -3480,7 +3511,7 @@ export default function App() {
               <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
             )}
 
-         <div className="flex flex-col gap-2.5 pt-2">
+            <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="submit"
                 className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
@@ -3502,33 +3533,34 @@ export default function App() {
                 </button>
               )}
             </div>
-            {confirmDeleteMember && (
-              <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
-                <p className="text-xs font-bold text-rose-900">
-                  Confirmar exclusão de {confirmDeleteMember.name} ({confirmDeleteMember.handle})?
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteExtraParticipant(confirmDeleteMember)}
-                    className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-1.5 rounded-full"
-                  >
-                    Sim, excluir
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteMember(null)}
-                    className="bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-1.5 rounded-full"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-              </div>
-            )}
           </form>
+
+          {confirmDeleteMember && (
+            <div className="mt-4 bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+              <p className="text-xs font-bold text-rose-900">
+                Confirmar exclusão de {confirmDeleteMember.name} ({confirmDeleteMember.handle})?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteExtraParticipant(confirmDeleteMember)}
+                  className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-1.5 rounded-full"
+                >
+                  Sim, excluir
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteMember(null)}
+                  className="bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-1.5 rounded-full"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
-
+      
       {/* BARRA SUPERIOR CIANO / TURQUESA */}
       <header className="bg-[#5ce1e6] text-[#07244b] shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
