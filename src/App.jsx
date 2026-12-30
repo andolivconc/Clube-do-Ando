@@ -1295,6 +1295,9 @@ export default function App() {
   const [showMemberPassword, setShowMemberPassword] = useState(false);
   const [memberAdminError, setMemberAdminError] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
+  const [editingMemberIsStatic, setEditingMemberIsStatic] = useState(false);
+  const [memberAdminSearch, setMemberAdminSearch] = useState('');
+  const [memberAdminDropdownOpen, setMemberAdminDropdownOpen] = useState(false);
   const [confirmDeleteMember, setConfirmDeleteMember] = useState(null);
   const [newMember, setNewMember] = useState({
     name: '',
@@ -1742,6 +1745,34 @@ export default function App() {
   const filteredCommentParticipants = filterMembers(commentMemberSearch);
   const filteredReplyParticipants = filterMembers(replyMemberSearch);
 
+  const filteredAdminParticipants = filterMembers(memberAdminSearch);
+
+  const handleSelectMemberForAdminEdit = (member) => {
+    const isStatic = PARTICIPANTS.some((sp) => sp.id === member.id);
+    setEditingMemberId(member.id);
+    setEditingMemberIsStatic(isStatic);
+    setConfirmDeleteMember(null);
+    setMemberAdminError('');
+    setMemberAdminSearch('');
+    setMemberAdminDropdownOpen(false);
+    setNewMember({
+      name: member.name || '',
+      handle: member.handle || '',
+      password: member.password || '',
+      platform: member.platform || 'instagram',
+      photoUrl: member.photoUrl || '',
+      mainClub: member.mainClub || 'Clube do Ando',
+      clubs: Array.isArray(member.clubs) ? member.clubs : [],
+      joinDate: member.joinDate || '',
+      favBook: member.favBook || '',
+      favCharacter: member.favCharacter || '',
+      favGenre: member.favGenre || '',
+      favAuthor: member.favAuthor || '',
+      stickers: Array.isArray(member.stickers) ? member.stickers : [],
+      stamps: Array.isArray(member.stamps) ? member.stamps : [],
+    });
+  };
+
   const hasMemberReviewedBook = (member, bookTitle) => {
     if (!member) return false;
     return posts.some(
@@ -2138,6 +2169,9 @@ export default function App() {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminGatePassword);
       setMemberAdminPass(adminGatePassword);
       setEditingMemberId(null);
+      setEditingMemberIsStatic(false);
+      setMemberAdminSearch('');
+      setMemberAdminDropdownOpen(false);
       setNewMember({
         name: '',
         handle: '',
@@ -2207,7 +2241,14 @@ export default function App() {
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      if (editingMemberId) {
+      if (editingMemberId && editingMemberIsStatic) {
+        const staticIdx = PARTICIPANTS.findIndex((sp) => sp.id === editingMemberId);
+        if (staticIdx !== -1) {
+          PARTICIPANTS[staticIdx] = { ...PARTICIPANTS[staticIdx], ...payload };
+        }
+        await setDoc(doc(db, 'participants', editingMemberId), payload, { merge: true });
+        triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
+      } else if (editingMemberId) {
         await updateDoc(doc(db, 'participants', editingMemberId), payload);
         triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
       } else {
@@ -2218,6 +2259,7 @@ export default function App() {
       await signOut(auth);
       setShowAddMember(false);
       setEditingMemberId(null);
+      setEditingMemberIsStatic(false);
       setMemberAdminPass('');
       setMemberAdminError('');
     } catch {
@@ -2225,21 +2267,25 @@ export default function App() {
     }
   };
 
-  const handleDeleteExtraParticipant = async (participant) => {
+ const handleDeleteExtraParticipant = async (participant) => {
     const isExtra = extraParticipants.some((ep) => ep.id === participant.id);
-    if (!isExtra) {
-      setMemberAdminError('Este participante é fixo no código e não pode ser excluído por aqui.');
-      setConfirmDeleteMember(null);
-      return;
-    }
 
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-      await deleteDoc(doc(db, 'participants', participant.id));
+      if (isExtra) {
+        await deleteDoc(doc(db, 'participants', participant.id));
+      } else {
+        const staticIdx = PARTICIPANTS.findIndex((sp) => sp.id === participant.id);
+        if (staticIdx !== -1) {
+          PARTICIPANTS.splice(staticIdx, 1);
+        }
+        await deleteDoc(doc(db, 'participants', participant.id)).catch(() => {});
+      }
       await signOut(auth);
       setConfirmDeleteMember(null);
       setShowAddMember(false);
       setEditingMemberId(null);
+      setEditingMemberIsStatic(false);
       triggerBotAlert(`${participant.name} foi excluído(a) com sucesso.`);
     } catch {
       setMemberAdminError('Erro ao excluir participante. Verifique a senha do administrador.');
@@ -3413,18 +3459,19 @@ export default function App() {
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
-              <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
-                {editingMemberId ? 'Editar participante (Admin)' : 'Cadastrar participante (Admin)'}
-              </h3>
+            <div className="space-y-3 pr-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+                  {editingMemberId ? 'Editar participante (Admin)' : 'Cadastrar novo participante (Admin)'}
+                </h3>
 
-              {extraParticipants.length > 0 && (
-                <select
-                  value={editingMemberId || ''}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    if (!id) {
+                {editingMemberId && (
+                  <button
+                    type="button"
+                    onClick={() => {
                       setEditingMemberId(null);
+                      setEditingMemberIsStatic(false);
+                      setConfirmDeleteMember(null);
                       setNewMember({
                         name: '',
                         handle: '',
@@ -3441,41 +3488,68 @@ export default function App() {
                         stickers: [],
                         stamps: [],
                       });
-                      return;
-                    }
-                    const found = extraParticipants.find((ep) => ep.id === id);
-                    if (found) {
-                      setEditingMemberId(found.id);
-                      setNewMember({
-                        name: found.name || '',
-                        handle: found.handle || '',
-                        password: found.password || '',
-                        platform: found.platform || 'instagram',
-                        photoUrl: found.photoUrl || '',
-                        mainClub: found.mainClub || 'Clube do Ando',
-                        clubs: Array.isArray(found.clubs) ? found.clubs : [],
-                        joinDate: found.joinDate || '',
-                        favBook: found.favBook || '',
-                        favCharacter: found.favCharacter || '',
-                        favGenre: found.favGenre || '',
-                        favAuthor: found.favAuthor || '',
-                        stickers: Array.isArray(found.stickers) ? found.stickers : [],
-                        stamps: Array.isArray(found.stamps) ? found.stamps : [],
-                      });
-                    }
-                  }}
-                  className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50 font-semibold text-[#07244b]"
-                >
-                  <option value="">+ Novo participante</option>
-                  {extraParticipants.map((ep) => (
-                    <option key={ep.id} value={ep.id}>
-                      Editar/Excluir: {ep.name} ({ep.handle})
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
+                    }}
+                    className="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-[#07244b] px-3 py-1.5 rounded-full transition"
+                  >
+                    + Cadastrar novo participante
+                  </button>
+                )}
+              </div>
 
+              <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2 relative">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b]">
+                  Pesquisar participante para editar ou excluir (sem senha)
+                </label>
+                <div className="relative">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={memberAdminSearch}
+                    onFocus={() => setMemberAdminDropdownOpen(true)}
+                    onBlur={() => setTimeout(() => setMemberAdminDropdownOpen(false), 150)}
+                    onChange={(e) => {
+                      setMemberAdminSearch(e.target.value);
+                      setMemberAdminDropdownOpen(true);
+                    }}
+                    placeholder="Digite o nome ou @ do participante..."
+                    className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                  />
+                </div>
+                {memberAdminDropdownOpen && memberAdminSearch.trim().length > 0 && (
+                  <div className="absolute left-3 right-3 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-52 overflow-y-auto z-30 divide-y divide-slate-100">
+                    {filteredAdminParticipants.length === 0 ? (
+                      <p className="p-3 text-xs text-slate-500 text-center">
+                        Nenhum participante encontrado com "{memberAdminSearch}".
+                      </p>
+                    ) : (
+                      filteredAdminParticipants.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => handleSelectMemberForAdminEdit(p)}
+                          className="w-full flex items-center gap-3 p-2.5 hover:bg-blue-50 text-left transition"
+                        >
+                          <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                            {p.photoUrl ? (
+                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <span className="font-serif italic font-bold text-sm">
+                                {p.name.charAt(0).toUpperCase()}
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-bold text-xs text-[#07244b] truncate">{p.name}</p>
+                            <p className="text-[11px] text-slate-500 truncate">{p.handle}</p>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="font-bold text-slate-600">Nome *</label>
@@ -3684,10 +3758,10 @@ export default function App() {
               <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+           <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="submit"
-                className="flex-1 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+                className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
               >
                 {editingMemberId ? 'Salvar alterações' : 'Salvar participante'}
               </button>
@@ -3697,16 +3771,15 @@ export default function App() {
                   type="button"
                   onClick={() =>
                     setConfirmDeleteMember(
-                      extraParticipants.find((ep) => ep.id === editingMemberId) || null
+                      allParticipants.find((p) => p.id === editingMemberId) || null
                     )
                   }
-                  className="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition"
+                  className="w-full inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-full transition"
                 >
                   <Trash2 className="w-4 h-4" /> Excluir participante
                 </button>
               )}
             </div>
-
             {confirmDeleteMember && (
               <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
                 <p className="text-xs font-bold text-rose-900">
