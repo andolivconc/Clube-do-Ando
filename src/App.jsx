@@ -5249,7 +5249,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 </div>
                                 <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
                               </div>
-                            </div>
+                            ))}
                           </div>
                         )}
                       </div>
