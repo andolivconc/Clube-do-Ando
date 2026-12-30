@@ -1,7 +1,7 @@
-const GITHUB_OWNER = 'SEU_USUARIO_REAL_DO_GITHUB';
-const GITHUB_REPO = 'SEU_REPO_REAL_DE_FOTOS';
+const GITHUB_OWNER = 'andolivconc';
+const GITHUB_REPO = 'Clube do Ando';
 const GITHUB_BRANCH = 'main';
-const GITHUB_FOLDER = ''; // ex.: 'fotos' ou deixe '' se estiver na raiz
+const GITHUB_FOLDER = 'public'; // ex.: 'fotos' ou deixe '' se estiver na raiz
 
 export function normalizarSlugFoto(valor = '') {
   return String(valor || '')
