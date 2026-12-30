@@ -1,28 +1,53 @@
-// src/fotoGitHub.js
-const GITHUB_USER = 'SEU_USUARIO';
-const GITHUB_REPO = 'SEU_REPO';
-const GITHUB_BRANCH = 'main'; // ou master
-const FOTOS_PATH = 'fotos'; // ajuste se estiver em public/fotos ou assets/fotos
+const GITHUB_OWNER = 'SEU_USUARIO_OU_ORG';
+const GITHUB_REPO = 'SEU_REPO_DE_FOTOS';
+const GITHUB_BRANCH = 'main';
 
 export function normalizarSlugFoto(valor = '') {
-  return valor
-    .toString()
+  return String(valor || '')
     .trim()
+    .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
+    .replace(/[^a-z0-9._/-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
-export function getUrlsFotoGitHub(nomeOuChave) {
-  const limpo = nomeOuChave.trim().replace(/\.(jpg|jpeg|png|webp)$/i, '');
-  const slug = normalizarSlugFoto(limpo);
-  const exts = ['jpg', 'jpeg', 'png', 'webp'];
-
-  return exts.map(
-    (ext) =>
-      `https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${FOTOS_PATH}/${slug}.${ext}`
+function converterGithubBlobParaRaw(url) {
+  return url.replace(
+    /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^/]+)\/(.+)$/i,
+    'https://raw.githubusercontent.com/$1/$2/$3/$4'
   );
+}
+
+export function getUrlsFotoGitHub(srcOrSlug = '') {
+  if (!srcOrSlug) return [];
+
+  const rawInput = String(srcOrSlug).trim();
+
+  if (/^https?:\/\//i.test(rawInput)) {
+    const converted = converterGithubBlobParaRaw(rawInput);
+    return converted !== rawInput ? [converted, rawInput] : [rawInput];
+  }
+
+  const cleanPath = rawInput.replace(/^\/+/, '');
+  const slug = normalizarSlugFoto(cleanPath);
+  const candidates = [];
+
+  const addVariants = (path) => {
+    if (!path) return;
+    candidates.push(
+      `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${path}`,
+      `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${path}`
+    );
+  };
+
+  addVariants(cleanPath);
+  if (!cleanPath.includes('.')) {
+    ['jpg', 'jpeg', 'png', 'webp'].forEach((ext) => {
+      addVariants(`${slug}.${ext}`);
+      addVariants(`fotos/${slug}.${ext}`);
+    });
+  }
+
+  return [...new Set(candidates)];
 }
