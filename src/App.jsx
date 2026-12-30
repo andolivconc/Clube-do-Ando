@@ -1,4 +1,3 @@
-```jsx
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { db, auth } from './firebase';
 import {
@@ -43,7 +42,7 @@ import {
   Search,
   Lock,
   LogOut,
-  History,
+ History,
   CheckCircle2,
   RefreshCw,
 } from 'lucide-react';
@@ -84,6 +83,7 @@ const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
   imageUrl: `/figurinha-${i + 1}.png`,
 }));
 
+
 const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   id: i + 1,
   name: month,
@@ -98,25 +98,6 @@ const getMemberAuthEmail = (handle) => {
     .replace(/^@+/, '')
     .replace(/[^a-z0-9._-]/g, '');
   return `${clean}@clubedoando.app`;
-};
-
-const parseOtherClubs = (rawValue, mainClub) => {
-  const items = Array.isArray(rawValue)
-    ? rawValue
-    : String(rawValue || '').split(',');
-
-  const seen = new Set();
-  const normalizedMain = String(mainClub || '').trim().toLowerCase();
-
-  return items
-    .map((item) => String(item || '').trim())
-    .filter((item) => {
-      if (!item) return false;
-      const key = item.toLowerCase();
-      if (key === normalizedMain || seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
 };
 
 export default function App() {
@@ -142,7 +123,7 @@ export default function App() {
     setClubsMenuOpen(false);
     scrollToSection('rota-da-ofensiva');
   };
-
+  
   useEffect(() => {
     if (activeTab === 'inicio') {
       window.history.replaceState(null, '', window.location.pathname);
@@ -178,6 +159,8 @@ export default function App() {
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
+
+ 
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -226,7 +209,7 @@ export default function App() {
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
-  // Painel Admin de Participantes (Cadastrar + Editar + Selos/Figurinhas)
+ // Painel Admin de Participantes (Cadastrar + Editar + Selos/Figurinhas)
   const [extraParticipants, setExtraParticipants] = useState([]);
   const [showAddMember, setShowAddMember] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
@@ -242,7 +225,6 @@ export default function App() {
     platform: 'instagram',
     photoUrl: '',
     mainClub: 'Clube do Ando',
-    clubs: [],
     joinDate: '',
     favBook: '',
     favCharacter: '',
@@ -257,7 +239,7 @@ export default function App() {
   const [rankingMode, setRankingMode] = useState('mensal');
 
   const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
-  const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
+const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -285,9 +267,10 @@ export default function App() {
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  
   const slide = FEATURED_SLIDES[currentSlide];
 
-  const handlePrevSlide = () => {
+ const handlePrevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1));
   };
 
@@ -340,17 +323,17 @@ export default function App() {
   useEffect(() => {
     const hasOpenModal = Boolean(
       activeMagazine ||
-      activeCatalogBook ||
-      activeAlbum ||
-      showPointsHistory ||
-      selectedCard ||
-      cardPasswordTarget ||
-      pendingParticipant ||
-      pendingDesencalhandoUser ||
-      confirmDesencalhandoChallenge ||
-      deleteTarget ||
-      showAddBook ||
-      showAddMember
+        activeCatalogBook ||
+        activeAlbum ||
+        showPointsHistory ||
+        selectedCard ||
+        cardPasswordTarget ||
+        pendingParticipant ||
+        pendingDesencalhandoUser ||
+        confirmDesencalhandoChallenge ||
+        deleteTarget ||
+        showAddBook ||
+        showAddMember
     );
 
     document.body.style.overflow = hasOpenModal ? 'hidden' : '';
@@ -379,7 +362,7 @@ export default function App() {
     } catch {}
   }, [readBooks]);
 
-  const availableReviewBooks = useMemo(() => {
+ const availableReviewBooks = useMemo(() => {
     const list = [];
     const seen = new Set();
     FEATURED_SLIDES.forEach((s) => {
@@ -471,8 +454,8 @@ export default function App() {
       setHighlightedPostId(null);
     }, 3500);
   };
-
-  const loadAllData = async (showFeedback = false) => {
+  
+const loadAllData = async (showFeedback = false) => {
     setIsRefreshing(true);
     try {
       const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
@@ -495,17 +478,17 @@ export default function App() {
       if (showFeedback) {
         triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
       }
-    } finally {
+  } finally {
       setIsRefreshing(false);
       setIsInitialLoading(false);
     }
-  };
+  }; 
 
   useEffect(() => {
     loadAllData(false);
   }, []);
-
-  const allParticipants = useMemo(
+  
+ const allParticipants = useMemo(
     () => [...PARTICIPANTS, ...extraParticipants],
     [extraParticipants]
   );
@@ -683,7 +666,7 @@ export default function App() {
     }).length;
   };
 
-  const handleUnlockStreak = async (e) => {
+ const handleUnlockStreak = async (e) => {
     e.preventDefault();
     if (!pendingParticipant) return;
 
@@ -715,7 +698,7 @@ export default function App() {
     triggerBotAlert('Sessão encerrada. Pesquise outro participante para acessar.');
   };
 
-  const handleUnlockDesencalhando = async (e) => {
+ const handleUnlockDesencalhando = async (e) => {
     e.preventDefault();
     if (!pendingDesencalhandoUser) return;
 
@@ -766,7 +749,7 @@ export default function App() {
       weekKey: currentWeekKey,
     };
 
-    try {
+   try {
       await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
         handle: activeDesencalhandoUser.handle,
         name: activeDesencalhandoUser.name,
@@ -852,7 +835,7 @@ export default function App() {
     setCardPasswordInput('');
     setCardPasswordError('');
   };
-
+  
   const handleMarkStreakDay = async (monthIndex, day) => {
     if (!activeStreakUser) {
       triggerBotAlert('Pesquise seu nome e digite sua senha antes de marcar a presença!');
@@ -874,7 +857,7 @@ export default function App() {
     }
     setCheckedDates2027([...checkedDates2027, dateKey]);
 
-    try {
+  try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
         name: activeStreakUser.name,
@@ -915,6 +898,7 @@ export default function App() {
     if (!eventsShelfRef.current) return;
     eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
   };
+
 
   const handleAddBook = (e) => {
     e.preventDefault();
@@ -964,7 +948,7 @@ export default function App() {
     const currentWeekKey = getCurrentSunSatWeekKey();
 
     setIsSubmitting(true);
-    try {
+   try {
       const newPostData = {
         authorId: selectedCommentMember.id,
         author: selectedCommentMember.name,
@@ -994,7 +978,7 @@ export default function App() {
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
           : 'Seu comentário foi publicado no Mural de Conversas!'
       );
-    } catch {
+   } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
     } finally {
       setIsSubmitting(false);
@@ -1023,7 +1007,7 @@ export default function App() {
     };
 
     setIsSubmitting(true);
-    try {
+   try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
@@ -1114,7 +1098,7 @@ export default function App() {
       setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
-    } catch {
+   } catch {
       setAdminPasswordError('Senha de administrador incorreta.');
     } finally {
       setIsSubmitting(false);
@@ -1130,7 +1114,6 @@ export default function App() {
       platform: participant.platform || 'instagram',
       photoUrl: participant.photoUrl || '',
       mainClub: participant.mainClub || 'Clube do Ando',
-      clubs: Array.isArray(participant.clubs) ? participant.clubs : [],
       joinDate: participant.joinDate || 'jan/2027',
       favBook: participant.favBook || '',
       favCharacter: participant.favCharacter || '',
@@ -1262,7 +1245,6 @@ export default function App() {
         platform: 'instagram',
         photoUrl: '',
         mainClub: 'Clube do Ando',
-        clubs: [],
         joinDate: '',
         favBook: '',
         favCharacter: '',
@@ -1271,7 +1253,7 @@ export default function App() {
         stickers: [],
         stamps: [],
       });
-      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     } catch (err) {
       setMemberAdminError(
         err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
@@ -1434,7 +1416,7 @@ export default function App() {
       )}
 
       {/* Modal de Senha da Rota da Ofensiva */}
-      {pendingParticipant && (
+     {pendingParticipant && (
         <div
           onClick={() => {
             setPendingParticipant(null);
@@ -1744,7 +1726,7 @@ export default function App() {
       )}
 
       {/* Modal Revista do Livro */}
-      {activeMagazine && (
+     {activeMagazine && (
         <div
           onClick={() => setActiveMagazine(null)}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
@@ -1854,7 +1836,7 @@ export default function App() {
       )}
 
       {/* Modal Detalhes do Livro do Catálogo */}
-      {activeCatalogBook && (
+     {activeCatalogBook && (
         <div
           onClick={() => setActiveCatalogBook(null)}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
@@ -1930,7 +1912,7 @@ export default function App() {
       )}
 
       {/* Modal de Senha para Acessar a Carteirinha */}
-      {cardPasswordTarget && (
+     {cardPasswordTarget && (
         <div
           onClick={() => {
             setCardPasswordTarget(null);
@@ -2010,7 +1992,7 @@ export default function App() {
           </form>
         </div>
       )}
-
+      
       {/* Modal Carteirinha do Participante */}
       {selectedCard && (() => {
         const theme = CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
@@ -2272,7 +2254,7 @@ export default function App() {
           ? selectedCard.stickers || []
           : selectedCard.stamps || [];
 
-        return (
+      return (
           <div
             onClick={() => setActiveAlbum(null)}
             className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
@@ -2359,7 +2341,7 @@ export default function App() {
       })()}
 
       {/* Modal Adicionar Livro Lido */}
-      {showAddBook && (
+     {showAddBook && (
         <div
           onClick={() => setShowAddBook(false)}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -2418,7 +2400,7 @@ export default function App() {
                 className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
               />
             </div>
-            <button
+           <button
               type="submit"
               className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
             >
@@ -2428,7 +2410,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Painel Admin de Participantes */}
+    {/* Painel Admin de Participantes */}
       {showAddMember && (
         <div
           onClick={() => {
@@ -2724,7 +2706,7 @@ export default function App() {
           </div>
         </div>
       )}
-
+      
       {/* BARRA SUPERIOR CIANO / TURQUESA */}
       <header className="bg-[#5ce1e6] text-[#07244b] shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -2842,7 +2824,7 @@ export default function App() {
                 <ChevronDown className={`w-4 h-4 transition-transform ${clubsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
-              {clubsMenuOpen && (
+             {clubsMenuOpen && (
                 <div className="absolute right-0 mt-3 w-72 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
                   {CLUBS_DROPDOWN.map((club) => {
                     const targetId =
@@ -3241,7 +3223,8 @@ export default function App() {
                           onClick={() => setActiveMagazine(slide)}
                           className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                         >
-                          <BookOpen className="w-4 h-4" /> Revista do Livro
+                          <BookOpen className="w-4 h-4" />
+                          Revista do Livro
                         </button>
 
                         {slide.maratonaUrl && (
@@ -3251,7 +3234,8 @@ export default function App() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                           >
-                            <Sparkles className="w-4 h-4" /> Maratona.app
+                            <Sparkles className="w-4 h-4" />
+                            Maratona.app
                           </a>
                         )}
 
@@ -3260,7 +3244,8 @@ export default function App() {
                           onClick={() => goToBookReviews(slide.bookTitle)}
                           className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/40 font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                         >
-                          <MessageSquare className="w-4 h-4" /> Resenhas
+                          <MessageSquare className="w-4 h-4" />
+                          Resenhas
                         </button>
 
                         <a
@@ -3272,7 +3257,7 @@ export default function App() {
                           {slide.isCatarse ? <Heart className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
                           {slide.instagramLabel}
                         </a>
-                      </div>
+                    </div>
                     </div>
                   </div>
 
@@ -3342,7 +3327,6 @@ export default function App() {
                     <h3 className="font-serif italic font-bold text-xl text-white mb-2">
                       {club.name}
                     </h3>
-
                     <p className="text-xs sm:text-sm text-white/85 leading-relaxed mb-5 flex-1">
                       {club.description}
                     </p>
@@ -3711,14 +3695,14 @@ export default function App() {
                               >
                                 <div className="w-6 h-6 rounded-full bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 overflow-hidden">
                                   {p.photoUrl ? (
-                                    <img
-                                      src={p.photoUrl}
-                                      alt={p.name}
-                                      loading="lazy"
-                                      decoding="async"
-                                      className="w-full h-full object-cover"
-                                    />
-                                  ) : (
+                              <img
+                                src={p.photoUrl}
+                                alt={p.name}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
                                     p.name.charAt(0).toUpperCase()
                                   )}
                                 </div>
@@ -3763,7 +3747,7 @@ export default function App() {
                       />
                       Spoiler
                     </label>
-                    <button
+                   <button
                       type="submit"
                       disabled={isSubmitting}
                       className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
@@ -3773,7 +3757,7 @@ export default function App() {
                   </div>
                 </form>
 
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
                     <div className="flex items-center gap-2">
@@ -3789,7 +3773,7 @@ export default function App() {
                       </button>
                     </div>
                   </div>
-                  {isInitialLoading ? (
+                 {isInitialLoading ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200 gap-2">
                       <RefreshCw className="w-5 h-5 text-[#07244b]/50 animate-spin" />
                       <p className="text-xs font-semibold text-slate-500">Carregando comentários...</p>
@@ -3825,31 +3809,31 @@ export default function App() {
           </section>
 
           {/* CAIXA AZUL SABADANDO */}
-          <section className="bg-[#07244b] border-b border-white/10 py-10">
-            <div className="max-w-7xl mx-auto px-6">
-              <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-                <div className="space-y-2 max-w-2xl text-center md:text-left">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
-                    <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
-                  </span>
-                  <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
-                    SabadANDO: 12 horas de leitura coletiva
-                  </h2>
-                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                    No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Sol de Limão</strong>. Venha passar o sábado lendo e conversando com a comunidade!
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('sabadando')}
-                  className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-                >
-                  Ver página do SabadANDO
-                </button>
-              </div>
-            </div>
-          </section>
-
+<section className="bg-[#07244b] border-b border-white/10 py-10">
+  <div className="max-w-7xl mx-auto px-6">
+    <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="space-y-2 max-w-2xl text-center md:text-left">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
+          <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+        </span>
+        <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
+          SabadANDO: 12 horas de leitura coletiva
+        </h2>
+        <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+          No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Sol de Limão</strong>. Venha passar o sábado lendo e conversando com a comunidade!
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setActiveTab('sabadando')}
+        className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+      >
+        Ver página do SabadANDO
+      </button>
+    </div>
+  </div>
+</section>
+          
           {/* ROTA DA OFENSIVA (3 MESES + REGRAS COMPLETAS) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
@@ -3969,7 +3953,7 @@ export default function App() {
                               <p className="p-3 text-xs text-slate-500 text-center">Nenhum membro encontrado.</p>
                             ) : (
                               filteredCommentParticipants.map((p) => (
-                                <button
+                               <button
                                   key={p.id}
                                   type="button"
                                   onClick={() => {
@@ -4186,7 +4170,7 @@ export default function App() {
                       />
                       Contém spoiler
                     </label>
-                    <button
+                   <button
                       type="submit"
                       disabled={isSubmitting}
                       className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition disabled:opacity-60"
@@ -4223,240 +4207,239 @@ export default function App() {
                       Ainda não há publicações no mural. Seja a primeira pessoa a comentar!
                     </div>
                   ) : (
-                    posts.map((post) => {
-                      const isHidden = post.spoiler && !revealedSpoilers[post.id];
-                      return (
-                        <div
-                          key={post.id}
-                          id={`post-${post.id}`}
-                          className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl transition-all duration-300 ${
-                            highlightedPostId === post.id
-                              ? 'ring-4 ring-[#5ce1e6] scale-[1.01]'
-                              : ''
-                          }`}
-                        >
-                          <div className="flex items-center justify-between mb-3">
-                            <div className="flex items-center gap-3">
-                              <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
-                                {post.photoUrl ? (
-                                  <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
-                                ) : (
-                                  post.avatar
-                                )}
-                              </div>
-                              <div>
-                                <p className="font-semibold text-sm">{post.author}</p>
-                                <p className="text-xs text-slate-500">
-                                  {post.handle} • {formatTimeAgo(post.createdAt)}
-                                </p>
-                              </div>
+                  posts.map((post) => {
+                    const isHidden = post.spoiler && !revealedSpoilers[post.id];
+                   return (
+                      <div
+                        key={post.id}
+                        id={`post-${post.id}`}
+                        className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl transition-all duration-300 ${
+                          highlightedPostId === post.id
+                            ? 'ring-4 ring-[#5ce1e6] scale-[1.01]'
+                            : ''
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
+                              {post.photoUrl ? (
+                                <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
+                              ) : (
+                                post.avatar
+                              )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              {post.isReview && (
-                                <span className="text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
-                                  Resenha: {post.reviewBook} (+30)
-                                </span>
-                              )}
-                              {post.spoiler && (
-                                <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
-                                  Spoiler
-                                </span>
-                              )}
-                              <button
-                                onClick={() => {
-                                  setDeleteTarget({ type: 'post', post });
-                                  setAdminPasswordInput('');
-                                  setAdminPasswordError('');
-                                }}
-                                title="Apagar comentário (Admin)"
-                                className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
+                            <div>
+                              <p className="font-semibold text-sm">{post.author}</p>
+                              <p className="text-xs text-slate-500">
+                                {post.handle} • {formatTimeAgo(post.createdAt)}
+                              </p>
                             </div>
                           </div>
-
-                          {post.isReview && post.reviewBook && (() => {
-                            const meta = findBookMeta(post.reviewBook);
-                            return (
-                              <div className="mb-3 flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
-                                {meta.cover && (
-                                  <img
-                                    src={meta.cover}
-                                    alt={post.reviewBook}
-                                    className="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0"
-                                  />
-                                )}
-                                <div className="min-w-0">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                                    Resenha do livro {meta.month ? `• ${meta.month}` : ''}
-                                  </p>
-                                  <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
-                                    {post.reviewBook}
-                                  </p>
-                                  {meta.author && (
-                                    <p className="text-[11px] text-slate-500 truncate">{meta.author}</p>
-                                  )}
-                                </div>
-                              </div>
-                            );
-                          })()}
-
-                          {isHidden ? (
-                            <div className="bg-slate-100 rounded-2xl p-4 text-center">
-                              <button
-                                onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
-                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
-                              >
-                                <Eye className="w-3.5 h-3.5" /> Revelar spoiler
-                              </button>
-                            </div>
-                          ) : (
-                            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
-                          )}
-
-                          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            {post.isReview && (
+                              <span className="text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                                Resenha: {post.reviewBook} (+30)
+                              </span>
+                            )}
+                            {post.spoiler && (
+                              <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                                Spoiler
+                              </span>
+                            )}
                             <button
-                              type="button"
                               onClick={() => {
-                                setReplyingTo(replyingTo === post.id ? null : post.id);
-                                setSelectedReplyMember(null);
-                                setReplyMemberSearch('');
-                                setReplyText('');
-                                setReplySpoiler(false);
+                                setDeleteTarget({ type: 'post', post });
+                                setAdminPasswordInput('');
+                                setAdminPasswordError('');
                               }}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
+                              title="Apagar comentário (Admin)"
+                              className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                             >
-                              <MessageSquare className="w-3.5 h-3.5" />
-                              {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
+                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
+                       </div>
 
-                          {replyingTo === post.id && (
-                            <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-                              {!selectedReplyMember ? (
-                                <div className="relative">
-                                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                  <input
-                                    type="text"
-                                    value={replyMemberSearch}
-                                    onChange={(e) => {
-                                      setReplyMemberSearch(e.target.value);
-                                      setReplyMemberDropdownOpen(true);
-                                    }}
-                                    placeholder="Pesquisar seu nome ou @..."
-                                    className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                                  />
-                                  {replyMemberDropdownOpen && replyMemberSearch.trim() && (
-                                    <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
-                                      {filteredReplyParticipants.map((p) => (
-                                        <button
-                                          key={p.id}
-                                          type="button"
-                                          onClick={() => {
-                                            setSelectedReplyMember(p);
-                                            setReplyMemberDropdownOpen(false);
-                                          }}
-                                          className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
-                                        >
-                                          <span className="font-bold">{p.name}</span>
-                                          <span className="text-slate-400">{p.handle}</span>
-                                        </button>
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
-                                  <span className="font-bold text-[#07244b]">
-                                    {selectedReplyMember.name} ({selectedReplyMember.handle})
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => setSelectedReplyMember(null)}
-                                    className="text-rose-600 font-semibold"
-                                  >
-                                    Trocar
-                                  </button>
-                                </div>
+                        {post.isReview && post.reviewBook && (() => {
+                          const meta = findBookMeta(post.reviewBook);
+                          return (
+                            <div className="mb-3 flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                              {meta.cover && (
+                                <img
+                                  src={meta.cover}
+                                  alt={post.reviewBook}
+                                  className="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0"
+                                />
                               )}
+                              <div className="min-w-0">
+                                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                                  Resenha do livro {meta.month ? `• ${meta.month}` : ''}
+                                </p>
+                                <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
+                                  {post.reviewBook}
+                                </p>
+                                {meta.author && (
+                                  <p className="text-[11px] text-slate-500 truncate">{meta.author}</p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
 
-                              <textarea
-                                rows="2"
-                                required
-                                value={replyText}
-                                onChange={(e) => setReplyText(e.target.value)}
-                                placeholder={`Responder a ${post.author}...`}
-                                className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                              />
-                              <div className="flex items-center justify-between">
-                                <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
-                                  <input
-                                    type="checkbox"
-                                    checked={replySpoiler}
-                                    onChange={(e) => setReplySpoiler(e.target.checked)}
-                                    className="rounded text-[#07244b]"
-                                  />
-                                  Contém spoiler
-                                </label>
+                        {isHidden ? (
+                          <div className="bg-slate-100 rounded-2xl p-4 text-center">
+                            <button
+                              onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                            </button>
+                          </div>
+                        ) : (
+                          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
+                        )}
+
+                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setReplyingTo(replyingTo === post.id ? null : post.id);
+                              setSelectedReplyMember(null);
+                              setReplyMemberSearch('');
+                              setReplyText('');
+                              setReplySpoiler(false);
+                            }}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5" />
+                            {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
+                          </button>
+                        </div>
+
+                        {replyingTo === post.id && (
+                          <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                            {!selectedReplyMember ? (
+                              <div className="relative">
+                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <input
+                                  type="text"
+                                  value={replyMemberSearch}
+                                  onChange={(e) => {
+                                    setReplyMemberSearch(e.target.value);
+                                    setReplyMemberDropdownOpen(true);
+                                  }}
+                                  placeholder="Pesquisar seu nome ou @..."
+                                  className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                                />
+                                {replyMemberDropdownOpen && replyMemberSearch.trim() && (
+                                  <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                                    {filteredReplyParticipants.map((p) => (
+                                      <button
+                                        key={p.id}
+                                        type="button"
+                                        onClick={() => {
+                                          setSelectedReplyMember(p);
+                                          setReplyMemberDropdownOpen(false);
+                                        }}
+                                        className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
+                                      >
+                                        <span className="font-bold">{p.name}</span>
+                                        <span className="text-slate-400">{p.handle}</span>
+                                      </button>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                                <span className="font-bold text-[#07244b]">
+                                  {selectedReplyMember.name} ({selectedReplyMember.handle})
+                                </span>
                                 <button
-                                  type="submit"
-                                  disabled={isSubmitting}
-                                  className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                                  type="button"
+                                  onClick={() => setSelectedReplyMember(null)}
+                                  className="text-rose-600 font-semibold"
                                 >
-                                  <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
+                                  Trocar
                                 </button>
                               </div>
-                            </form>
-                          )}
+                            )}
 
-                          {post.replies?.length > 0 && (
-                            <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
-                              {post.replies.map((reply) => (
-                                <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
-                                  <div className="flex items-center justify-between mb-1.5">
-                                    <div className="flex items-center gap-2">
-                                      <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
-                                        {reply.photoUrl ? (
-                                          <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
-                                        ) : (
-                                          reply.avatar
-                                        )}
-                                      </div>
-                                      <div>
-                                        <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
-                                        <p className="text-[11px] text-slate-500">
-                                          {reply.handle} • {formatTimeAgo(reply.createdAt)}
-                                        </p>
-                                      </div>
-                                    </div>
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setDeleteTarget({ type: 'reply', post, reply });
-                                        setAdminPasswordInput('');
-                                        setAdminPasswordError('');
-                                      }}
-                                      title="Apagar resposta (Admin)"
-                                      className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  </div>
-                                  <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
-                                </div>
-                              ))}
+                            <textarea
+                              rows="2"
+                              required
+                              value={replyText}
+                              onChange={(e) => setReplyText(e.target.value)}
+                              placeholder={`Responder a ${post.author}...`}
+                              className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                            />
+                            <div className="flex items-center justify-between">
+                              <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={replySpoiler}
+                                  onChange={(e) => setReplySpoiler(e.target.checked)}
+                                  className="rounded text-[#07244b]"
+                                />
+                                Contém spoiler
+                              </label>
+                             <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                              >
+                                <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
+                              </button>
                             </div>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
+                          </form>
+                        )}
+
+                        {post.replies?.length > 0 && (
+                          <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
+                            {post.replies.map((reply) => (
+                              <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
+                                <div className="flex items-center justify-between mb-1.5">
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
+                                      {reply.photoUrl ? (
+                                        <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
+                                      ) : (
+                                        reply.avatar
+                                      )}
+                                    </div>
+                                    <div>
+                                      <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
+                                      <p className="text-[11px] text-slate-500">
+                                        {reply.handle} • {formatTimeAgo(reply.createdAt)}
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setDeleteTarget({ type: 'reply', post, reply });
+                                      setAdminPasswordInput('');
+                                      setAdminPasswordError('');
+                                    }}
+                                    title="Apagar resposta (Admin)"
+                                    className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                                <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }))}
                 </div>
               </div>
             )}
 
-            {/* ABA RESENHAS */}
+           {/* ABA RESENHAS */}
             {activeTab === 'resenhas' && (() => {
               const filteredReviewBooks = selectedReviewClubFilter
                 ? reviewsByBook.filter((b) => b.club === selectedReviewClubFilter)
@@ -4483,7 +4466,7 @@ export default function App() {
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+<div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => loadAllData(true)}
@@ -4494,15 +4477,15 @@ export default function App() {
                         Atualizar
                       </button>
                       <button
-                        type="button"
-                        onClick={() => {
-                          setIsBookReview(true);
-                          setActiveTab('comunidade');
-                        }}
-                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                      >
-                        + Publicar resenha
-                      </button>
+  type="button"
+  onClick={() => {
+    setIsBookReview(true);
+    setActiveTab('comunidade');
+  }}
+  className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+>
+  + Publicar resenha
+</button>
                     </div>
                   </div>
 
@@ -4557,7 +4540,7 @@ export default function App() {
                     )}
                   </div>
 
-                  {isInitialLoading ? (
+                 {isInitialLoading ? (
                     <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
                       <RefreshCw className="w-7 h-7 text-[#07244b] animate-spin" />
                       <p className="font-bold text-sm text-[#07244b]">Carregando resenhas...</p>
@@ -4760,8 +4743,8 @@ export default function App() {
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
-                        Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong> e até <strong>2 resenhas por semana</strong> (de domingo a sábado).
-                      </p>
+  Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong> e até <strong>2 resenhas por semana</strong> (de domingo a sábado).
+</p>
                     </div>
 
                     <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
@@ -4857,7 +4840,7 @@ export default function App() {
                         {isRefreshing ? 'Atualizando...' : 'Atualizar'}
                       </button>
                     </div>
-
+                    
                     <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
                       <button
                         type="button"
@@ -4921,17 +4904,17 @@ export default function App() {
                           Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
                           <strong>{formatDateKeyBR(weekEnd)}</strong>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const range = getCurrentSunSatRange();
-                            setWeekStart(range.start);
-                            setWeekEnd(range.end);
-                          }}
-                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
-                        >
-                          Voltar para a semana atual (dom–sáb)
-                        </button>
+                       <button
+  type="button"
+  onClick={() => {
+    const range = getCurrentSunSatRange();
+    setWeekStart(range.start);
+    setWeekEnd(range.end);
+  }}
+  className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+>
+  Voltar para a semana atual (dom–sáb)
+</button> 
                       </div>
                     </div>
                   )}
@@ -5032,7 +5015,7 @@ export default function App() {
                 </div>
               </div>
             )}
-
+            
             {/* ABA PARTICIPANTES */}
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...allParticipants].reverse();
@@ -5486,8 +5469,7 @@ export default function App() {
                                   Desbloqueado ✓
                                 </p>
                                 <p className="font-bold text-sm text-[#07244b] truncate">
-                                  {activeDesencalhandoUser.name}{' '}
-                                  <span className="font-normal text-slate-500">({activeDesencalhandoUser.handle})</span>
+                                  {activeDesencalhandoUser.name}
                                 </p>
                               </div>
                             </div>
@@ -5504,7 +5486,7 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => setActiveDesencalhandoUser(null)}
-                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition"
+                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
                                 title="Trocar participante"
                               >
                                 <LogOut className="w-4 h-4" />
@@ -5515,73 +5497,63 @@ export default function App() {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3 flex flex-col justify-between">
-                      <div className="space-y-2.5">
-                        <h3 className="font-serif italic font-bold text-xl">Regras do Desafio</h3>
-                        <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
-                          <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking.</li>
-                          <li>Limite de <strong>2 desafios por semana</strong> (domingo a sábado).</li>
-                          <li>Cada desafio só pode ser concluído <strong>1 vez</strong>.</li>
-                        </ul>
-                      </div>
-                      {activeDesencalhandoUser && (
-                        <div className="bg-white/10 border border-white/15 rounded-2xl p-3 text-xs">
-                          {alreadyCompletedThisWeek ? (
-                            <p className="text-amber-300 font-semibold">
-                              ✓ Você já cumpriu 2 desafios nesta semana! Volte no próximo domingo.
-                            </p>
-                          ) : (
-                            <p className="text-[#5ce1e6] font-semibold">
-                              Você já cumpriu {completedThisWeekCount}/2 desafios nesta semana. Clique em um desafio abaixo para concluir!
-                            </p>
-                          )}
+                    <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
+                      <h3 className="font-serif italic font-bold text-xl">
+                        Regras do Desafio
+                      </h3>
+                      <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
+                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Semanal, Mensal e Geral.</li>
+                        <li>Você pode concluir apenas <strong>2 desafios por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
+                        <li>Ao concluir um desafio, ele fica marcado como feito e a trava semanal é ativada até o próximo domingo.</li>
+                      </ul>
+                      {activeDesencalhandoUser && alreadyCompletedThisWeek && (
+                        <div className="bg-amber-500/20 border border-amber-300/50 text-amber-100 rounded-2xl p-3 text-xs font-semibold">
+                          Você já cumpriu seus desafios desta semana (domingo a sábado). Volte no próximo domingo para marcar mais dois desafios!
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {/* Categorias de Desafios */}
+                  {/* 5 Blocos com os 50 desafios */}
                   <div className="space-y-8">
-                    {DESENCALHANDO_CATEGORIES.map((cat) => (
-                      <div key={cat.title} className="space-y-3">
+                    {DESENCALHANDO_CATEGORIES.map((category) => (
+                      <div key={category.id} className="space-y-3">
                         <h3 className="font-serif italic font-bold text-xl text-[#07244b] border-b border-slate-200 pb-2">
-                          {cat.title}
+                          {category.title}
                         </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {cat.items.map((item) => {
-                            const isDone = completedList.some((c) => c.challengeId === item.id);
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                          {category.challenges.map((ch) => {
+                            const isDone = completedList.some((c) => c.challengeId === ch.id);
+                            const isLocked = !isDone && alreadyCompletedThisWeek && activeDesencalhandoUser;
                             return (
                               <button
-                                key={item.id}
+                                key={ch.id}
                                 type="button"
-                                disabled={isDone || (activeDesencalhandoUser && alreadyCompletedThisWeek)}
-                                onClick={() =>
-                                  handleRequestDesencalhandoChallenge({ ...item, label: cat.title })
-                                }
-                                className={`text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
+                                disabled={isDone || isLocked}
+                                onClick={() => handleRequestDesencalhandoChallenge(ch)}
+                                className={`rounded-2xl border p-4 text-left flex flex-col justify-between gap-2 transition ${
                                   isDone
-                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
-                                    : activeDesencalhandoUser && alreadyCompletedThisWeek
+                                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm'
+                                    : isLocked
                                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
-                                    : 'bg-slate-50 border-slate-200 hover:border-[#07244b] hover:bg-blue-50/40 text-slate-800'
+                                    : 'bg-white border-slate-200 hover:border-[#07244b] hover:shadow-md cursor-pointer'
                                 }`}
                               >
-                                <div className="space-y-1 min-w-0">
-                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#07244b]/70">
-                                    {item.label}
+                                <div className="flex items-center justify-between gap-2">
+                                  <span
+                                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                      isDone
+                                        ? 'bg-emerald-600 text-white'
+                                        : 'bg-[#07244b]/10 text-[#07244b]'
+                                    }`}
+                                  >
+                                    {ch.label}
                                   </span>
-                                  <p className="text-xs sm:text-sm font-semibold leading-snug">
-                                    {item.text}
-                                  </p>
+                                  {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
                                 </div>
-                                <span
-                                  className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${
-                                    isDone
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-[#07244b]/10 text-[#07244b]'
-                                  }`}
-                                >
-                                  {isDone ? 'Feito ✓' : '+25 pts'}
+                                <p className="text-xs font-semibold leading-snug">{ch.text}</p>
+                                <span className="text-[10px] font-bold text-slate-500">
+                                  {isDone ? 'Concluído ✓ (+25 pts)' : isLocked ? 'Aguarde domingo' : 'Clique para concluir (+25)'}
                                 </span>
                               </button>
                             );
@@ -5596,44 +5568,65 @@ export default function App() {
 
             {/* ABA SABADANDO */}
             {activeTab === 'sabadando' && (
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-                  <div className="space-y-2">
+              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 max-w-4xl mx-auto">
+                <div className="flex flex-col md:flex-row gap-8 items-center">
+                  <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
+                    {!brokenImages['sabadando-cover'] ? (
+                      <img
+                        src="/foto-sol-limao.jpg"
+                        alt="Sol de Limão"
+                        onError={() =>
+                          setBrokenImages((prev) => ({ ...prev, 'sabadando-cover': true }))
+                        }
+                        className="w-full aspect-[2/3] object-cover"
+                      />
+                    ) : (
+                      <div className="aspect-[2/3] p-6 flex flex-col justify-between bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-sky-900">
+                        <span className="text-[11px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full w-fit">
+                          16 de Janeiro
+                        </span>
+                        <div>
+                          <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
+                          <h3 className="font-serif italic font-bold text-2xl leading-snug">
+                            Sol de Limão
+                          </h3>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-4 text-center md:text-left">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
-                      <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal • 12 Horas
+                      <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
                     </span>
                     <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-[#07244b]">
-                      SabadANDO — Edição Janeiro 2027
+                      SabadANDO — 12 horas de leitura
                     </h2>
-                    <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-                      Um sábado inteiro dedicado à leitura coletiva, sprints cronometrados, sorteios, figurinhas na roleta e bate-papo ao vivo com a comunidade.
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      O <strong>SabadANDO</strong> é a nossa maratona mensal de leitura coletiva transmitida na Twitch e Kick, com 12 horas de sprints, bate-papo, música e muita companhia literária!
                     </p>
-                  </div>
-                  <div className="bg-[#07244b] text-white rounded-2xl p-4 text-center shrink-0">
-                    <p className="text-[10px] uppercase tracking-widest text-[#5ce1e6] font-bold">Próxima data</p>
-                    <p className="font-serif italic font-bold text-2xl">16/01/2027</p>
-                    <p className="text-xs text-white/80">Sol de Limão</p>
-                  </div>
-                </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">
+                      No dia <strong>16 de janeiro de 2027</strong>, o livro escolhido para nos acompanhar durante o SabadANDO é <strong>Sol de Limão</strong>.
+                    </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Onde assistir</p>
-                    <p className="text-sm text-slate-700">
-                      Transmissão simultânea na <strong>Twitch</strong> e na <strong>Kick</strong> no canal <strong>@andolivconc</strong>.
-                    </p>
-                  </div>
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Dinâmica</p>
-                    <p className="text-sm text-slate-700">
-                      Blocos de leitura coletiva, metas de páginas e comentários em tempo real no chat.
-                    </p>
-                  </div>
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
-                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Recompensas</p>
-                    <p className="text-sm text-slate-700">
-                      Participação na roleta de <strong>figurinhas</strong> para o álbum da sua carteirinha.
-                    </p>
+                    <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
+                      <a
+                        href="https://www.twitch.tv/andolivconc"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
+                      >
+                        <Twitch className="w-4 h-4" /> Acompanhar na Twitch
+                      </a>
+                      <a
+                        href={INDICATIONS_FORM_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
+                      >
+                        <BookOpen className="w-4 h-4" /> Indicar próximo livro
+                      </a>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -5641,8 +5634,97 @@ export default function App() {
           </main>
         </div>
       )}
-    </div>
-  );
-}
 
-```
+      {/* RODAPÉ OFICIAL COMPLETO */}
+
+<footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
+
+<div className="max-w-7xl mx-auto px-6 space-y-10">
+
+<div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+
+<div className="space-y-2 max-w-xl">
+
+<h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white">
+
+Que tal ler a próxima história com a gente?
+
+</h2>
+
+<p className="text-sm sm:text-base text-white/80">
+
+A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
+
+</p>
+
+</div>
+
+
+
+<div className="flex flex-wrap items-center gap-3 shrink-0">
+
+<a
+
+href={FORM_URL}
+
+target="_blank"
+
+rel="noopener noreferrer"
+
+className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+
+>
+
+Quero fazer parte <ChevronRight className="w-4 h-4" />
+
+</a>
+
+
+
+<a
+
+href="https://www.instagram.com/andolivconc/"
+
+target="_blank"
+
+rel="noopener noreferrer"
+
+className="inline-flex items-center gap-2 bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-sm px-6 py-3 rounded-full transition"
+
+>
+
+<Instagram className="w-4 h-4" /> Seguir @andolivconc
+
+</a>
+
+</div>
+
+</div>
+
+
+
+<div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
+
+<p>
+
+Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
+
+</p>
+
+<p className="text-white/55 text-xs">
+
+Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
+
+</p>
+
+</div>
+
+</div>
+
+</footer>
+
+</div>
+
+);
+
+}
