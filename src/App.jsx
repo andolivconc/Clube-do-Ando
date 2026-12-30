@@ -1126,7 +1126,7 @@ export default function App() {
   }, [activeTab]);
 
   useEffect(() => {
-    setParticipantsVisibleCount(24);
+    setParticipantsVisibleCount(12);
   }, [activeTab, selectedClubFilter, participantsSearch]);
 
   useEffect(() => {
