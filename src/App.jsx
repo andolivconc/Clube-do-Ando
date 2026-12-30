@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { db, auth } from './firebase';
 import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
@@ -9,7 +9,7 @@ import {
   setDoc,
   arrayUnion,
   doc,
-  getDocs,
+  onSnapshot,
   orderBy,
   query,
 } from 'firebase/firestore';
@@ -39,40 +39,1141 @@ import {
   Search,
   Lock,
   LogOut,
- History,
+  History,
   CheckCircle2,
-  RefreshCw,
 } from 'lucide-react';
-import {
-  ADMIN_EMAIL,
-  FORM_URL,
-  INDICATIONS_FORM_URL,
-  CLUBS_DROPDOWN,
-  CLUB_FILTERS,
-  CLUB_CARDS,
-  CLUB_CARD_THEMES,
-  CLUB_CATALOGS,
-  FEATURED_SLIDES,
-  INITIAL_READ_BOOKS,
-} from './data/clubs';
-import { DESENCALHANDO_CATEGORIES } from './data/challenges';
-import {
-  MONTH_NAMES,
-  formatDateKeyBR,
-  getCurrentSunSatWeekKey,
-  getCurrentSunSatRange,
-  parseBookMonthSortValue,
-  formatTimeAgo,
-} from './utils/dates';
-import {
-  WEEKDAYS,
-  JAN_2027_START_WEEKDAY,
-  JAN_2027_DAYS,
-  MONTHS_2027,
-  getVisibleMonths2027,
-  SCHEDULE_JAN_2027,
-} from './data/schedule';
-import { PARTICIPANTS } from './data/participants';
+
+// TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
+const ADMIN_EMAIL = 'andolivconc@gmail.com';
+
+const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
+const INDICATIONS_FORM_URL = 'https://forms.gle/PsQY2XNLGZgkV3fT8';
+const MARATONA_ECOS_URL = 'https://maratona.social/lc/ecoando-na-floresta-7304c';
+const MARATONA_QUARTO622_URL = 'https://maratona.social/lc/enigmadoando';
+
+const DESENCALHANDO_CATEGORIES = [
+  {
+    id: 'esquecidos-adiados',
+    title: 'Livros Esquecidos / Adiados',
+    challenges: [
+      { id: 1, label: 'DESAFIO 1', text: 'O mais antigo da estante' },
+      { id: 2, label: 'DESAFIO 2', text: 'O que comprou e nunca abriu' },
+      { id: 3, label: 'DESAFIO 3', text: 'O que começou e abandonou' },
+      { id: 4, label: 'DESAFIO 4', text: 'O que está a +5 anos na estante' },
+      { id: 5, label: 'DESAFIO 5', text: 'O que sempre diz "um dia eu leio"' },
+      { id: 6, label: 'DESAFIO 6', text: 'O esquecido no fundo da estante' },
+      { id: 7, label: 'DESAFIO 7', text: 'O que não lembra por que comprou' },
+      { id: 8, label: 'DESAFIO 8', text: 'O que já pensou em doar sem ler' },
+      { id: 9, label: 'DESAFIO 9', text: 'O parado desde a última arrumação' },
+      { id: 10, label: 'DESAFIO 10', text: 'O que você evita conscientemente' },
+    ],
+  },
+  {
+    id: 'tempo-parado',
+    title: 'Tempo Parado na Estante',
+    challenges: [
+      { id: 11, label: 'DESAFIO 1', text: 'O amarelado pelo tempo' },
+      { id: 12, label: 'DESAFIO 2', text: 'O que já mudou de estante ou casa' },
+      { id: 13, label: 'DESAFIO 3', text: 'O sobrevivente de várias limpezas' },
+      { id: 14, label: 'DESAFIO 4', text: 'O que mudou de prateleira +1 vez' },
+      { id: 15, label: 'DESAFIO 5', text: 'O guardado em caixa ou pilha' },
+      { id: 16, label: 'DESAFIO 6', text: 'O esquecido atrás de outros' },
+      { id: 17, label: 'DESAFIO 7', text: 'O comprado para "o futuro"' },
+      { id: 18, label: 'DESAFIO 8', text: 'O fora da lista de prioridades' },
+      { id: 19, label: 'DESAFIO 9', text: 'O que não indicaria (não leu)' },
+      { id: 20, label: 'DESAFIO 10', text: 'O que virou apenas decoração' },
+    ],
+  },
+  {
+    id: 'compras-presentes',
+    title: 'Compras, Presentes e Impulsos',
+    challenges: [
+      { id: 21, label: 'DESAFIO 1', text: 'O comprado por impulso' },
+      { id: 22, label: 'DESAFIO 2', text: 'O comprado em promoção' },
+      { id: 23, label: 'DESAFIO 3', text: 'O ganhado de presente' },
+      { id: 24, label: 'DESAFIO 4', text: 'O comprado por indicação' },
+      { id: 25, label: 'DESAFIO 5', text: 'O comprado por causa da capa' },
+      { id: 26, label: 'DESAFIO 6', text: 'O comprado por causa do título' },
+      { id: 27, label: 'DESAFIO 7', text: 'O comprado por causa do autor' },
+      { id: 28, label: 'DESAFIO 8', text: 'O comprado por hype ou moda' },
+      { id: 29, label: 'DESAFIO 9', text: 'O comprado em fase da vida' },
+      { id: 30, label: 'DESAFIO 10', text: 'O comprado com outros e nunca chegou nele' },
+    ],
+  },
+  {
+    id: 'tamanho-formato-medo',
+    title: 'Tamanho, Formato e Medo',
+    challenges: [
+      { id: 31, label: 'DESAFIO 1', text: 'O mais grosso da estante' },
+      { id: 32, label: 'DESAFIO 2', text: 'O grande sempre adiado por tamanho' },
+      { id: 33, label: 'DESAFIO 3', text: 'O mais fino da estante' },
+      { id: 34, label: 'DESAFIO 4', text: 'O curto ignorado por "não é agora"' },
+      { id: 35, label: 'DESAFIO 5', text: 'O que intimida por letras pequenas' },
+      { id: 36, label: 'DESAFIO 6', text: 'O da linguagem difícil' },
+      { id: 37, label: 'DESAFIO 7', text: 'O que exige muita atenção' },
+      { id: 38, label: 'DESAFIO 8', text: 'O que não é para o seu momento' },
+      { id: 39, label: 'DESAFIO 9', text: 'O que você teme não entender' },
+      { id: 40, label: 'DESAFIO 10', text: 'O que você acha que vai demorar' },
+    ],
+  },
+  {
+    id: 'expectativa-preconceito',
+    title: 'Expectativa, Preconceito e Autoengano',
+    challenges: [
+      { id: 41, label: 'DESAFIO 1', text: 'O que você acha que não vai gostar' },
+      { id: 42, label: 'DESAFIO 2', text: 'O que você subestima' },
+      { id: 43, label: 'DESAFIO 3', text: 'O que você comprou por obrigação' },
+      { id: 44, label: 'DESAFIO 4', text: 'O que você associa a um tempo difícil' },
+      { id: 45, label: 'DESAFIO 5', text: 'O que você sente culpa de não ter lido' },
+      { id: 46, label: 'DESAFIO 6', text: 'O sempre passado na frente de outro' },
+      { id: 47, label: 'DESAFIO 7', text: 'O adiado sem motivo claro' },
+      { id: 48, label: 'DESAFIO 8', text: 'O que já tentou começar +1 vez' },
+      { id: 49, label: 'DESAFIO 9', text: 'O deixado para quando tivesse mais tempo' },
+      { id: 50, label: 'DESAFIO 10', text: 'O que acha que não combina mais com você' },
+    ],
+  },
+];
+
+const CLUBS_DROPDOWN = [
+  {
+    id: 'clube-do-ando',
+    name: 'Clube do Ando',
+    url: 'https://www.instagram.com/clubedoando/',
+    subtitle: 'Virtual • Google Meet',
+    logo: '/logo-clube-do-ando.jpg',
+    fallback: 'CA',
+  },
+  {
+    id: 'entre-linhas',
+    name: 'Clube Entre Linhas',
+    url: 'https://www.instagram.com/clube.literario.entrelinhas/',
+    subtitle: 'Itinerante em Aracaju/SE',
+    logo: '/logo-entre-linhas.jpg',
+    fallback: 'EL',
+  },
+  {
+    id: 'leituras-nacionais',
+    name: 'Clube Leituras Nacionais',
+    url: 'https://www.instagram.com/clubeleiturasnacionais/',
+    subtitle: 'Híbrido • Meet & Escariz',
+    logo: '/logo-leituras-nacionais.jpg',
+    fallback: 'LN',
+  },
+  {
+    id: 'clube-intergalactico',
+    name: 'Clube Intergaláctico (Catarse)',
+    url: 'https://www.catarse.com.br/andolivconc',
+    subtitle: 'Virtual • Trimestral',
+    logo: '/logo-clube-intergalactico.jpg',
+    fallback: 'CI',
+  },
+];
+
+// 4 páginas do Carrossel estilo Streaming (Globoplay)
+const FEATURED_SLIDES = [
+  {
+    id: 'ecoando',
+    clubName: 'Clube do Ando',
+    tag: 'Liz Moore • Harper Collins',
+    title: 'EcoANDO na Floresta',
+    bookTitle: 'Ecos da Floresta',
+    author: 'Liz Moore • Editora Harper Collins',
+    coverSrc: '/capa-ecos-da-floresta.jpg',
+    fallbackGradient: 'from-emerald-900 via-teal-800 to-slate-900',
+    shortDesc:
+      'Ambientado nas montanhas de Adirondack, o thriller alterna entre duas linhas do tempo para acompanhar o desaparecimento misterioso de dois irmãos da mesma família com quatorze anos de diferença.',
+    highlights: ['Virtual • Google Meet', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clubedoando',
+    instagramUrl: 'https://www.instagram.com/clubedoando/',
+    maratonaUrl: MARATONA_ECOS_URL,
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube do Ando',
+      synopsis:
+        'Ambientado nas montanhas de Adirondack, o thriller alterna entre duas linhas do tempo para acompanhar o desaparecimento misterioso de dois irmãos da mesma família com quatorze anos de diferença.',
+      warnings:
+        'desaparecimento, tensão psicológica, luto e dinâmicas familiares complexas.',
+      tip: 'Para o encontro de 30/01, anote suas teorias sobre a relação entre os funcionários do acampamento e a família Van Laar!',
+    },
+  },
+  {
+    id: 'romance-atipico',
+    clubName: 'Clube Entre Linhas',
+    tag: 'Elle Mcnicoll • Arqueiro',
+    title: 'Um Romance Entre Linhas',
+    bookTitle: 'Um Romance Atípico',
+    author: 'Elle Mcnicoll • Arqueiro',
+    coverSrc: '/capa-um-romance-atipico.jpg',
+    fallbackGradient: 'from-purple-500 via-fuchsia-400 to-pink-400',
+    shortDesc:
+      'Raina Lewis é arrastada para uma festa literária chique pela melhor amiga, Pepper. Lá chama a atenção do jornalista investigativo Tom Branimir, que está no evento para conhecer gente nova e conseguir uma história inédita para o livro que está escrevendo.',
+    highlights: ['Presencial • Aracaju/SE', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clube.literario.entrelinhas',
+    instagramUrl: 'https://www.instagram.com/clube.literario.entrelinhas/',
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube Entre Linhas',
+      synopsis:
+        'Raina Lewis é arrastada para uma festa literária chique pela melhor amiga, Pepper. Lá chama a atenção do jornalista investigativo Tom Branimir, que está no evento para conhecer gente nova e conseguir uma história inédita para o livro que está escrevendo.',
+      warnings:
+        'dor crônica (artrite reumatoide), capacitismo, sobrecarga sensorial/ansiedade, pressão familiar e lesão esportiva.',
+      tip: 'Leve seu trecho favorito marcado para compartilharmos na roda de conversa presencial! Nosso encontro presencial será dia 09/01 com dados no grupo oficial',
+    },
+  },
+  {
+    id: 'signos-valentina',
+    clubName: 'Clube Leituras Nacionais',
+    tag: 'Ray Tavares • Galera Record',
+    title: 'Os 12 jeitos de ler nacionais',
+    bookTitle: 'Os 12 Signos de Valentina',
+    author: 'Ray Tavares • Galera Record',
+    coverSrc: '/capa-12-signos-valentina.jpg',
+    fallbackGradient: 'from-rose-600 via-pink-500 to-red-400',
+    shortDesc:
+      'Para provar que astrologia não passa de superstição após um término ruim, Isadora cria um blog sob o pseudônimo Valentina e decide sair com um cara de cada signo — transformando o experimento em um sucesso cheio de reviravoltas.',
+    highlights: ['Google Meet & Escariz', 'Encontros Mensais', 'Gratuito'],
+    instagramLabel: 'Seguir @clubeleiturasnacionais',
+    instagramUrl: 'https://www.instagram.com/clubeleiturasnacionais/',
+    isCatarse: false,
+    magazine: {
+      subtitle: 'Revista do Livro • Leituras Nacionais',
+      synopsis:
+        'Para provar que astrologia não passa de superstição após um término ruim, Isadora cria um blog sob o pseudônimo Valentina e decide sair com um cara de cada signo — transformando o experimento em um sucesso cheio de reviravoltas.',
+      warnings:
+        'término de relacionamento, decepção amorosa, situações constrangedoras em encontros e conteúdo sensual leve (+14).',
+      tip: 'Prepare suas perguntas para os bate-papos em 13/02. Estamos nos ajustes para ter uma entrevista com Ray Tavares ainda não fixada',
+    },
+  },
+  {
+    id: 'quarto-622',
+    clubName: 'Clube Intergaláctico',
+    tag: 'Joël Dicker • Intrínseca',
+    title: 'O Enigma dos Cronogramas de Lives',
+    bookTitle: 'O Enigma do Quarto 622',
+    author: 'Joël Dicker • Intrínseca',
+    coverSrc: '/capa-quarto-622.jpg',
+    fallbackGradient: 'from-slate-800 via-sky-900 to-stone-700',
+    shortDesc:
+      'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas.',
+    highlights: ['Virtual • Google Meet', 'Encontros Trimestrais', 'Via Catarse'],
+    instagramLabel: 'Apoiar no Catarse',
+    instagramUrl: 'https://www.catarse.com.br/andolivconc',
+    maratonaUrl: MARATONA_QUARTO622_URL,
+    isCatarse: true,
+    magazine: {
+      subtitle: 'Revista do Livro • Clube Intergaláctico',
+      synopsis:
+        'Em um hotel luxuoso nos Alpes suíços, um assassinato nunca resolvido volta à tona anos depois quando um escritor decide investigar o que realmente aconteceu no quarto 622 — mergulhando em segredos de família, disputas de poder e reviravoltas.',
+      warnings:
+        'assassinato/homicídio, traição, manipulação psicológica, luto e disputas familiares/empresariais.',
+      tip: 'Fique atento a cada pista deixada entre os capítulos — nada nesse livro é por acaso! Nosso encontro virtual será marcado no grupo oficial dos catarsers',
+    },
+  },
+];
+
+const INITIAL_READ_BOOKS = [
+  {
+    id: 1,
+    title: 'Ecos da Floresta',
+    month: 'jan/2027',
+    tag: 'atual',
+    coverUrl: '',
+    color: 'from-emerald-900 via-teal-800 to-slate-900',
+    author: 'Liz Moore',
+  },
+];
+
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const JAN_2027_START_WEEKDAY = 5;
+const JAN_2027_DAYS = 31;
+
+const MONTHS_2027 = [
+  { name: 'Janeiro 2027', monthIndex: 0, days: 31, startWeekday: 5 },
+  { name: 'Fevereiro 2027', monthIndex: 1, days: 28, startWeekday: 1 },
+  { name: 'Março 2027', monthIndex: 2, days: 31, startWeekday: 1 },
+  { name: 'Abril 2027', monthIndex: 3, days: 30, startWeekday: 4 },
+  { name: 'Maio 2027', monthIndex: 4, days: 31, startWeekday: 6 },
+  { name: 'Junho 2027', monthIndex: 5, days: 30, startWeekday: 2 },
+  { name: 'Julho 2027', monthIndex: 6, days: 31, startWeekday: 4 },
+  { name: 'Agosto 2027', monthIndex: 7, days: 31, startWeekday: 0 },
+  { name: 'Setembro 2027', monthIndex: 8, days: 30, startWeekday: 3 },
+  { name: 'Outubro 2027', monthIndex: 9, days: 31, startWeekday: 5 },
+  { name: 'Novembro 2027', monthIndex: 10, days: 30, startWeekday: 1 },
+  { name: 'Dezembro 2027', monthIndex: 11, days: 31, startWeekday: 3 },
+];
+
+const getVisibleMonths2027 = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  if (year < 2027 || (year === 2027 && month <= 2)) {
+    return MONTHS_2027.slice(0, 3);
+  }
+  if (year > 2027) {
+    return MONTHS_2027.slice(9, 12);
+  }
+  return MONTHS_2027.slice(month - 2, month + 1);
+};
+
+const SCHEDULE_JAN_2027 = {
+  4: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  5: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  6: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  7: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  8: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
+  9: [
+    {
+      title: 'Encontro Clube Entre Linhas',
+      time: '09/01 • Presencial Aracaju/SE',
+      type: 'evento',
+      imageUrl: '/capa-um-romance-atipico.jpg',
+    },
+  ],
+  10: [
+    {
+      title: 'Sprints exclusivos do Catarse',
+      time: '10/01 • Google Meet',
+      type: 'evento',
+      imageUrl: '/evento-sprints-catarse.jpg',
+    },
+  ],
+  11: [
+    {
+      title: 'Dia da raspadinha dos poderes',
+      time: '11/01 • Twitch e Kick',
+      type: 'evento',
+      imageUrl: '/evento-raspadinha.jpg',
+    },
+  ],
+  12: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  13: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  14: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  15: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
+  16: [
+    {
+      title: 'SabadANDO em Live',
+      time: '16/01 • Twitch e Kick',
+      type: 'evento',
+      imageUrl: '/evento-sabadando.jpg',
+    },
+  ],
+  18: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  19: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  20: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  21: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  22: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
+  25: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  26: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  27: [{ title: 'Live', time: 'Twitch e Kick', type: 'live' }],
+  28: [
+    {
+      title: 'Roda de Conversa: DesencalhANDO Estante',
+      time: '28/01 • Google Meet',
+      type: 'evento',
+      imageUrl: '/evento-desencalhando.jpg',
+    },
+  ],
+  29: [{ title: 'Live com sorteio de pontinhos', time: 'Twitch e Kick', type: 'live' }],
+  30: [
+    {
+      title: 'Discussão: Ecos da Floresta',
+      time: '30/01 • 17h Escariz & 21h Meet',
+      type: 'evento',
+      imageUrl: '/capa-ecos-da-floresta.jpg',
+    },
+  ],
+};
+
+const PARTICIPANTS = [
+  {
+    id: 'andrey-oliveira',
+    name: 'Andrey Oliveira',
+    handle: '@andolivconc',
+    password: '1018',
+    photoUrl: '/foto-andrey.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais', 'Clube Entre Linhas', 'Clube Intergaláctico'],
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  },
+  {
+    id: 'ellen-gallotti',
+    name: 'Ellen Gallotti',
+    handle: '@psi.gallotti',
+    password: '2530',
+    photoUrl: '/foto-ellen-gallotti.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'rayanne-barros',
+    name: 'Rayanne Barros',
+    handle: '@_rayannebarros',
+    password: '5060',
+    photoUrl: '/foto-rayanne-barros.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'ivone-dantas',
+    name: 'Ivone Dantas',
+    handle: '@draivonedantas',
+    password: '7414',
+    photoUrl: '/foto-ivone-dantas.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'thais-cardoso',
+    name: 'Thais Cardoso',
+    handle: '@_thacardosoo',
+    password: '3325',
+    photoUrl: '/foto-thais-cardoso.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'vanessa-lavigne',
+    name: 'Vanessa Lavigne',
+    handle: '@nessa_lavigne',
+    password: '5963',
+    photoUrl: '/foto-vanessa-lavigne.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'larissa-bomfim',
+    name: 'Larissa Bomfim',
+    handle: '@larissabomfiim',
+    password: '1020',
+    photoUrl: '/foto-larissa-bomfim.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'O Que o Sol Faz Com as Flores',
+    favCharacter: 'Hercule Poirot',
+    favGenre: 'Suspense',
+    favAuthor: 'Rupi Kaur',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'julya-santana',
+    name: 'Julya Santana',
+    handle: '@julyamariia',
+    password: '7852',
+    photoUrl: '/foto-julya-santana.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'julia-souto',
+    name: 'Júlia Souto',
+    handle: '@juliasoutof',
+    password: '4125',
+    photoUrl: '/foto-julia-souto.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'isabella-poloniski',
+    name: 'Isabella Poloniski',
+    handle: '@isa_poloniski',
+    password: '3962',
+    platform: 'twitch',
+    photoUrl: '/foto-isa-poloniski.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
+    joinDate: '31/03/2023',
+    favBook: 'Os Esquecidos de Domingo',
+    favCharacter: 'Ove - Um Homem Chamado Ove',
+    favGenre: 'Romance',
+    favAuthor: 'Clarice Lispector',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'ana-duarte',
+    name: 'Ana Duarte',
+    handle: '@anacduarte29',
+    password: '3558',
+    photoUrl: '/foto-ana-duarte.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '16/03/2023',
+    favBook: 'O menino, a toupeira, a raposa e o cavalo',
+    favCharacter: 'não decidido',
+    favGenre: 'Ficção histórica',
+    favAuthor: 'Maurício Gomyde',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'denise-ferreira',
+    name: 'Denise Ferreira',
+    handle: '@brisadmf',
+    password: '9632',
+    platform: 'twitch',
+    photoUrl: '/foto-denise-ferreira.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais', 'Clube Intergaláctico'],
+    joinDate: '03/01/2024',
+    favBook: 'Triste fim de Policarpo Quaresma',
+    favCharacter: 'Policarpo Quaresma',
+    favGenre: 'Ficção histórica',
+    favAuthor: 'Lima Barreto',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'marcos-souza',
+    name: 'Marcos Souza',
+    handle: '@marxyan',
+    password: '8523',
+    platform: 'twitch',
+    photoUrl: '/foto-marcos-souza.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando', 'Clube Intergaláctico'],
+    joinDate: '06/02/2024',
+    favBook: 'Morte em Veneza',
+    favCharacter: 'Orfeu, de "Sal", da Letícia Wierzchowski',
+    favGenre: 'Drama Contemporâneo',
+    favAuthor: 'Michael Löwi',
+    stickers: [],
+    stamps: [],
+  },
+   {
+    id: 'lucimary-leite',
+    name: 'Lucimary Leite',
+    handle: '@xclans',
+    password: '9842',
+    platform: 'twitch',
+    photoUrl: '/foto-lucimary-leite.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '14/02/2026',
+    favBook: 'Misery',
+    favCharacter: 'Conde de Monte-Cristo',
+    favGenre: 'Suspense',
+    favAuthor: 'Cassandra Clare',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'allan-emanuel',
+    name: 'Allan Emanuel',
+    handle: '@babypuppet_real123',
+    password: '9317',
+    platform: 'twitch',
+    photoUrl: '/foto-allan-emanuel.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '01/08/2024',
+    favBook: 'Jardim secreto',
+    favCharacter: 'Miss Marple',
+    favGenre: 'Ficção de Cura',
+    favAuthor: 'Lucinda Riley',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'roberta-brito',
+    name: 'Roberta Brito',
+    handle: '@robertaabritto',
+    password: '5647',
+    photoUrl: '/foto-roberta-brito.jpg',
+    mainClub: 'Clube Entre Linhas',
+    joinDate: 'jan/2025',
+    favBook: 'A preencher',
+    favCharacter: 'A preencher',
+    favGenre: 'A preencher',
+    favAuthor: 'A preencher',
+    stickers: [],
+    stamps: [],
+  },
+    {
+    id: 'eliane-sadakane',
+    name: 'Eliane Sadakane',
+    handle: '@eliane_sadakane',
+    password: '0289',
+    platform: 'twitch',
+    photoUrl: '/foto-eliane-sadakane.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Intergaláctico'],
+    joinDate: '23/03/2023',
+    favBook: 'Os Miseráveis',
+    favCharacter: 'Jean Valjean',
+    favGenre: 'Romance de Ficção Histórica',
+    favAuthor: 'Charles Dickens',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'cibelle-carvalho',
+    name: 'Cibele de Carvalho',
+    handle: '@mocadabiblioteca',
+    password: '0287',
+    photoUrl: '/foto-cibelle-carvalho.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando'],
+    joinDate: '27/12/2026',
+    favBook: 'Ivanhoé',
+    favCharacter: 'Ivanhoé',
+    favGenre: 'Clássicos/ Suspense',
+    favAuthor: 'Jorge Amado',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'nath-gomes',
+    name: 'Nathália Gomes',
+    handle: '@leiturasdanath',
+    password: '0277',
+    photoUrl: '/foto-nath-gomes.jpg',
+    mainClub: 'Clube Leituras Nacionais',
+    clubs: ['Clube do Ando'],
+    joinDate: '27/12/2026',
+    favBook: 'A Maldição do Titã',
+    favCharacter: 'Percy Jackson',
+    favGenre: 'Romance',
+    favAuthor: 'Rick Riordan',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'laris-silva',
+    name: 'Laris Silva',
+    handle: '@larissdsx',
+    password: '5971',
+    platform: 'twitch',
+    photoUrl: '/foto-laris-silva.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '17/12/2023',
+    favBook: 'A Vida Invisível de Addie Larue ',
+    favCharacter: 'Aelin e Dorian',
+    favGenre: 'Romance',
+    favAuthor: 'Stephen king',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'jonas-santos',
+    name: 'Jonas Santos',
+    handle: '@jonasdabahia',
+    password: '2469',
+    platform: 'twitch',
+    photoUrl: '/foto-jonas-santos.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Intergaláctico'],
+    joinDate: '27/07/2024',
+    favBook: 'Um Dia - David Nicholls',
+    favCharacter: 'Emma',
+    favGenre: 'Fantasia',
+    favAuthor: 'Markus Zusak',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'cinthia-borges',
+    name: 'Cinthia Borges',
+    handle: '@existindonomundo',
+    password: '9632',
+    photoUrl: '/foto-cinthia-borges.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '28/12/2026',
+    favBook: 'Noites Brancas',
+    favCharacter: 'Raskólnikov',
+    favGenre: 'Ficção',
+    favAuthor: 'Dostoievski',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'gabriel-lopes',
+    name: 'Gabriel Lopes',
+    handle: '@gaelzinhu',
+    password: '1357',
+    platform: 'twitch',
+    photoUrl: '/foto-gael-lopes.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '07/10/2023',
+    favBook: 'Flores para Algernon',
+    favCharacter: 'Roman Kitt',
+    favGenre: 'Romantasia',
+    favAuthor: 'Brittainy C. Cherry',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'geisi-rocha',
+    name: 'Geisiane Rocha',
+    handle: '@geisychrox11',
+    password: '8963',
+    platform: 'twitch',
+    photoUrl: '/foto-geisi-rocha.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '01/04/2024',
+    favBook: 'Orgulho e Preconceito',
+    favCharacter: 'Percy Jackson',
+    favGenre: 'Romance',
+    favAuthor: 'Rick Riordan',
+    stickers: [],
+    stamps: [],
+  },
+  {
+    id: 'priscila-teles',
+    name: 'Priscila Teles',
+    handle: '@priscilateles_oficial',
+    password: '2894',
+    photoUrl: '/foto-pri-teles.jpg',
+    mainClub: 'Clube do Ando',
+    clubs: ['Clube Leituras Nacionais'],
+    joinDate: '29/12/2026',
+    favBook: 'Como Eu era Antes de Você',
+    favCharacter: 'Rom (Deusa de sangue)',
+    favGenre: 'Fantasia/romance/suspense',
+    favAuthor: 'Colleen Hoover',
+    stickers: [],
+    stamps: [],
+  },
+];
+
+const CLUB_FILTERS = [
+  { id: 'Clube do Ando', name: 'Clube do Ando', logo: '/logo-clube-do-ando.jpg', fallback: 'CA' },
+  { id: 'Clube Entre Linhas', name: 'Clube Entre Linhas', logo: '/logo-entre-linhas.jpg', fallback: 'EL' },
+  { id: 'Clube Leituras Nacionais', name: 'Clube Leituras Nacionais', logo: '/logo-leituras-nacionais.jpg', fallback: 'LN' },
+  { id: 'Clube Intergaláctico', name: 'Clube Intergaláctico', logo: '/logo-clube-intergalactico.jpg', fallback: 'CI' },
+];
+
+const CLUB_CARDS = [
+  {
+    id: 'clube-do-ando',
+    name: 'Clube do Ando',
+    description:
+      'Para qualquer pessoa no mundo que fale português conseguir participar e ter uma comunidade literária.',
+    image: '/logo-clube-do-ando.jpg',
+    cardClass: 'border-blue-500/40 bg-blue-950/20',
+    buttonClass: 'bg-blue-600 hover:bg-blue-500 text-white',
+    ctaLabel: 'Quero entrar',
+    ctaUrl: FORM_URL,
+    disabled: false,
+    catalogId: 'catalogo-clube-do-ando',
+  },
+  {
+    id: 'clube-intergalactico',
+    name: 'Clube Intergaláctico',
+    description:
+      'Exclusivo para os apoiadores do Catarse do Clube do Ando.',
+    image: '/logo-clube-intergalactico.jpg',
+    cardClass: 'border-sky-500/40 bg-sky-950/20',
+    buttonClass: 'bg-sky-600 hover:bg-sky-500 text-white',
+    ctaLabel: 'Apoiar no Catarse',
+    ctaUrl: 'https://www.catarse.com.br/andolivconc',
+    disabled: false,
+    catalogId: 'catalogo-clube-intergalactico',
+  },
+  {
+    id: 'clube-leituras-nacionais',
+    name: 'Clube Leituras Nacionais',
+    description:
+      'Para qualquer pessoa falante de português poder se debruçar em leituras nacionais, com encontros presenciais em Aracaju e encontros virtuais pelo Google Meet.',
+    image: '/logo-leituras-nacionais.jpg',
+    cardClass: 'border-purple-500/40 bg-purple-950/20',
+    buttonClass: 'bg-purple-600 hover:bg-purple-500 text-white',
+    ctaLabel: 'Quero entrar',
+    ctaUrl: FORM_URL,
+    disabled: false,
+    catalogId: 'catalogo-clube-leituras-nacionais',
+  },
+  {
+    id: 'clube-entre-linhas',
+    name: 'Clube Entre Linhas',
+    description:
+      'Um clube exclusivo e itinerante em Aracaju, Sergipe.',
+    image: '/logo-entre-linhas.jpg',
+    cardClass: 'border-amber-500/40 bg-amber-950/20',
+    buttonClass: 'bg-red-600/80 text-white cursor-not-allowed',
+    ctaLabel: 'Sem vagas no momento',
+    ctaUrl: null,
+    disabled: true,
+    catalogId: 'catalogo-clube-entre-linhas',
+  },
+];
+
+const CLUB_CATALOGS = [
+  {
+    id: 'catalogo-clube-do-ando',
+    clubName: 'Clube do Ando',
+    accentClass: 'border-blue-500/40 text-blue-300',
+    books: [
+      {
+        title: 'Ecos da Floresta',
+        author: 'Liz Moore',
+        month: 'Janeiro/2027',
+        cover: '/capa-ecos-da-floresta.jpg',
+      },
+      {
+        title: 'A Casa das Memórias',
+        author: 'Yael Van Der Wouden',
+        month: 'Novembro/2026',
+        cover: '/capa-casa-das-memorias.jpg',
+      },
+      {
+        title: 'Sem Chance de Adeus',
+        author: 'Harlan Coben, Reese Witherspoon',
+        month: 'Outubro/2026',
+        cover: '/capa-sem-adeus.jpg',
+      },
+      {
+        title: 'The Kiss Of Deception',
+        author: 'Mary E. Pearson',
+        month: 'Fevereiro/2026',
+        cover: '/capa-the-kiss.jpg',
+      },
+       {
+        title: 'A Pirâmide Vermelha',
+        author: 'Rick Riordan',
+        month: 'Janeiro/2026',
+        cover: '/capa-piramide.jpg',
+      },
+      {
+        title: 'Depois Daquele Inverno',
+        author: 'Brittainy Cherry',
+        month: 'Fevereiro/2025',
+        cover: '/capa-depois-inverno.jpg',
+      },
+       {
+        title: 'Amanhã, Amanhã e Ainda Outro Amanhã',
+        author: 'Gabrielle Zevin',
+        month: 'Janeiro/2025',
+        cover: '/capa-amanha-amanha.jpg',
+      },
+      {
+        title: 'Impostora',
+        author: 'R. F. Kuang',
+        month: 'Agosto/2024',
+        cover: '/capa-impostora.jpg',
+      },
+      {
+        title: 'Lições Sobre Afogamentos',
+        author: 'Ava Reid',
+        month: 'Julho/2024',
+        cover: '/capa-licoes-afogamentos.jpg',
+      },
+      {
+        title: 'A Sociedade Supersecreta das Bruxas Rebeldes',
+        author: 'Sangu Mandanna',
+        month: 'Junho/2024',
+        cover: '/capa-sociedade-bruxas.jpg',
+      },
+      {
+        title: 'Nunca Saia Sozinho',
+        author: 'Charlie Donlea',
+        month: 'Maio/2024',
+        cover: '/capa-nunca-sozinho.jpg',
+      },
+      {
+        title: 'Ensaios Sobre a Cegueira',
+        author: 'José Saramago',
+        month: 'Março/2024',
+        cover: '/capa-ensaios-cegueira.jpg',
+      },
+      {
+        title: 'A Empregada',
+        author: 'Freida McFadden',
+        month: 'Fevereiro/2024',
+        cover: '/capa-empregada.jpg',
+      },
+      {
+        title: 'Não Conte a Ninguém',
+        author: 'Harlan Coben',
+        month: 'Janeiro/2024',
+        cover: '/capa-nao-conte.jpg',
+      },
+      {
+        title: 'Estupidamente Apaixonados',
+        author: 'Lyssa Kay Adams',
+        month: 'Dezembro/2023',
+        cover: '/capa-estupidamente.jpg',
+      },
+      {
+        title: 'Missão Romance',
+        author: 'Lyssa Kay Adams',
+        month: 'Novembro/2023',
+        cover: '/capa-missao-romance.jpg',
+      },
+      {
+        title: 'O Fazendeiro de Hudson Valley',
+        author: 'Alice Clayton',
+        month: 'Junho/2023',
+        cover: '/capa-fazendeiro-hudson.jpg',
+      },
+      {
+        title: 'Ela Por Três',
+        author: 'Ana Laise',
+        month: 'Maio/2023',
+        cover: '/capa-ela-tres.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-intergalactico',
+    clubName: 'Clube Intergaláctico',
+    accentClass: 'border-sky-500/40 text-sky-300',
+    books: [
+      {
+        title: 'O Enigma do Quarto 622',
+        author: 'Joël Dicker',
+        month: 'Janeiro/2027',
+        cover: '/capa-quarto-622.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-leituras-nacionais',
+    clubName: 'Clube Leituras Nacionais',
+    accentClass: 'border-purple-500/40 text-purple-300',
+    books: [
+      {
+        title: 'Os 12 Signos de Valentina',
+        author: 'Ray Tavares',
+        month: 'Janeiro/2027',
+        cover: '/capa-12-signos-valentina.jpg',
+      },
+      {
+        title: 'O Pior dos Noivos',
+        author: 'Hanna Linette',
+        month: 'Março/2024',
+        cover: '/capa-pior-noivos.jpg',
+      },
+      {
+        title: 'Enquanto a Morte nos Acolhe',
+        author: 'Felipe Mateus',
+        month: 'Fevereiro/2024',
+        cover: '/capa-enquanto-morte.jpg',
+      },
+      {
+        title: 'E Foi Assim Que Tudo Mudou',
+        author: 'Thais Bergmann',
+        month: 'Janeiro/2024',
+        cover: '/capa-assim-mudou.jpg',
+      },
+      {
+        title: 'Por Um Natal',
+        author: 'Ana Laise',
+        month: 'Dezembro/2023',
+        cover: '/capa-por-natal.jpg',
+      },
+      {
+        title: 'A Gente Dá Certo',
+        author: 'Pedro Poeira',
+        month: 'Novembro/2023',
+        cover: '/capa-gente-certo.jpg',
+      },
+    ],
+  },
+  {
+    id: 'catalogo-clube-entre-linhas',
+    clubName: 'Clube Entre Linhas',
+    accentClass: 'border-amber-500/40 text-amber-300',
+    books: [
+      {
+        title: 'Um Romance Atípico',
+        author: 'Elle Mcnicoll',
+        month: 'Janeiro/2027',
+        cover: '/capa-um-romance-atipico.jpg',
+      },
+      {
+        title: 'Há Uma Lápide Com Seu Nome',
+        author: 'Camila Canuto',
+        month: 'Dezembro/2026',
+        cover: '/capa-lapide-nome.jpg',
+      },
+      {
+        title: 'A Menina Que Roubava Livros',
+        author: 'Markus Zusak',
+        month: 'Novembro/2026',
+        cover: '/capa-menina-livros.jpg',
+      },
+      {
+        title: 'Verity',
+        author: 'Colleen Hoover',
+        month: 'Outubro/2026',
+        cover: '/capa-verity.jpg',
+      },
+      {
+        title: 'A Biblioteca da Meia-Noite',
+        author: 'Matt Haig',
+        month: 'Setembro/2026',
+        cover: '/capa-biblioteca-meia.jpg',
+      },
+      {
+        title: 'Sobre os Ossos dos Mortos',
+        author: 'Olga Tokarczuk',
+        month: 'Agosto/2026',
+        cover: '/capa-ossos-mortos.jpg',
+      },
+      {
+        title: 'O Alienista',
+        author: 'Machado de Assis',
+        month: 'Julho/2026',
+        cover: '/capa-alienista.jpg',
+      },
+      {
+        title: 'Delilah Green Não Está Nem Aí',
+        author: 'Ashley Herring Blake',
+        month: 'Junho/2026',
+        cover: '/capa-delilah-green.jpg',
+      },
+      {
+        title: 'A Paixão Segundo GH',
+        author: 'Clarice Lispector',
+        month: 'Maio/2026',
+        cover: '/capa-paixao-gh.jpg',
+      },
+      {
+        title: 'Sobre Minha Filha',
+        author: 'Kim Hye-jin',
+        month: 'Abril/2026',
+        cover: '/capa-sobre-filha.jpg',
+      },
+      {
+        title: 'Mata Doce',
+        author: 'Luciany Aparecida',
+        month: 'Março/2026',
+        cover: '/capa-mata-doce.jpg',
+      },
+      {
+        title: 'Fique Comigo',
+        author: 'Ayobami Adebayo',
+        month: 'Fevereiro/2026',
+        cover: '/capa-fique-comigo.jpg',
+      },
+      {
+        title: 'Suicidas',
+        author: 'Raphael Montes',
+        month: 'Dezembro/2025',
+        cover: '/capa-suicidas.jpg',
+      },
+      {
+        title: 'O Massacre da Família Hope',
+        author: 'Riley Sager',
+        month: 'Novembro/2025',
+        cover: '/capa-familia-hope.jpg',
+      },
+      {
+        title: 'Torto Arado',
+        author: 'Itamar Vieira Jr.',
+        month: 'Outubro/2025',
+        cover: '/capa-torto-arado.jpg',
+      },
+      {
+        title: 'Minutos Que Contam',
+        author: 'João Coelho',
+        month: 'Setembro/2025',
+        cover: '/capa-minutos-contam.jpg',
+      },
+      {
+        title: 'Terra Partida',
+        author: 'Clare Leslie Hall',
+        month: 'Agosto/2025',
+        cover: '/capa-terra-partida.jpg',
+      },
+      {
+        title: 'A Última Casa da Rua Needless',
+        author: 'Catriona Ward',
+        month: 'Julho/2025',
+        cover: '/capa-ultima-needless.jpg',
+      },
+      {
+        title: 'O Paciente Inglês',
+        author: 'Michael Ondaatje',
+        month: 'Junho/2025',
+        cover: '/capa-paciente-ingles.jpg',
+      },
+      {
+        title: 'A Cabeça do Santo',
+        author: 'Socorro Acioli',
+        month: 'Maio/2025',
+        cover: '/capa-cabeca-santo.jpg',
+      },
+    ],
+  },
+];
+
+const CLUB_CARD_THEMES = {
+  'Clube Entre Linhas': {
+    bg: 'from-[#c28432] via-[#9e6722] to-[#5a3810] border-amber-200/40',
+    badge: 'bg-[#f5e1c0] text-[#5a3810]',
+    photoBorder: 'border-[#f5e1c0]',
+    labelText: 'text-amber-100',
+    footerText: 'text-amber-100/80',
+  },
+  'Clube Leituras Nacionais': {
+    bg: 'from-[#9b87d6] via-[#7b61b8] to-[#4a357d] border-purple-200/40',
+    badge: 'bg-[#ff94a8] text-[#4a357d]',
+    photoBorder: 'border-[#ff94a8]',
+    labelText: 'text-purple-100',
+    footerText: 'text-purple-100/80',
+  },
+  default: {
+    bg: 'from-[#07244b] via-[#0c3a75] to-[#04152d] border-sky-300/30',
+    badge: 'bg-[#5ce1e6] text-[#07244b]',
+    photoBorder: 'border-[#5ce1e6]',
+    labelText: 'text-sky-300',
+    footerText: 'text-sky-200/75',
+  },
+};
 
 const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
   id: i + 1,
@@ -80,6 +1181,10 @@ const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
   imageUrl: `/figurinha-${i + 1}.png`,
 }));
 
+const MONTH_NAMES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
 
 const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   id: i + 1,
@@ -87,6 +1192,23 @@ const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   month,
   imageUrl: `/selo-${i + 1}.png`,
 }));
+
+const formatDateKeyBR = (dateKey) => {
+  const parts = String(dateKey || '').split('-');
+  if (parts.length !== 3) return dateKey;
+  const [y, m, d] = parts;
+  const mName = MONTH_NAMES[Number(m) - 1] || m;
+  return `${Number(d)} de ${mName} de ${y}`;
+};
+
+// Retorna a chave da semana atual (Domingo a Sábado) para a trava do Desencalhando Estante 2027
+const getCurrentSunSatWeekKey = () => {
+  const now = new Date();
+  const day = now.getDay(); // 0 = Domingo, 6 = Sábado
+  const sunday = new Date(now);
+  sunday.setDate(now.getDate() - day);
+  return `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
+};
 
 export default function App() {
   const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
@@ -112,70 +1234,7 @@ export default function App() {
     } else {
       window.location.hash = activeTab;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
-
-  // Fechar modais com a tecla ESC
-  useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key !== 'Escape') return;
-      setActiveMagazine(null);
-      setActiveCatalogBook(null);
-      setActiveAlbum(null);
-      setShowPointsHistory(false);
-      setSelectedCard(null);
-      setCardPasswordTarget(null);
-      setPendingParticipant(null);
-      setPendingDesencalhandoUser(null);
-      setConfirmDesencalhandoChallenge(null);
-      setDeleteTarget(null);
-      setShowAddBook(false);
-      setShowAddMember(false);
-      setClubsMenuOpen(false);
-      setCommunityMenuOpen(false);
-      setProjectsMenuOpen(false);
-      setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, []);
-
-  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
-  useEffect(() => {
-    const hasOpenModal = Boolean(
-      activeMagazine ||
-        activeCatalogBook ||
-        activeAlbum ||
-        showPointsHistory ||
-        selectedCard ||
-        cardPasswordTarget ||
-        pendingParticipant ||
-        pendingDesencalhandoUser ||
-        confirmDesencalhandoChallenge ||
-        deleteTarget ||
-        showAddBook ||
-        showAddMember
-    );
-
-    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
-
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [
-    activeMagazine,
-    activeCatalogBook,
-    activeAlbum,
-    showPointsHistory,
-    selectedCard,
-    cardPasswordTarget,
-    pendingParticipant,
-    pendingDesencalhandoUser,
-    confirmDesencalhandoChallenge,
-    deleteTarget,
-    showAddBook,
-    showAddMember,
-  ]);
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -246,9 +1305,23 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
+  const getCurrentSatFriRange = () => {
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
+    const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
+    const start = new Date(now);
+    start.setDate(now.getDate() + diffToSaturday);
+    const end = new Date(start);
+    end.setDate(start.getDate() + 6); // Sexta-feira
 
-  const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
-const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
+    const toISO = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    return { start: toISO(start), end: toISO(end) };
+  };
+
+  const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
+  const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -272,9 +1345,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
 
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
@@ -334,7 +1404,7 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     } catch {}
   }, [readBooks]);
 
- const availableReviewBooks = useMemo(() => {
+  const availableReviewBooks = (() => {
     const list = [];
     const seen = new Set();
     FEATURED_SLIDES.forEach((s) => {
@@ -358,7 +1428,7 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
       });
     });
     return list;
-  }, [readBooks]);
+  })();
 
   const findBookMeta = (bookTitle) => {
     const slideMatch = FEATURED_SLIDES.find((s) => s.bookTitle === bookTitle);
@@ -390,7 +1460,7 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   };
 
   // Agrupa automaticamente todas as resenhas publicadas por livro
-  const reviewsByBook = useMemo(() => {
+  const reviewsByBook = (() => {
     const map = new Map();
     posts
       .filter((p) => p.isReview && p.reviewBook)
@@ -404,13 +1474,40 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
         map.get(p.reviewBook).reviews.push(p);
       });
     return Array.from(map.values());
-  }, [posts, readBooks]);
+  })();
 
   const goToBookReviews = (bookTitle) => {
     setFocusedReviewBook(bookTitle || '');
     setActiveCatalogBook(null);
     setActiveTab('resenhas');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Transforma "Janeiro/2027" ou "jan/2027" em um número (ex: 202701) para ordenar do mais recente ao mais antigo
+  const parseBookMonthSortValue = (monthStr) => {
+    if (!monthStr) return 0;
+    const normalized = String(monthStr).toLowerCase().trim();
+    const yearMatch = normalized.match(/\d{4}/);
+    const year = yearMatch ? Number(yearMatch[0]) : 0;
+
+    const monthMap = {
+      jan: 1, janeiro: 1,
+      fev: 2, fevereiro: 2,
+      mar: 3, março: 3, marco: 3,
+      abr: 4, abril: 4,
+      mai: 5, maio: 5,
+      jun: 6, junho: 6,
+      jul: 7, julho: 7,
+      ago: 8, agosto: 8,
+      set: 9, setembro: 9,
+      out: 10, outubro: 10,
+      nov: 11, novembro: 11,
+      dez: 12, dezembro: 12,
+    };
+
+    const monthKey = normalized.split('/')[0].trim();
+    const monthNum = monthMap[monthKey] || 0;
+    return year * 100 + monthNum;
   };
 
   const goToPostInMural = (postId) => {
@@ -427,43 +1524,55 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     }, 3500);
   };
   
-const loadAllData = async (showFeedback = false) => {
-    setIsRefreshing(true);
-    try {
-      const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
-        getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'))),
-        getDocs(collection(db, 'streaks')),
-        getDocs(collection(db, 'desencalhando')),
-        getDocs(collection(db, 'participants')),
-      ]);
-
-      setPosts(commentsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-      setStreaksDocs(streaksSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-      setDesencalhandoDocs(desencSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-      setExtraParticipants(participantsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
-
-      if (showFeedback) {
-        triggerBotAlert('Dados atualizados com sucesso!');
-      }
-    } catch (err) {
-      console.error('Erro ao carregar dados:', err);
-      if (showFeedback) {
-        triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
-      }
-  } finally {
-      setIsRefreshing(false);
-      setIsInitialLoading(false);
-    }
-  }; 
+  useEffect(() => {
+    const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const loadedPosts = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setPosts(loadedPosts);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
-    loadAllData(false);
+    const q = query(collection(db, 'streaks'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setStreaksDocs(rows);
+    });
+    return () => unsubscribe();
   }, []);
-  
- const allParticipants = useMemo(
-    () => [...PARTICIPANTS, ...extraParticipants],
-    [extraParticipants]
-  );
+
+  useEffect(() => {
+    const q = query(collection(db, 'desencalhando'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setDesencalhandoDocs(rows);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const q = query(collection(db, 'participants'));
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const rows = snapshot.docs.map((docItem) => ({
+        id: docItem.id,
+        ...docItem.data(),
+      }));
+      setExtraParticipants(rows);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const allParticipants = [...PARTICIPANTS, ...extraParticipants];
 
   const currentMonthKey = (() => {
     const now = new Date();
@@ -552,24 +1661,34 @@ const loadAllData = async (showFeedback = false) => {
     return { total, mensal, semanal, history, allDates };
   };
 
-  const membersRanking = useMemo(() => {
-    return allParticipants
-      .map((p) => {
-        const stats = getParticipantPointsDetails(p.id);
-        return {
-          id: p.id,
-          name: p.name,
-          handle: p.handle,
-          avatar: p.name.charAt(0).toUpperCase(),
-          photoUrl: p.photoUrl,
-          semanal: stats.semanal,
-          mensal: stats.mensal,
-          geral: stats.total,
-        };
-      })
-      .filter((m) => m[rankingMode] > 0)
-      .sort((a, b) => b[rankingMode] - a[rankingMode]);
-  }, [allParticipants, streaksDocs, desencalhandoDocs, posts, rankingMode, weekStart, weekEnd]);
+  const membersRanking = allParticipants
+    .map((p) => {
+      const stats = getParticipantPointsDetails(p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        handle: p.handle,
+        avatar: p.name.charAt(0).toUpperCase(),
+        photoUrl: p.photoUrl,
+        semanal: stats.semanal,
+        mensal: stats.mensal,
+        geral: stats.total,
+      };
+    })
+    .filter((m) => m[rankingMode] > 0)
+    .sort((a, b) => b[rankingMode] - a[rankingMode]);
+
+  const formatTimeAgo = (createdAt) => {
+    if (!createdAt) return 'agora';
+    const diffSeconds = Math.floor((Date.now() - createdAt) / 1000);
+    if (diffSeconds < 60) return 'agora mesmo';
+    const diffMinutes = Math.floor(diffSeconds / 60);
+    if (diffMinutes < 60) return `há ${diffMinutes} min`;
+    const diffHours = Math.floor(diffMinutes / 60);
+    if (diffHours < 24) return diffHours === 1 ? 'há 1 hora' : `há ${diffHours} horas`;
+    const diffDays = Math.floor(diffHours / 24);
+    return diffDays === 1 ? 'há 1 dia' : `há ${diffDays} dias`;
+  };
 
   const triggerBotAlert = (message) => {
     setToast(message);
@@ -709,7 +1828,7 @@ const loadAllData = async (showFeedback = false) => {
       weekKey: currentWeekKey,
     };
 
-   try {
+    try {
       await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
         handle: activeDesencalhandoUser.handle,
         name: activeDesencalhandoUser.name,
@@ -720,25 +1839,6 @@ const loadAllData = async (showFeedback = false) => {
           name: activeDesencalhandoUser.name,
           completed: [entry],
         });
-      });
-      setDesencalhandoDocs((prev) => {
-        const exists = prev.some((d) => d.id === activeDesencalhandoUser.id);
-        if (exists) {
-          return prev.map((d) =>
-            d.id === activeDesencalhandoUser.id
-              ? { ...d, completed: [...(d.completed || []), entry] }
-              : d
-          );
-        }
-        return [
-          ...prev,
-          {
-            id: activeDesencalhandoUser.id,
-            handle: activeDesencalhandoUser.handle,
-            name: activeDesencalhandoUser.name,
-            completed: [entry],
-          },
-        ];
       });
       triggerBotAlert(`Desafio "${challenge.text}" concluído! +25 pontos no ranking!`);
     } catch {
@@ -813,7 +1913,7 @@ const loadAllData = async (showFeedback = false) => {
     }
     setCheckedDates2027([...checkedDates2027, dateKey]);
 
-  try {
+    try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
         name: activeStreakUser.name,
@@ -824,25 +1924,6 @@ const loadAllData = async (showFeedback = false) => {
           name: activeStreakUser.name,
           dates: [dateKey],
         });
-      });
-      setStreaksDocs((prev) => {
-        const exists = prev.some((d) => d.id === activeStreakUser.id);
-        if (exists) {
-          return prev.map((d) =>
-            d.id === activeStreakUser.id
-              ? { ...d, dates: Array.from(new Set([...(d.dates || []), dateKey])) }
-              : d
-          );
-        }
-        return [
-          ...prev,
-          {
-            id: activeStreakUser.id,
-            handle: activeStreakUser.handle,
-            name: activeStreakUser.name,
-            dates: [dateKey],
-          },
-        ];
       });
       triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
     } catch {
@@ -882,7 +1963,6 @@ const loadAllData = async (showFeedback = false) => {
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (isSubmitting) return;
     if (!selectedCommentMember) {
       triggerBotAlert('Pesquise e selecione seu usuário de membro antes de publicar!');
       return;
@@ -907,9 +1987,8 @@ const loadAllData = async (showFeedback = false) => {
     const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
     const currentWeekKey = getCurrentSunSatWeekKey();
 
-    setIsSubmitting(true);
-   try {
-      const newPostData = {
+    try {
+      await addDoc(collection(db, 'comments'), {
         authorId: selectedCommentMember.id,
         author: selectedCommentMember.name,
         handle: selectedCommentMember.handle,
@@ -922,10 +2001,7 @@ const loadAllData = async (showFeedback = false) => {
         isReview: isBookReview,
         reviewBook: isBookReview ? selectedReviewBook : '',
         reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
-        replies: [],
-      };
-      const docRef = await addDoc(collection(db, 'comments'), newPostData);
-      setPosts((prev) => [{ id: docRef.id, ...newPostData }, ...prev]);
+      });
       setSelectedCommentMember(null);
       setCommentMemberSearch('');
       setNewPostText('');
@@ -938,16 +2014,13 @@ const loadAllData = async (showFeedback = false) => {
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
           : 'Seu comentário foi publicado no Mural de Conversas!'
       );
-   } catch {
+    } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
   const handleReplySubmit = async (e, postId) => {
     e.preventDefault();
-    if (isSubmitting) return;
     if (!selectedReplyMember) {
       triggerBotAlert('Pesquise e selecione seu usuário de membro para responder!');
       return;
@@ -966,16 +2039,10 @@ const loadAllData = async (showFeedback = false) => {
       spoiler: replySpoiler,
     };
 
-    setIsSubmitting(true);
-   try {
+    try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
-      setPosts((prev) =>
-        prev.map((p) =>
-          p.id === postId ? { ...p, replies: [...(p.replies || []), newReply] } : p
-        )
-      );
       setSelectedReplyMember(null);
       setReplyMemberSearch('');
       setReplyText('');
@@ -984,8 +2051,6 @@ const loadAllData = async (showFeedback = false) => {
       triggerBotAlert('Sua resposta foi publicada!');
     } catch {
       triggerBotAlert('Erro ao publicar resposta. Tente novamente.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -993,13 +2058,11 @@ const loadAllData = async (showFeedback = false) => {
     e.preventDefault();
     if (!deleteTarget) return;
 
-    setIsSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
 
       if (deleteTarget.type === 'post') {
         await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
-        setPosts((prev) => prev.filter((p) => p.id !== deleteTarget.post.id));
         triggerBotAlert('Comentário/resenha removido pelo administrador.');
       } else if (deleteTarget.type === 'reply') {
         const updatedReplies = (deleteTarget.post.replies || []).filter(
@@ -1008,11 +2071,6 @@ const loadAllData = async (showFeedback = false) => {
         await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
           replies: updatedReplies,
         });
-        setPosts((prev) =>
-          prev.map((p) =>
-            p.id === deleteTarget.post.id ? { ...p, replies: updatedReplies } : p
-          )
-        );
         triggerBotAlert('Resposta removida pelo administrador.');
       } else if (deleteTarget.type === 'point') {
         const { item } = deleteTarget;
@@ -1024,11 +2082,6 @@ const loadAllData = async (showFeedback = false) => {
           await updateDoc(doc(db, 'desencalhando', item.meta.participantId), {
             completed: updatedCompleted,
           });
-          setDesencalhandoDocs((prev) =>
-            prev.map((d) =>
-              d.id === item.meta.participantId ? { ...d, completed: updatedCompleted } : d
-            )
-          );
           triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
         } else if (item.type === 'streak') {
           const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
@@ -1038,18 +2091,12 @@ const loadAllData = async (showFeedback = false) => {
           await updateDoc(doc(db, 'streaks', item.meta.participantId), {
             dates: updatedDates,
           });
-          setStreaksDocs((prev) =>
-            prev.map((d) =>
-              d.id === item.meta.participantId ? { ...d, dates: updatedDates } : d
-            )
-          );
           if (activeStreakUser?.id === item.meta.participantId) {
             setCheckedDates2027(updatedDates);
           }
           triggerBotAlert('Presença removida da Rota da Ofensiva (-10 pts).');
         } else if (item.type === 'review') {
           await deleteDoc(doc(db, 'comments', item.meta.reviewId));
-          setPosts((prev) => prev.filter((p) => p.id !== item.meta.reviewId));
           triggerBotAlert('Resenha removida (-30 pts).');
         }
       }
@@ -1058,10 +2105,8 @@ const loadAllData = async (showFeedback = false) => {
       setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
-   } catch {
+    } catch {
       setAdminPasswordError('Senha de administrador incorreta.');
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -1079,7 +2124,7 @@ const loadAllData = async (showFeedback = false) => {
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-     const memberData = {
+      await addDoc(collection(db, 'participants'), {
         name: newMember.name.trim(),
         handle: cleanHandle,
         password: newMember.password.trim(),
@@ -1094,9 +2139,7 @@ const loadAllData = async (showFeedback = false) => {
         favAuthor: newMember.favAuthor.trim() || 'A preencher',
         stickers: [],
         stamps: [],
-      };
-      const docRef = await addDoc(collection(db, 'participants'), memberData);
-      setExtraParticipants((prev) => [...prev, { id: docRef.id, ...memberData }]);
+      });
 
       await signOut(auth);
       setShowAddMember(false);
@@ -1279,18 +2322,10 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal de Senha da Rota da Ofensiva */}
-     {pendingParticipant && (
-        <div
-          onClick={() => {
-            setPendingParticipant(null);
-            setPasswordInput('');
-            setPasswordError('');
-          }}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+      {pendingParticipant && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleUnlockStreak}
-            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1362,17 +2397,9 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal de Senha do Desencalhando a Estante 2027 */}
       {pendingDesencalhandoUser && (
-        <div
-          onClick={() => {
-            setPendingDesencalhandoUser(null);
-            setDesencalhandoPassInput('');
-            setDesencalhandoPassError('');
-          }}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleUnlockDesencalhando}
-            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1444,14 +2471,8 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
       {confirmDesencalhandoChallenge && (
-        <div
-          onClick={() => setConfirmDesencalhandoChallenge(null)}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center"
-          >
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center">
             <button
               type="button"
               onClick={() => setConfirmDesencalhandoChallenge(null)}
@@ -1498,17 +2519,9 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Confirmar Exclusão com Senha de Administrador */}
       {deleteTarget && (
-        <div
-          onClick={() => {
-            setDeleteTarget(null);
-            setAdminPasswordInput('');
-            setAdminPasswordError('');
-          }}
-          className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+        <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleConfirmAdminDelete}
-            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
@@ -1578,10 +2591,9 @@ const loadAllData = async (showFeedback = false) => {
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition disabled:opacity-60"
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
               >
-                {isSubmitting ? 'Excluindo...' : 'Excluir'}
+                Excluir
               </button>
             </div>
           </form>
@@ -1589,15 +2601,9 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal Revista do Livro */}
-     {activeMagazine && (
-        <div
-          onClick={() => setActiveMagazine(null)}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4"
-          >
+      {activeMagazine && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4">
             <button
               type="button"
               onClick={() => setActiveMagazine(null)}
@@ -1699,15 +2705,9 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal Detalhes do Livro do Catálogo */}
-     {activeCatalogBook && (
-        <div
-          onClick={() => setActiveCatalogBook(null)}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative"
-          >
+      {activeCatalogBook && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
             <button
               type="button"
               onClick={() => setActiveCatalogBook(null)}
@@ -1775,18 +2775,10 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal de Senha para Acessar a Carteirinha */}
-     {cardPasswordTarget && (
-        <div
-          onClick={() => {
-            setCardPasswordTarget(null);
-            setCardPasswordInput('');
-            setCardPasswordError('');
-          }}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+      {cardPasswordTarget && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleUnlockCard}
-            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1862,15 +2854,8 @@ const loadAllData = async (showFeedback = false) => {
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
 
         return (
-          <div
-            onClick={() => {
-              setSelectedCard(null);
-              setShowPointsHistory(false);
-            }}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          >
+          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
             <div
-              onClick={(e) => e.stopPropagation()}
               className={`relative w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl bg-gradient-to-br text-white border ${theme.bg}`}
             >
               <button
@@ -2025,14 +3010,8 @@ const loadAllData = async (showFeedback = false) => {
       {selectedCard && showPointsHistory && (() => {
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
         return (
-          <div
-            onClick={() => setShowPointsHistory(false)}
-            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4"
-            >
+          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
               <button
                 type="button"
                 onClick={() => setShowPointsHistory(false)}
@@ -2117,15 +3096,9 @@ const loadAllData = async (showFeedback = false) => {
           ? selectedCard.stickers || []
           : selectedCard.stamps || [];
 
-      return (
-          <div
-            onClick={() => setActiveAlbum(null)}
-            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4"
-            >
+        return (
+          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
               <button
                 type="button"
                 onClick={() => setActiveAlbum(null)}
@@ -2178,8 +3151,6 @@ const loadAllData = async (showFeedback = false) => {
                         <img
                           src={item.imageUrl}
                           alt={item.name}
-                          loading="lazy"
-                          decoding="async"
                           className="w-full h-full object-cover rounded-xl"
                         />
                       ) : (
@@ -2204,16 +3175,9 @@ const loadAllData = async (showFeedback = false) => {
       })()}
 
       {/* Modal Adicionar Livro Lido */}
-     {showAddBook && (
-        <div
-          onClick={() => setShowAddBook(false)}
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-        >
-          <form
-            onSubmit={handleAddBook}
-            onClick={(e) => e.stopPropagation()}
-            className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4"
-          >
+      {showAddBook && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleAddBook} className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
             <button
               type="button"
               onClick={() => setShowAddBook(false)}
@@ -2275,13 +3239,9 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Cadastrar Participante (Admin) */}
       {showAddMember && (
-        <div
-          onClick={() => setShowAddMember(false)}
-          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
-        >
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
             onSubmit={handleAddMember}
-            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-3"
           >
             <button
@@ -3114,7 +4074,7 @@ const loadAllData = async (showFeedback = false) => {
                         >
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
                             {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
                               <span className="font-serif italic font-bold text-3xl">
                                 {p.name?.charAt(0).toUpperCase()}
@@ -3332,8 +4292,6 @@ const loadAllData = async (showFeedback = false) => {
                           <img
                             src={book.cover}
                             alt={book.title}
-                            loading="lazy"
-                            decoding="async"
                             className="w-full h-60 object-cover rounded-lg shadow-md group-hover:scale-[1.02] transition-transform"
                           />
                         ) : (
@@ -3420,14 +4378,8 @@ const loadAllData = async (showFeedback = false) => {
                               >
                                 <div className="w-6 h-6 rounded-full bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 overflow-hidden">
                                   {p.photoUrl ? (
-                              <img
-                                src={p.photoUrl}
-                                alt={p.name}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
+                                    <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                  ) : (
                                     p.name.charAt(0).toUpperCase()
                                   )}
                                 </div>
@@ -3472,38 +4424,21 @@ const loadAllData = async (showFeedback = false) => {
                       />
                       Spoiler
                     </label>
-                   <button
+                    <button
                       type="submit"
-                      disabled={isSubmitting}
-                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
                     >
-                      <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar'}
+                      <Plus className="w-3.5 h-3.5" /> Publicar
                     </button>
                   </div>
                 </form>
 
-               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
-                      <button
-                        type="button"
-                        onClick={() => loadAllData(true)}
-                        disabled={isRefreshing}
-                        title="Atualizar comentários"
-                        className="p-1 rounded-full text-slate-400 hover:text-[#07244b] hover:bg-slate-100 transition disabled:opacity-50"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                      </button>
-                    </div>
+                    <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
                   </div>
-                 {isInitialLoading ? (
-                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200 gap-2">
-                      <RefreshCw className="w-5 h-5 text-[#07244b]/50 animate-spin" />
-                      <p className="text-xs font-semibold text-slate-500">Carregando comentários...</p>
-                    </div>
-                  ) : posts.length === 0 ? (
+                  {posts.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
                       <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
                       <p className="text-xs font-semibold text-slate-600">Ainda não há comentários.</p>
@@ -3678,7 +4613,7 @@ const loadAllData = async (showFeedback = false) => {
                               <p className="p-3 text-xs text-slate-500 text-center">Nenhum membro encontrado.</p>
                             ) : (
                               filteredCommentParticipants.map((p) => (
-                               <button
+                                <button
                                   key={p.id}
                                   type="button"
                                   onClick={() => {
@@ -3690,13 +4625,7 @@ const loadAllData = async (showFeedback = false) => {
                                 >
                                   <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
                                     {p.photoUrl ? (
-                                      <img
-                                        src={p.photoUrl}
-                                        alt={p.name}
-                                        loading="lazy"
-                                        decoding="async"
-                                        className="w-full h-full object-cover"
-                                      />
+                                      <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
                                     ) : (
                                       p.name.charAt(0).toUpperCase()
                                     )}
@@ -3895,44 +4824,18 @@ const loadAllData = async (showFeedback = false) => {
                       />
                       Contém spoiler
                     </label>
-                   <button
+                    <button
                       type="submit"
-                      disabled={isSubmitting}
-                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
                     >
-                      <Plus className="w-4 h-4" /> {isSubmitting ? 'Publicando...' : 'Publicar'}
+                      <Plus className="w-4 h-4" /> Publicar
                     </button>
                   </div>
                 </form>
 
                 {/* Feed */}
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between px-1">
-                    <p className="text-xs font-semibold text-white/90">
-                      {posts.length} {posts.length === 1 ? 'publicação' : 'publicações'} no mural
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => loadAllData(true)}
-                      disabled={isRefreshing}
-                      className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#07244b] font-semibold text-xs px-3.5 py-1.5 rounded-full transition shadow-sm disabled:opacity-60"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                      {isRefreshing ? 'Atualizando...' : 'Atualizar'}
-                    </button>
-                  </div>
-
-                  {isInitialLoading ? (
-                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
-                      <RefreshCw className="w-6 h-6 text-[#07244b] animate-spin" />
-                      <p className="text-sm font-semibold text-[#07244b]">Carregando mural...</p>
-                    </div>
-                  ) : posts.length === 0 ? (
-                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
-                      Ainda não há publicações no mural. Seja a primeira pessoa a comentar!
-                    </div>
-                  ) : (
-                  posts.map((post) => {
+                  {posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                    return (
                       <div
@@ -4108,12 +5011,11 @@ const loadAllData = async (showFeedback = false) => {
                                 />
                                 Contém spoiler
                               </label>
-                             <button
+                              <button
                                 type="submit"
-                                disabled={isSubmitting}
-                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
                               >
-                                <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
+                                <Plus className="w-3.5 h-3.5" /> Publicar resposta
                               </button>
                             </div>
                           </form>
@@ -4159,7 +5061,7 @@ const loadAllData = async (showFeedback = false) => {
                         )}
                       </div>
                     );
-                  }))}
+                  })}
                 </div>
               </div>
             )}
@@ -4191,24 +5093,13 @@ const loadAllData = async (showFeedback = false) => {
                       </p>
                     </div>
 
-<div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => loadAllData(true)}
-                        disabled={isRefreshing}
-                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-[#07244b] font-semibold text-xs px-4 py-2.5 rounded-full transition disabled:opacity-60"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                        Atualizar
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab('comunidade')}
-                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                      >
-                        + Publicar resenha
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('comunidade')}
+                      className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                    >
+                      + Publicar resenha
+                    </button>
                   </div>
 
                   {/* Filtros por clube (igual à aba Participantes) */}
@@ -4262,12 +5153,7 @@ const loadAllData = async (showFeedback = false) => {
                     )}
                   </div>
 
-                 {isInitialLoading ? (
-                    <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
-                      <RefreshCw className="w-7 h-7 text-[#07244b] animate-spin" />
-                      <p className="font-bold text-sm text-[#07244b]">Carregando resenhas...</p>
-                    </div>
-                  ) : sortedReviewBooks.length === 0 ? (
+                  {sortedReviewBooks.length === 0 ? (
                     <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
                       <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
                       <p className="font-bold text-base text-[#07244b]">
@@ -4314,8 +5200,6 @@ const loadAllData = async (showFeedback = false) => {
                                     <img
                                       src={book.cover}
                                       alt={book.title}
-                                      loading="lazy"
-                                      decoding="async"
                                       className="w-full h-full object-cover"
                                     />
                                   ) : (
@@ -4542,27 +5426,15 @@ const loadAllData = async (showFeedback = false) => {
                 {/* BLOCO 3: Ranking */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <div>
-                        <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
-                          Acompanhe o ranking da Comunidade do Ando
-                        </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Classificação com todos os membros pontuados.
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => loadAllData(true)}
-                        disabled={isRefreshing}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-full transition disabled:opacity-60"
-                        title="Atualizar dados do ranking"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-                        {isRefreshing ? 'Atualizando...' : 'Atualizar'}
-                      </button>
+                    <div>
+                      <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
+                        Acompanhe o ranking da Comunidade do Ando
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Classificação atualizada em tempo real com todos os membros pontuados.
+                      </p>
                     </div>
-                    
+
                     <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
                       <button
                         type="button"
@@ -4626,17 +5498,17 @@ const loadAllData = async (showFeedback = false) => {
                           Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
                           <strong>{formatDateKeyBR(weekEnd)}</strong>
                         </span>
-                       <button
-  type="button"
-  onClick={() => {
-    const range = getCurrentSunSatRange();
-    setWeekStart(range.start);
-    setWeekEnd(range.end);
-  }}
-  className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
->
-  Voltar para a semana atual (dom–sáb)
-</button> 
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const range = getCurrentSatFriRange();
+                            setWeekStart(range.start);
+                            setWeekEnd(range.end);
+                          }}
+                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+                        >
+                          Voltar para a semana atual (sáb–sex)
+                        </button>
                       </div>
                     </div>
                   )}
@@ -4866,7 +5738,7 @@ const loadAllData = async (showFeedback = false) => {
                         <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
                             {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
                             ) : (
                               p.name.charAt(0).toUpperCase()
                             )}
