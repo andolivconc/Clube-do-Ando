@@ -60,7 +60,7 @@ import {
   MONTH_NAMES,
   formatDateKeyBR,
   getCurrentSunSatWeekKey,
-  getCurrentSatFriRange,
+  getCurrentSunSatRange,
   parseBookMonthSortValue,
   formatTimeAgo,
 } from './utils/dates';
@@ -247,8 +247,8 @@ export default function App() {
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
 
-  const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
-  const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
+  const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
+const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -274,6 +274,7 @@ export default function App() {
   const [brokenImages, setBrokenImages] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
@@ -881,6 +882,7 @@ const loadAllData = async (showFeedback = false) => {
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!selectedCommentMember) {
       triggerBotAlert('Pesquise e selecione seu usuário de membro antes de publicar!');
       return;
@@ -905,6 +907,7 @@ const loadAllData = async (showFeedback = false) => {
     const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
     const currentWeekKey = getCurrentSunSatWeekKey();
 
+    setIsSubmitting(true);
    try {
       const newPostData = {
         authorId: selectedCommentMember.id,
@@ -935,13 +938,16 @@ const loadAllData = async (showFeedback = false) => {
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
           : 'Seu comentário foi publicado no Mural de Conversas!'
       );
-    } catch {
+   } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleReplySubmit = async (e, postId) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!selectedReplyMember) {
       triggerBotAlert('Pesquise e selecione seu usuário de membro para responder!');
       return;
@@ -960,6 +966,7 @@ const loadAllData = async (showFeedback = false) => {
       spoiler: replySpoiler,
     };
 
+    setIsSubmitting(true);
    try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
@@ -977,6 +984,8 @@ const loadAllData = async (showFeedback = false) => {
       triggerBotAlert('Sua resposta foi publicada!');
     } catch {
       triggerBotAlert('Erro ao publicar resposta. Tente novamente.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -984,6 +993,7 @@ const loadAllData = async (showFeedback = false) => {
     e.preventDefault();
     if (!deleteTarget) return;
 
+    setIsSubmitting(true);
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
 
@@ -1048,8 +1058,10 @@ const loadAllData = async (showFeedback = false) => {
       setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
-    } catch {
+   } catch {
       setAdminPasswordError('Senha de administrador incorreta.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -1267,10 +1279,18 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal de Senha da Rota da Ofensiva */}
-      {pendingParticipant && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+     {pendingParticipant && (
+        <div
+          onClick={() => {
+            setPendingParticipant(null);
+            setPasswordInput('');
+            setPasswordError('');
+          }}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleUnlockStreak}
+            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1342,9 +1362,17 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal de Senha do Desencalhando a Estante 2027 */}
       {pendingDesencalhandoUser && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          onClick={() => {
+            setPendingDesencalhandoUser(null);
+            setDesencalhandoPassInput('');
+            setDesencalhandoPassError('');
+          }}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleUnlockDesencalhando}
+            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1416,8 +1444,14 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
       {confirmDesencalhandoChallenge && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center">
+        <div
+          onClick={() => setConfirmDesencalhandoChallenge(null)}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4 text-center"
+          >
             <button
               type="button"
               onClick={() => setConfirmDesencalhandoChallenge(null)}
@@ -1464,9 +1498,17 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Confirmar Exclusão com Senha de Administrador */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          onClick={() => {
+            setDeleteTarget(null);
+            setAdminPasswordInput('');
+            setAdminPasswordError('');
+          }}
+          className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleConfirmAdminDelete}
+            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
@@ -1536,9 +1578,10 @@ const loadAllData = async (showFeedback = false) => {
               </button>
               <button
                 type="submit"
-                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition"
+                disabled={isSubmitting}
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm py-2.5 rounded-full transition disabled:opacity-60"
               >
-                Excluir
+                {isSubmitting ? 'Excluindo...' : 'Excluir'}
               </button>
             </div>
           </form>
@@ -1546,9 +1589,15 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal Revista do Livro */}
-      {activeMagazine && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4">
+     {activeMagazine && (
+        <div
+          onClick={() => setActiveMagazine(null)}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4"
+          >
             <button
               type="button"
               onClick={() => setActiveMagazine(null)}
@@ -1650,9 +1699,15 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal Detalhes do Livro do Catálogo */}
-      {activeCatalogBook && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative">
+     {activeCatalogBook && (
+        <div
+          onClick={() => setActiveCatalogBook(null)}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative"
+          >
             <button
               type="button"
               onClick={() => setActiveCatalogBook(null)}
@@ -1720,10 +1775,18 @@ const loadAllData = async (showFeedback = false) => {
       )}
 
       {/* Modal de Senha para Acessar a Carteirinha */}
-      {cardPasswordTarget && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+     {cardPasswordTarget && (
+        <div
+          onClick={() => {
+            setCardPasswordTarget(null);
+            setCardPasswordInput('');
+            setCardPasswordError('');
+          }}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleUnlockCard}
+            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
@@ -1799,8 +1862,15 @@ const loadAllData = async (showFeedback = false) => {
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
 
         return (
-          <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            onClick={() => {
+              setSelectedCard(null);
+              setShowPointsHistory(false);
+            }}
+            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+          >
             <div
+              onClick={(e) => e.stopPropagation()}
               className={`relative w-full max-w-md rounded-[28px] overflow-hidden shadow-2xl bg-gradient-to-br text-white border ${theme.bg}`}
             >
               <button
@@ -1955,8 +2025,14 @@ const loadAllData = async (showFeedback = false) => {
       {selectedCard && showPointsHistory && (() => {
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
         return (
-          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+          <div
+            onClick={() => setShowPointsHistory(false)}
+            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4"
+            >
               <button
                 type="button"
                 onClick={() => setShowPointsHistory(false)}
@@ -2041,9 +2117,15 @@ const loadAllData = async (showFeedback = false) => {
           ? selectedCard.stickers || []
           : selectedCard.stamps || [];
 
-        return (
-          <div className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4">
+      return (
+          <div
+            onClick={() => setActiveAlbum(null)}
+            className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-4"
+            >
               <button
                 type="button"
                 onClick={() => setActiveAlbum(null)}
@@ -2122,9 +2204,16 @@ const loadAllData = async (showFeedback = false) => {
       })()}
 
       {/* Modal Adicionar Livro Lido */}
-      {showAddBook && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <form onSubmit={handleAddBook} className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
+     {showAddBook && (
+        <div
+          onClick={() => setShowAddBook(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <form
+            onSubmit={handleAddBook}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4"
+          >
             <button
               type="button"
               onClick={() => setShowAddBook(false)}
@@ -2186,9 +2275,13 @@ const loadAllData = async (showFeedback = false) => {
 
       {/* Modal Cadastrar Participante (Admin) */}
       {showAddMember && (
-        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div
+          onClick={() => setShowAddMember(false)}
+          className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleAddMember}
+            onClick={(e) => e.stopPropagation()}
             className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-3"
           >
             <button
@@ -3021,7 +3114,7 @@ const loadAllData = async (showFeedback = false) => {
                         >
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5 shadow-sm">
                             {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                              <img src={p.photoUrl} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
                               <span className="font-serif italic font-bold text-3xl">
                                 {p.name?.charAt(0).toUpperCase()}
@@ -3379,11 +3472,12 @@ const loadAllData = async (showFeedback = false) => {
                       />
                       Spoiler
                     </label>
-                    <button
+                   <button
                       type="submit"
-                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Publicar
+                      <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar'}
                     </button>
                   </div>
                 </form>
@@ -3801,11 +3895,12 @@ const loadAllData = async (showFeedback = false) => {
                       />
                       Contém spoiler
                     </label>
-                    <button
+                   <button
                       type="submit"
-                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition"
+                      disabled={isSubmitting}
+                      className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition disabled:opacity-60"
                     >
-                      <Plus className="w-4 h-4" /> Publicar
+                      <Plus className="w-4 h-4" /> {isSubmitting ? 'Publicando...' : 'Publicar'}
                     </button>
                   </div>
                 </form>
@@ -4013,11 +4108,12 @@ const loadAllData = async (showFeedback = false) => {
                                 />
                                 Contém spoiler
                               </label>
-                              <button
+                             <button
                                 type="submit"
-                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition"
+                                disabled={isSubmitting}
+                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
                               >
-                                <Plus className="w-3.5 h-3.5" /> Publicar resposta
+                                <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
                               </button>
                             </div>
                           </form>
@@ -4530,17 +4626,17 @@ const loadAllData = async (showFeedback = false) => {
                           Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
                           <strong>{formatDateKeyBR(weekEnd)}</strong>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const range = getCurrentSatFriRange();
-                            setWeekStart(range.start);
-                            setWeekEnd(range.end);
-                          }}
-                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
-                        >
-                          Voltar para a semana atual (sáb–sex)
-                        </button>
+                       <button
+  type="button"
+  onClick={() => {
+    const range = getCurrentSunSatRange();
+    setWeekStart(range.start);
+    setWeekEnd(range.end);
+  }}
+  className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+>
+  Voltar para a semana atual (dom–sáb)
+</button> 
                       </div>
                     </div>
                   )}
@@ -4770,7 +4866,7 @@ const loadAllData = async (showFeedback = false) => {
                         <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
                             {p.photoUrl ? (
-                              <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                              <img src={p.photoUrl} alt={p.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                             ) : (
                               p.name.charAt(0).toUpperCase()
                             )}
