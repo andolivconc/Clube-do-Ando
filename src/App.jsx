@@ -140,42 +140,7 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
-  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
-  useEffect(() => {
-    const hasOpenModal = Boolean(
-      activeMagazine ||
-        activeCatalogBook ||
-        activeAlbum ||
-        showPointsHistory ||
-        selectedCard ||
-        cardPasswordTarget ||
-        pendingParticipant ||
-        pendingDesencalhandoUser ||
-        confirmDesencalhandoChallenge ||
-        deleteTarget ||
-        showAddBook ||
-        showAddMember
-    );
-
-    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
-
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [
-    activeMagazine,
-    activeCatalogBook,
-    activeAlbum,
-    showPointsHistory,
-    selectedCard,
-    cardPasswordTarget,
-    pendingParticipant,
-    pendingDesencalhandoUser,
-    confirmDesencalhandoChallenge,
-    deleteTarget,
-    showAddBook,
-    showAddMember,
-  ]);
+ 
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -275,6 +240,43 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
+  useEffect(() => {
+    const hasOpenModal = Boolean(
+      activeMagazine ||
+        activeCatalogBook ||
+        activeAlbum ||
+        showPointsHistory ||
+        selectedCard ||
+        cardPasswordTarget ||
+        pendingParticipant ||
+        pendingDesencalhandoUser ||
+        confirmDesencalhandoChallenge ||
+        deleteTarget ||
+        showAddBook ||
+        showAddMember
+    );
+
+    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [
+    activeMagazine,
+    activeCatalogBook,
+    activeAlbum,
+    showPointsHistory,
+    selectedCard,
+    cardPasswordTarget,
+    pendingParticipant,
+    pendingDesencalhandoUser,
+    confirmDesencalhandoChallenge,
+    deleteTarget,
+    showAddBook,
+    showAddMember,
+  ]);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
