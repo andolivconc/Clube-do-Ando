@@ -5015,8 +5015,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
-                              {post.photoUrl ? (
-                                <SmartImage
+                              <SmartImage
                                 src={post.photoUrl}
                                 slug={post.handle || post.author}
                                 alt={post.author}
@@ -5907,15 +5906,18 @@ const handleSelectMemberForAdminEdit = (member) => {
                       {filteredParticipants.map((p) => (
                         <div key={p.id} className="bg-white/95 text-slate-900 rounded-2xl p-3 shadow-lg flex flex-col items-center text-center">
                           <div className="w-full aspect-square rounded-xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center mb-2.5">
-                            {p.photoUrl ? (
-                              <SmartImage
-                              src={p.photoUrl}
-                              slug={p.handle || p.name}
-                              alt={p.name}
-                              className="w-full h-full object-cover"
-                              fallback={p.name.charAt(0).toUpperCase()}
-                            />
-                          </div>
+  <SmartImage
+    src={p.photoUrl}
+    slug={p.handle || p.name}
+    alt={p.name}
+    className="w-full h-full object-cover"
+    fallback={
+      <span className="font-serif italic font-bold text-3xl">
+        {p.name?.charAt(0).toUpperCase()}
+      </span>
+    }
+  />
+</div>
                           <p className="font-bold text-xs text-[#07244b] line-clamp-1 w-full">{p.name}</p>
                           <p className="text-[11px] text-slate-500 truncate w-full mb-2.5">{p.handle}</p>
                           <button
