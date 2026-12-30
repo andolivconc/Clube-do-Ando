@@ -43,11 +43,72 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
+const resolvePhotoCandidates = (src, fallbackSlug = '') => {
+  const candidates = [];
+  const normalizedSlug =
+    typeof normalizarSlugFoto === 'function'
+      ? normalizarSlugFoto(fallbackSlug || src || '')
+      : fallbackSlug;
+
+  if (typeof getUrlsFotoGitHub === 'function') {
+    const fromGitHub = getUrlsFotoGitHub(src || normalizedSlug);
+    if (Array.isArray(fromGitHub)) {
+      candidates.push(...fromGitHub.filter(Boolean));
+    } else if (typeof fromGitHub === 'string' && fromGitHub) {
+      candidates.push(fromGitHub);
+    }
+  }
+  if (src) {
+    if (/^https?:\/\//i.test(src) || src.startsWith('data:')) {
+      candidates.push(src);
+    } else {
+      const clean = src.replace(/^\/+/, '');
+      const base = (import.meta?.env?.BASE_URL || '/').replace(/\/+$/, '');
+      candidates.push(`${base}/${clean}`, `/${clean}`);
+    }
+  }
+
+  return [...new Set(candidates)];
+};
+
+function SmartImage({ src, slug = '', alt, className = '', fallback = null }) {
+  const candidates = React.useMemo(
+    () => resolvePhotoCandidates(src, slug),
+    [src, slug]
+  );
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    setIdx(0);
+  }, [src, slug]);
+
+  if (!candidates.length || idx >= candidates.length) {
+    return fallback;
+  }
+
+  return (
+    <img
+      src={candidates[idx]}
+      alt={alt}
+      className={className}
+      loading="lazy"
+      onError={() => setIdx((prev) => prev + 1)}
+    />
+  );
+}
 
 const ADMIN_EMAIL = 'andolivconc@gmail.com';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
 const INDICATIONS_FORM_URL = 'https://forms.gle/PsQY2XNLGZgkV3fT8';
+
+const toMillis = (value) => {
+  if (!value) return Date.now();
+  if (typeof value === 'number') return value;
+  if (typeof value?.toMillis === 'function') return value.toMillis();
+  const parsed = new Date(value).getTime();
+  return Number.isNaN(parsed) ? Date.now() : parsed;
+};
 const MARATONA_ECOS_URL = 'https://maratona.social/lc/ecoando-na-floresta-7304c';
 const MARATONA_QUARTO622_URL = 'https://maratona.social/lc/enigmadoando';
 
@@ -1221,6 +1282,12 @@ export default function App() {
 
   const pendingScrollRef = useRef(null);
 
+  useEffect(() => {
+    return () => {
+      if (pendingScrollRef.current) clearTimeout(pendingScrollRef.current);
+    };
+  }, []);
+
   const scrollToSection = (sectionId) => {
     setActiveTab('inicio');
     if (pendingScrollRef.current) clearTimeout(pendingScrollRef.current);
@@ -1231,6 +1298,19 @@ export default function App() {
       }
     }, 80);
   };
+
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        setClubsMenuOpen(false);
+        setCommunityMenuOpen(false);
+        setProjectsMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
   
   useEffect(() => {
     if (activeTab === 'inicio') {
@@ -2118,7 +2198,16 @@ const allParticipants = [
     if (!deleteTarget) return;
 
     try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminPasswordInput);
+      const cred = await signInWithEmailAndPassword(
+        auth,
+        ADMIN_EMAIL,
+        adminPasswordInput
+      );
+      if (cred.user?.email !== ADMIN_EMAIL) {
+        await signOut(auth).catch(() => {});
+        setAdminPasswordError('Conta sem permissão de administrador.');
+        return;
+      }
 
       if (deleteTarget.type === 'post') {
         await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
