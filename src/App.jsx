@@ -41,6 +41,7 @@ import {
   LogOut,
   History,
   CheckCircle2,
+  Info,
 } from 'lucide-react';
 
 const resolvePhotoCandidates = (src, fallbackSlug = '') => {
@@ -117,6 +118,42 @@ const toMillis = (value) => {
 };
 const MARATONA_ECOS_URL = 'https://maratona.social/lc/ecoando-na-floresta-7304c';
 const MARATONA_QUARTO622_URL = 'https://maratona.social/lc/enigmadoando';
+const MARATONA_DESENCALHANDO_URL = 'https://maratona.social/m/desencalhandoaestante2027';
+
+const DESENCALHANDO_BADGES = [
+  {
+    id: 'meteoro',
+    emoji: '☄️',
+    title: 'Leitor Meteoro',
+    target: 12,
+    description: 'Você é Leitor Meteoro ao ler 1 livro por mês do projeto, somando 12 livros no ano.',
+    unlockedStyle: 'bg-gradient-to-br from-amber-100 to-orange-100 border-amber-400 text-amber-950 shadow-md',
+  },
+  {
+    id: 'foguete',
+    emoji: '🚀',
+    title: 'Leitor Foguete',
+    target: 24,
+    description: 'Você é Leitor Foguete ao concluir 24 desafios, lendo em média 2 livros por mês.',
+    unlockedStyle: 'bg-gradient-to-br from-sky-100 to-blue-100 border-sky-400 text-sky-950 shadow-md',
+  },
+  {
+    id: 'planeta',
+    emoji: '🪐',
+    title: 'Leitor Planeta',
+    target: 36,
+    description: 'Você é Leitor Planeta ao concluir 36 desafios, lendo em média 3 livros por mês no ano.',
+    unlockedStyle: 'bg-gradient-to-br from-purple-100 to-fuchsia-100 border-purple-400 text-purple-950 shadow-md',
+  },
+  {
+    id: 'astronauta',
+    emoji: '🧑‍🚀',
+    title: 'Leitor Astronauta',
+    target: 50,
+    description: 'Você é Leitor Astronauta porque conseguiu cumprir toda a rota dos 50 desafios do Desencalhando a Estante!',
+    unlockedStyle: 'bg-gradient-to-br from-emerald-100 to-teal-100 border-emerald-400 text-emerald-950 shadow-md',
+  },
+];
 
 const DESENCALHANDO_CATEGORIES = [
   {
@@ -979,6 +1016,8 @@ export default function App() {
   const [activeDesencalhandoUser, setActiveDesencalhandoUser] = useState(null);
   const [desencalhandoDocs, setDesencalhandoDocs] = useState([]);
   const [confirmDesencalhandoChallenge, setConfirmDesencalhandoChallenge] = useState(null);
+  const [desencalhandoVisibleCategories, setDesencalhandoVisibleCategories] = useState(2);
+  const [activeBadgeInfo, setActiveBadgeInfo] = useState(null);
 
   // Exclusão com senha de Administrador (comentários e respostas)
   const [deleteTarget, setDeleteTarget] = useState(null);
@@ -6237,9 +6276,70 @@ const handleSelectMemberForAdminEdit = (member) => {
               const currentWeekKey = getCurrentSunSatWeekKey();
               const completedThisWeekCount = completedList.filter((c) => c.weekKey === currentWeekKey).length;
               const alreadyCompletedThisWeek = completedThisWeekCount >= 2;
+              const visibleCategories = DESENCALHANDO_CATEGORIES.slice(0, desencalhandoVisibleCategories);
+              const hasMoreCategories = desencalhandoVisibleCategories < DESENCALHANDO_CATEGORIES.length;
 
               return (
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
+                  {/* 4 quadradinhos de conquista acima de tudo */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {DESENCALHANDO_BADGES.map((badge) => {
+                      const isUnlocked = completedList.length >= badge.target;
+                      const isInfoOpen = activeBadgeInfo === badge.id && !isUnlocked;
+
+                      return (
+                        <div
+                          key={badge.id}
+                          className={`relative rounded-2xl border-2 p-4 flex flex-col items-center justify-center text-center gap-1.5 transition ${
+                            isUnlocked
+                              ? badge.unlockedStyle
+                              : 'bg-slate-100 border-slate-200 text-slate-400'
+                          }`}
+                        >
+                          {!isUnlocked && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setActiveBadgeInfo((prev) => (prev === badge.id ? null : badge.id))
+                              }
+                              aria-label={`Como conquistar ${badge.title}`}
+                              title={`Como conquistar ${badge.title}`}
+                              className="absolute top-2 left-2 w-6 h-6 rounded-full bg-white/90 hover:bg-white border border-slate-300 text-[#07244b] flex items-center justify-center shadow-sm transition"
+                            >
+                              <Info className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
+                          <span
+                            className={`text-3xl sm:text-4xl transition ${
+                              isUnlocked ? '' : 'grayscale opacity-50'
+                            }`}
+                          >
+                            {badge.emoji}
+                          </span>
+                          <p className={`text-xs font-bold ${isUnlocked ? 'text-[#07244b]' : 'text-slate-500'}`}>
+                            {badge.title}
+                          </p>
+                          <span
+                            className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                              isUnlocked
+                                ? 'bg-white/80 text-[#07244b]'
+                                : 'bg-slate-200 text-slate-500'
+                            }`}
+                          >
+                            {isUnlocked ? 'Desbloqueado ✓' : `${badge.target} desafios`}
+                          </span>
+
+                          {isInfoOpen && (
+                            <div className="mt-1.5 bg-white border border-slate-200 rounded-xl p-2.5 text-[11px] text-slate-700 leading-snug shadow-sm">
+                              {badge.description}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
                     <div className="lg:col-span-7 space-y-4">
                       <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
@@ -6251,6 +6351,21 @@ const handleSelectMemberForAdminEdit = (member) => {
                       <p className="text-sm text-slate-600 leading-relaxed">
                         Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>2 desafios por semana</strong> (de <strong>domingo a sábado</strong>).
                       </p>
+
+                      {/* Botão para o Maratona.app */}
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2">
+                        <a
+                          href={MARATONA_DESENCALHANDO_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-5 py-2.5 rounded-full transition shadow-sm"
+                        >
+                          <Sparkles className="w-4 h-4" /> Acessar Desencalhando no Maratona.app
+                        </a>
+                        <p className="text-xs text-emerald-900 leading-relaxed">
+                          O <strong>Maratona</strong> é o site oficial que hospeda o Desencalhando a Estante. Acesse o link acima e monte a sua TBR por lá!
+                        </p>
+                      </div>
 
                       {/* Busca + senha */}
                       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
@@ -6344,7 +6459,10 @@ const handleSelectMemberForAdminEdit = (member) => {
                               </div>
                               <button
                                 type="button"
-                                onClick={() => setActiveDesencalhandoUser(null)}
+                                onClick={() => {
+                                  setActiveDesencalhandoUser(null);
+                                  setActiveBadgeInfo(null);
+                                }}
                                 className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
                                 title="Trocar participante"
                               >
@@ -6373,9 +6491,9 @@ const handleSelectMemberForAdminEdit = (member) => {
                     </div>
                   </div>
 
-                  {/* 5 Blocos com os 50 desafios */}
+                  {/* Blocos com os desafios (inicia mostrando 2 blocos = 20 desafios) */}
                   <div className="space-y-8">
-                    {DESENCALHANDO_CATEGORIES.map((category) => (
+                    {visibleCategories.map((category) => (
                       <div key={category.id} className="space-y-3">
                         <h3 className="font-serif italic font-bold text-xl text-[#07244b] border-b border-slate-200 pb-2">
                           {category.title}
@@ -6421,6 +6539,25 @@ const handleSelectMemberForAdminEdit = (member) => {
                       </div>
                     ))}
                   </div>
+
+                  {hasMoreCategories && (
+                    <div className="pt-2 flex flex-col items-center gap-2">
+                      <p className="text-xs font-semibold text-slate-500">
+                        Mostrando {visibleCategories.length} de {DESENCALHANDO_CATEGORIES.length} blocos ({visibleCategories.length * 10} de 50 desafios)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDesencalhandoVisibleCategories((prev) =>
+                            Math.min(prev + 2, DESENCALHANDO_CATEGORIES.length)
+                          )
+                        }
+                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-bold text-xs px-6 py-2.5 rounded-full transition shadow-sm"
+                      >
+                        Ver mais desafios
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })()}
