@@ -312,7 +312,8 @@ const getVisibleMonths2027 = () => {
   if (year > 2027) {
     return MONTHS_2027.slice(9, 12);
   }
-  return MONTHS_2027.slice(month - 2, month + 1);
+  const start = Math.max(0, Math.min(month - 2, 9));
+  return MONTHS_2027.slice(start, start + 3);
 };
 
 const SCHEDULE_JAN_2027 = {
@@ -1283,11 +1284,18 @@ export default function App() {
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
-  // Participantes extras cadastrados via site (Admin)
+ // Participantes extras cadastrados via site (Admin)
   const [extraParticipants, setExtraParticipants] = useState([]);
   const [showAddMember, setShowAddMember] = useState(false);
+  const [adminGateOpen, setAdminGateOpen] = useState(false);
+  const [adminGatePassword, setAdminGatePassword] = useState('');
+  const [adminGateError, setAdminGateError] = useState('');
+  const [showGatePassword, setShowGatePassword] = useState(false);
   const [memberAdminPass, setMemberAdminPass] = useState('');
+  const [showMemberPassword, setShowMemberPassword] = useState(false);
   const [memberAdminError, setMemberAdminError] = useState('');
+  const [editingMemberId, setEditingMemberId] = useState(null);
+  const [confirmDeleteMember, setConfirmDeleteMember] = useState(null);
   const [newMember, setNewMember] = useState({
     name: '',
     handle: '',
@@ -1295,11 +1303,14 @@ export default function App() {
     platform: 'instagram',
     photoUrl: '',
     mainClub: 'Clube do Ando',
+    clubs: [],
     joinDate: '',
     favBook: '',
     favCharacter: '',
     favGenre: '',
     favAuthor: '',
+    stickers: [],
+    stamps: [],
   });
 
   // Ranking e comentários
@@ -1648,8 +1659,10 @@ export default function App() {
       });
     });
 
-    history.sort((a, b) => (a.sortKey < b.sortKey ? 1 : -1));
-
+    history.sort((a, b) => {
+      if (a.sortKey !== b.sortKey) return a.sortKey < b.sortKey ? 1 : -1;
+      return String(b.id).localeCompare(String(a.id));
+    });
     const total = history.reduce((sum, item) => sum + item.points, 0);
     const mensal = history
       .filter((item) => item.isThisMonth)
@@ -2101,13 +2114,64 @@ export default function App() {
         }
       }
 
-      await signOut(auth);
-      setDeleteTarget(null);
+     setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
     } catch {
       setAdminPasswordError('Senha de administrador incorreta.');
+    } finally {
+      await signOut(auth).catch(() => {});
     }
+  };
+
+  const openAdminParticipantGate = () => {
+    setAdminGatePassword('');
+    setAdminGateError('');
+    setShowGatePassword(false);
+    setAdminGateOpen(true);
+    setShowAddMember(false);
+  };
+
+  const handleVerifyAdminGate = async (e) => {
+    e.preventDefault();
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, adminGatePassword);
+      setMemberAdminPass(adminGatePassword);
+      setEditingMemberId(null);
+      setNewMember({
+        name: '',
+        handle: '',
+        password: '',
+        platform: 'instagram',
+        photoUrl: '',
+        mainClub: 'Clube do Ando',
+        clubs: [],
+        joinDate: '',
+        favBook: '',
+        favCharacter: '',
+        favGenre: '',
+        favAuthor: '',
+        stickers: [],
+        stamps: [],
+      });
+      setMemberAdminError('');
+      setShowMemberPassword(false);
+      setAdminGateOpen(false);
+      setShowAddMember(true);
+    } catch {
+      setAdminGateError('Senha de administrador incorreta.');
+    }
+  };
+
+  const toggleMemberArrayField = (field, value) => {
+    setNewMember((prev) => {
+      const current = Array.isArray(prev[field]) ? prev[field] : [];
+      const exists = current.includes(value);
+      return {
+        ...prev,
+        [field]: exists ? current.filter((item) => item !== value) : [...current, value],
+      };
+    });
   };
 
   const handleAddMember = async (e) => {
@@ -2121,49 +2185,67 @@ export default function App() {
       ? newMember.handle.trim()
       : `@${newMember.handle.trim()}`;
 
+    const otherClubs = (newMember.clubs || []).filter((c) => c !== newMember.mainClub);
+
+    const payload = {
+      name: newMember.name.trim(),
+      handle: cleanHandle,
+      password: newMember.password.trim(),
+      platform: newMember.platform,
+      photoUrl: newMember.photoUrl.trim(),
+      mainClub: newMember.mainClub,
+      clubs: otherClubs,
+      joinDate: newMember.joinDate.trim() || 'jan/2027',
+      favBook: newMember.favBook.trim() || 'A preencher',
+      favCharacter: newMember.favCharacter.trim() || 'A preencher',
+      favGenre: newMember.favGenre.trim() || 'A preencher',
+      favAuthor: newMember.favAuthor.trim() || 'A preencher',
+      stickers: Array.isArray(newMember.stickers) ? newMember.stickers : [],
+      stamps: Array.isArray(newMember.stamps) ? newMember.stamps : [],
+    };
+
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      await addDoc(collection(db, 'participants'), {
-        name: newMember.name.trim(),
-        handle: cleanHandle,
-        password: newMember.password.trim(),
-        platform: newMember.platform,
-        photoUrl: newMember.photoUrl.trim(),
-        mainClub: newMember.mainClub,
-        clubs: [],
-        joinDate: newMember.joinDate.trim() || 'jan/2027',
-        favBook: newMember.favBook.trim() || 'A preencher',
-        favCharacter: newMember.favCharacter.trim() || 'A preencher',
-        favGenre: newMember.favGenre.trim() || 'A preencher',
-        favAuthor: newMember.favAuthor.trim() || 'A preencher',
-        stickers: [],
-        stamps: [],
-      });
+      if (editingMemberId) {
+        await updateDoc(doc(db, 'participants', editingMemberId), payload);
+        triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
+      } else {
+        await addDoc(collection(db, 'participants'), payload);
+        triggerBotAlert(`${payload.name} cadastrado(a) com sucesso!`);
+      }
 
       await signOut(auth);
       setShowAddMember(false);
+      setEditingMemberId(null);
       setMemberAdminPass('');
       setMemberAdminError('');
-      setNewMember({
-        name: '',
-        handle: '',
-        password: '',
-        platform: 'instagram',
-        photoUrl: '',
-        mainClub: 'Clube do Ando',
-        joinDate: '',
-        favBook: '',
-        favCharacter: '',
-        favGenre: '',
-        favAuthor: '',
-      });
-      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     } catch {
-      setMemberAdminError('Senha de administrador incorreta ou erro ao salvar.');
+      setMemberAdminError('Sessão expirada ou senha de administrador incorreta ao salvar.');
     }
   };
 
+  const handleDeleteExtraParticipant = async (participant) => {
+    const isExtra = extraParticipants.some((ep) => ep.id === participant.id);
+    if (!isExtra) {
+      setMemberAdminError('Este participante é fixo no código e não pode ser excluído por aqui.');
+      setConfirmDeleteMember(null);
+      return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+      await deleteDoc(doc(db, 'participants', participant.id));
+      await signOut(auth);
+      setConfirmDeleteMember(null);
+      setShowAddMember(false);
+      setEditingMemberId(null);
+      triggerBotAlert(`${participant.name} foi excluído(a) com sucesso.`);
+    } catch {
+      setMemberAdminError('Erro ao excluir participante. Verifique a senha do administrador.');
+    }
+  };
+  
   const scrollToStreakCalendar = () => {
     setActiveTab('rota');
     setProjectsMenuOpen(false);
@@ -3237,24 +3319,162 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Cadastrar Participante (Admin) */}
-      {showAddMember && (
+      {/* Etapa 1: Somente senha do Administrador */}
+      {adminGateOpen && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
           <form
-            onSubmit={handleAddMember}
-            className="bg-white text-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-3"
+            onSubmit={handleVerifyAdminGate}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
           >
             <button
               type="button"
-              onClick={() => setShowAddMember(false)}
+              onClick={() => {
+                setAdminGateOpen(false);
+                setAdminGatePassword('');
+                setAdminGateError('');
+              }}
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
-              Cadastrar participante
-            </h3>
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-[#07244b] text-[#5ce1e6] flex items-center justify-center">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-lg font-bold font-serif italic text-[#07244b]">
+                  Acesso do Administrador
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Digite a senha para liberar o cadastro e edição.
+                </p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1">
+                Senha do Administrador *
+              </label>
+              <div className="relative">
+                <input
+                  type={showGatePassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={adminGatePassword}
+                  onChange={(e) => {
+                    setAdminGatePassword(e.target.value);
+                    setAdminGateError('');
+                  }}
+                  placeholder="Digite a senha"
+                  className="w-full border border-slate-200 rounded-xl pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGatePassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#07244b]"
+                  aria-label="Mostrar ou ocultar senha"
+                >
+                  {showGatePassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+              {adminGateError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{adminGateError}</p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Continuar
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Etapa 2: Painel Completo do Administrador */}
+      {showAddMember && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleAddMember}
+            className="bg-white text-slate-900 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut(auth).catch(() => {});
+                setShowAddMember(false);
+                setEditingMemberId(null);
+                setMemberAdminPass('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
+              <h3 className="text-xl font-bold font-serif italic text-[#07244b]">
+                {editingMemberId ? 'Editar participante (Admin)' : 'Cadastrar participante (Admin)'}
+              </h3>
+
+              {extraParticipants.length > 0 && (
+                <select
+                  value={editingMemberId || ''}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (!id) {
+                      setEditingMemberId(null);
+                      setNewMember({
+                        name: '',
+                        handle: '',
+                        password: '',
+                        platform: 'instagram',
+                        photoUrl: '',
+                        mainClub: 'Clube do Ando',
+                        clubs: [],
+                        joinDate: '',
+                        favBook: '',
+                        favCharacter: '',
+                        favGenre: '',
+                        favAuthor: '',
+                        stickers: [],
+                        stamps: [],
+                      });
+                      return;
+                    }
+                    const found = extraParticipants.find((ep) => ep.id === id);
+                    if (found) {
+                      setEditingMemberId(found.id);
+                      setNewMember({
+                        name: found.name || '',
+                        handle: found.handle || '',
+                        password: found.password || '',
+                        platform: found.platform || 'instagram',
+                        photoUrl: found.photoUrl || '',
+                        mainClub: found.mainClub || 'Clube do Ando',
+                        clubs: Array.isArray(found.clubs) ? found.clubs : [],
+                        joinDate: found.joinDate || '',
+                        favBook: found.favBook || '',
+                        favCharacter: found.favCharacter || '',
+                        favGenre: found.favGenre || '',
+                        favAuthor: found.favAuthor || '',
+                        stickers: Array.isArray(found.stickers) ? found.stickers : [],
+                        stamps: Array.isArray(found.stamps) ? found.stamps : [],
+                      });
+                    }
+                  }}
+                  className="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50 font-semibold text-[#07244b]"
+                >
+                  <option value="">+ Novo participante</option>
+                  {extraParticipants.map((ep) => (
+                    <option key={ep.id} value={ep.id}>
+                      Editar/Excluir: {ep.name} ({ep.handle})
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
@@ -3277,14 +3497,25 @@ export default function App() {
                 />
               </div>
               <div>
-                <label className="font-bold text-slate-600">Senha da Rota *</label>
-                <input
-                  required
-                  placeholder="Ex: 1234"
-                  value={newMember.password}
-                  onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
-                  className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
-                />
+                <label className="font-bold text-slate-600">Senha do participante *</label>
+                <div className="relative mt-1">
+                  <input
+                    type={showMemberPassword ? 'text' : 'password'}
+                    required
+                    placeholder="Ex: 1234"
+                    value={newMember.password}
+                    onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
+                    className="w-full border border-slate-200 rounded-xl pl-3 pr-9 py-2"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowMemberPassword((prev) => !prev)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#07244b]"
+                    aria-label="Mostrar ou ocultar senha do participante"
+                  >
+                    {showMemberPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
               <div>
                 <label className="font-bold text-slate-600">Clube Principal</label>
@@ -3299,6 +3530,27 @@ export default function App() {
                   <option value="Clube Intergaláctico">Clube Intergaláctico</option>
                 </select>
               </div>
+
+              <div className="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                <label className="font-bold text-[#07244b] block">Outros clubes autorizados</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {CLUB_FILTERS.filter((c) => c.id !== newMember.mainClub).map((c) => {
+                    const checked = (newMember.clubs || []).includes(c.id);
+                    return (
+                      <label key={c.id} className="flex items-center gap-2 text-xs cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleMemberArrayField('clubs', c.id)}
+                          className="rounded text-[#07244b]"
+                        />
+                        <span>{c.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div>
                 <label className="font-bold text-slate-600">Rede social</label>
                 <select
@@ -3360,34 +3612,124 @@ export default function App() {
                   className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
                 />
               </div>
+
+              {/* Figurinhas autorizadas */}
+              <div className="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#07244b]">Figurinhas autorizadas na carteirinha</label>
+                  <button
+                    type="button"
+                    onClick={() => setNewMember((prev) => ({ ...prev, stickers: [] }))}
+                    className="text-[11px] text-slate-500 hover:text-rose-600 font-semibold"
+                  >
+                    Limpar
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+                  {STICKERS_CATALOG.map((st) => {
+                    const active = (newMember.stickers || []).includes(st.id);
+                    return (
+                      <button
+                        key={st.id}
+                        type="button"
+                        onClick={() => toggleMemberArrayField('stickers', st.id)}
+                        className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
+                          active
+                            ? 'bg-[#07244b] text-[#5ce1e6] border-[#07244b]'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        Fig. {st.id}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Selos autorizados */}
+              <div className="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="font-bold text-[#07244b]">Selos autorizados na carteirinha</label>
+                  <button
+                    type="button"
+                    onClick={() => setNewMember((prev) => ({ ...prev, stamps: [] }))}
+                    className="text-[11px] text-slate-500 hover:text-rose-600 font-semibold"
+                  >
+                    Limpar
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
+                  {STAMPS_CATALOG.map((sp) => {
+                    const active = (newMember.stamps || []).includes(sp.id);
+                    return (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        onClick={() => toggleMemberArrayField('stamps', sp.id)}
+                        className={`px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition ${
+                          active
+                            ? 'bg-[#07244b] text-[#5ce1e6] border-[#07244b]'
+                            : 'bg-white text-slate-700 border-slate-200'
+                        }`}
+                      >
+                        {sp.month}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
-            <div className="pt-2 border-t border-slate-100">
-              <label className="block text-xs font-bold text-rose-700 mb-1">
-                Senha do Administrador *
-              </label>
-              <input
-                type="password"
-                required
-                value={memberAdminPass}
-                onChange={(e) => {
-                  setMemberAdminPass(e.target.value);
-                  setMemberAdminError('');
-                }}
-                placeholder="Digite a senha de administrador"
-                className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm"
-              />
-              {memberAdminError && (
-                <p className="text-xs text-rose-600 font-semibold mt-1">{memberAdminError}</p>
+            {memberAdminError && (
+              <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="submit"
+                className="flex-1 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+              >
+                {editingMemberId ? 'Salvar alterações' : 'Salvar participante'}
+              </button>
+
+              {editingMemberId && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setConfirmDeleteMember(
+                      extraParticipants.find((ep) => ep.id === editingMemberId) || null
+                    )
+                  }
+                  className="inline-flex items-center justify-center gap-1.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold px-5 py-2.5 rounded-full transition"
+                >
+                  <Trash2 className="w-4 h-4" /> Excluir participante
+                </button>
               )}
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
-            >
-              Salvar participante
-            </button>
+            {confirmDeleteMember && (
+              <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 space-y-2">
+                <p className="text-xs font-bold text-rose-900">
+                  Confirmar exclusão de {confirmDeleteMember.name} ({confirmDeleteMember.handle})?
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteExtraParticipant(confirmDeleteMember)}
+                    className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-1.5 rounded-full"
+                  >
+                    Sim, excluir
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDeleteMember(null)}
+                    className="bg-white border border-slate-200 text-slate-700 text-xs font-semibold px-4 py-1.5 rounded-full"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
           </form>
         </div>
       )}
@@ -4352,11 +4694,13 @@ export default function App() {
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-[#07244b]">Publicar como membro cadastrado</p>
                     {!selectedCommentMember ? (
-                      <div className="relative">
+<div className="relative">
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={commentMemberSearch}
+                          onFocus={() => setCommentMemberDropdownOpen(true)}
+                          onBlur={() => setTimeout(() => setCommentMemberDropdownOpen(false), 150)}
                           onChange={(e) => {
                             setCommentMemberSearch(e.target.value);
                             setCommentMemberDropdownOpen(true);
@@ -4370,6 +4714,7 @@ export default function App() {
                               <button
                                 key={p.id}
                                 type="button"
+                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                   setSelectedCommentMember(p);
                                   setCommentMemberDropdownOpen(false);
@@ -4952,6 +5297,8 @@ export default function App() {
                                 <input
                                   type="text"
                                   value={replyMemberSearch}
+                                  onFocus={() => setReplyMemberDropdownOpen(true)}
+                                  onBlur={() => setTimeout(() => setReplyMemberDropdownOpen(false), 150)}
                                   onChange={(e) => {
                                     setReplyMemberSearch(e.target.value);
                                     setReplyMemberDropdownOpen(true);
@@ -4965,6 +5312,7 @@ export default function App() {
                                       <button
                                         key={p.id}
                                         type="button"
+                                        onMouseDown={(e) => e.preventDefault()}
                                         onClick={() => {
                                           setSelectedReplyMember(p);
                                           setReplyMemberDropdownOpen(false);
@@ -5672,13 +6020,9 @@ export default function App() {
                       )}
                     </div>
 
-                    <button
+                     <button
                       type="button"
-                      onClick={() => {
-                        setShowAddMember(true);
-                        setMemberAdminError('');
-                        setMemberAdminPass('');
-                      }}
+                      onClick={openAdminParticipantGate}
                       className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-bold px-4 py-2 rounded-full transition shadow-sm"
                     >
                       <Lock className="w-3.5 h-3.5" /> + Cadastrar participante (Admin)
