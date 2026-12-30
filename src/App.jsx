@@ -1,3 +1,4 @@
+```jsx
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { db, auth } from './firebase';
 import {
@@ -99,65 +100,84 @@ const getMemberAuthEmail = (handle) => {
   return `${clean}@clubedoando.app`;
 };
 
-const resolvePublicPhotoUrl = (rawValue) => {
-  const value = String(rawValue || '').trim();
-  if (!value) return '';
+const parseOtherClubs = (rawValue, mainClub) => {
+  const items = Array.isArray(rawValue)
+    ? rawValue
+    : String(rawValue || '').split(',');
 
-  if (/^https?:\/\//i.test(value)) {
-    return value;
-  }
+  const seen = new Set();
+  const normalizedMain = String(mainClub || '').trim().toLowerCase();
 
-  const normalizedSlashes = value.replace(/^\/+/, '');
-  const hasExtension = /\.(png|jpe?g|webp|gif)$/i.test(normalizedSlashes);
-
-  if (hasExtension) {
-    return `/${normalizedSlashes}`;
-  }
-
-  const slug = normalizedSlashes
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-  return slug ? `/${slug}.jpg` : '';
-};
-
-const EMPTY_MEMBER_FORM = {
-  name: '',
-  handle: '',
-  password: '',
-  platform: 'instagram',
-  photoUrl: '',
-  mainClub: 'Clube do Ando',
-  clubs: [],
-  joinDate: '',
-  favBook: '',
-  favCharacter: '',
-  favGenre: '',
-  favAuthor: '',
-  stickers: [],
-  stamps: [],
+  return items
+    .map((item) => String(item || '').trim())
+    .filter((item) => {
+      if (!item) return false;
+      const key = item.toLowerCase();
+      if (key === normalizedMain || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 };
 
 export default function App() {
-  const VALID_TABS = [
-    'inicio',
-    'comunidade',
-    'participantes',
-    'resenhas',
-    'conquistas',
-    'cronograma',
-    'rota',
-    'desencalhando',
-    'sabadando',
-  ];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
     return VALID_TABS.includes(hash) ? hash : 'inicio';
   });
+
+  const scrollToSection = (sectionId) => {
+    setActiveTab('inicio');
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+  };
+
+  const scrollToStreakCalendar = () => {
+    setProjectsMenuOpen(false);
+    setClubsMenuOpen(false);
+    scrollToSection('rota-da-ofensiva');
+  };
+
+  useEffect(() => {
+    if (activeTab === 'inicio') {
+      window.history.replaceState(null, '', window.location.pathname);
+    } else {
+      window.location.hash = activeTab;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
+  // Fechar modais com a tecla ESC
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      setActiveMagazine(null);
+      setActiveCatalogBook(null);
+      setActiveAlbum(null);
+      setShowPointsHistory(false);
+      setSelectedCard(null);
+      setCardPasswordTarget(null);
+      setPendingParticipant(null);
+      setPendingDesencalhandoUser(null);
+      setConfirmDesencalhandoChallenge(null);
+      setDeleteTarget(null);
+      setShowAddBook(false);
+      setShowAddMember(false);
+      setAdminUnlocked(false);
+      setEditingMemberId(null);
+      setClubsMenuOpen(false);
+      setCommunityMenuOpen(false);
+      setProjectsMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -201,22 +221,36 @@ export default function App() {
   const [desencalhandoDocs, setDesencalhandoDocs] = useState([]);
   const [confirmDesencalhandoChallenge, setConfirmDesencalhandoChallenge] = useState(null);
 
-  // Exclusão com senha de Administrador
+  // Exclusão com senha de Administrador (comentários e respostas)
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
-  // Painel Admin de Participantes
+  // Painel Admin de Participantes (Cadastrar + Editar + Selos/Figurinhas)
   const [extraParticipants, setExtraParticipants] = useState([]);
   const [showAddMember, setShowAddMember] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
-  const [adminPanelTab, setAdminPanelTab] = useState('cadastrar');
+  const [adminPanelTab, setAdminPanelTab] = useState('cadastrar'); // 'cadastrar' | 'editar'
   const [editMemberSearch, setEditMemberSearch] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
   const [memberAdminPass, setMemberAdminPass] = useState('');
   const [memberAdminError, setMemberAdminError] = useState('');
-  const [showNewMemberPass, setShowNewMemberPass] = useState(false);
-  const [newMember, setNewMember] = useState(EMPTY_MEMBER_FORM);
+  const [newMember, setNewMember] = useState({
+    name: '',
+    handle: '',
+    password: '',
+    platform: 'instagram',
+    photoUrl: '',
+    mainClub: 'Clube do Ando',
+    clubs: [],
+    joinDate: '',
+    favBook: '',
+    favCharacter: '',
+    favGenre: '',
+    favAuthor: '',
+    stickers: [],
+    stamps: [],
+  });
 
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
@@ -253,61 +287,6 @@ export default function App() {
 
   const slide = FEATURED_SLIDES[currentSlide];
 
-  const scrollToSection = (sectionId) => {
-    setActiveTab('inicio');
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 80);
-  };
-
-  const scrollToStreakCalendar = () => {
-    setProjectsMenuOpen(false);
-    setClubsMenuOpen(false);
-    scrollToSection('rota-da-ofensiva');
-  };
-
-  useEffect(() => {
-    if (activeTab === 'inicio') {
-      window.history.replaceState(null, '', window.location.pathname);
-      setIsBookReview(false);
-      setSelectedReviewBook('');
-      setReviewBookSearch('');
-    } else {
-      window.location.hash = activeTab;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab]);
-
-  // Fechar modais com ESC
-  useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key !== 'Escape') return;
-      setActiveMagazine(null);
-      setActiveCatalogBook(null);
-      setActiveAlbum(null);
-      setShowPointsHistory(false);
-      setSelectedCard(null);
-      setCardPasswordTarget(null);
-      setPendingParticipant(null);
-      setPendingDesencalhandoUser(null);
-      setConfirmDesencalhandoChallenge(null);
-      setDeleteTarget(null);
-      setShowAddBook(false);
-      setShowAddMember(false);
-      setAdminUnlocked(false);
-      setEditingMemberId(null);
-      setClubsMenuOpen(false);
-      setCommunityMenuOpen(false);
-      setProjectsMenuOpen(false);
-      setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, []);
-
   const handlePrevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1));
   };
@@ -316,6 +295,7 @@ export default function App() {
     setCurrentSlide((prev) => (prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1));
   };
 
+  // Troca automática do carrossel a cada 5 segundos
   useEffect(() => {
     if (activeTab !== 'inicio') return;
     const timer = setInterval(() => {
@@ -340,6 +320,7 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Estante de livros lidos
   const [readBooks, setReadBooks] = useState(() => {
     try {
       const saved = localStorage.getItem('clubedoando_read_books');
@@ -355,23 +336,25 @@ export default function App() {
   const [newBookCover, setNewBookCover] = useState('');
   const eventsShelfRef = useRef(null);
 
+  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
   useEffect(() => {
     const hasOpenModal = Boolean(
       activeMagazine ||
-        activeCatalogBook ||
-        activeAlbum ||
-        showPointsHistory ||
-        selectedCard ||
-        cardPasswordTarget ||
-        pendingParticipant ||
-        pendingDesencalhandoUser ||
-        confirmDesencalhandoChallenge ||
-        deleteTarget ||
-        showAddBook ||
-        showAddMember
+      activeCatalogBook ||
+      activeAlbum ||
+      showPointsHistory ||
+      selectedCard ||
+      cardPasswordTarget ||
+      pendingParticipant ||
+      pendingDesencalhandoUser ||
+      confirmDesencalhandoChallenge ||
+      deleteTarget ||
+      showAddBook ||
+      showAddMember
     );
 
     document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+
     return () => {
       document.body.style.overflow = '';
     };
@@ -451,6 +434,7 @@ export default function App() {
     };
   };
 
+  // Agrupa automaticamente todas as resenhas publicadas por livro
   const reviewsByBook = useMemo(() => {
     const map = new Map();
     posts
@@ -486,11 +470,6 @@ export default function App() {
     setTimeout(() => {
       setHighlightedPostId(null);
     }, 3500);
-  };
-
-  const triggerBotAlert = (message) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
   };
 
   const loadAllData = async (showFeedback = false) => {
@@ -636,6 +615,11 @@ export default function App() {
       .filter((m) => m[rankingMode] > 0)
       .sort((a, b) => b[rankingMode] - a[rankingMode]);
   }, [allParticipants, streaksDocs, desencalhandoDocs, posts, rankingMode, weekStart, weekEnd]);
+
+  const triggerBotAlert = (message) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
 
   const isPastJan2027 = (day) => {
     const today = new Date();
@@ -961,9 +945,7 @@ export default function App() {
     }
     if (!newPostText.trim()) return;
 
-    const shouldTreatAsReview = activeTab === 'comunidade' && isBookReview;
-
-    if (shouldTreatAsReview) {
+    if (isBookReview) {
       if (getMemberReviewsThisWeekCount(selectedCommentMember) >= 2) {
         triggerBotAlert('Você já publicou 2 resenhas nesta semana (domingo a sábado). Volte no próximo domingo!');
         return;
@@ -993,9 +975,9 @@ export default function App() {
         weekKey: currentWeekKey,
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
-        isReview: shouldTreatAsReview,
-        reviewBook: shouldTreatAsReview ? selectedReviewBook : '',
-        reviewClub: shouldTreatAsReview ? reviewBookObj?.club || '' : '',
+        isReview: isBookReview,
+        reviewBook: isBookReview ? selectedReviewBook : '',
+        reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
         replies: [],
       };
       const docRef = await addDoc(collection(db, 'comments'), newPostData);
@@ -1008,7 +990,7 @@ export default function App() {
       setSelectedReviewBook('');
       setReviewBookSearch('');
       triggerBotAlert(
-        shouldTreatAsReview
+        isBookReview
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
           : 'Seu comentário foi publicado no Mural de Conversas!'
       );
@@ -1142,9 +1124,9 @@ export default function App() {
   const handleOpenEditMember = (participant) => {
     setEditingMemberId(participant.id);
     setNewMember({
-      ...EMPTY_MEMBER_FORM,
       name: participant.name || '',
       handle: participant.handle || '',
+      password: '',
       platform: participant.platform || 'instagram',
       photoUrl: participant.photoUrl || '',
       mainClub: participant.mainClub || 'Clube do Ando',
@@ -1180,9 +1162,8 @@ export default function App() {
         name: newMember.name.trim(),
         handle: cleanHandle,
         platform: newMember.platform,
-        photoUrl: resolvePublicPhotoUrl(newMember.photoUrl),
+        photoUrl: newMember.photoUrl.trim(),
         mainClub: newMember.mainClub,
-        clubs: Array.isArray(newMember.clubs) ? newMember.clubs : [],
         joinDate: newMember.joinDate.trim() || 'jan/2027',
         favBook: newMember.favBook.trim() || 'A preencher',
         favCharacter: newMember.favCharacter.trim() || 'A preencher',
@@ -1220,46 +1201,6 @@ export default function App() {
     }
   };
 
-  const handleDeleteMember = async () => {
-    if (!editingMemberId) return;
-    if (!memberAdminPass.trim()) {
-      setMemberAdminError('Confirme a senha do administrador abaixo para excluir o cadastro.');
-      return;
-    }
-
-    const memberName = newMember.name || 'este participante';
-    if (
-      !window.confirm(
-        `Tem certeza que deseja excluir o cadastro de "${memberName}"? Esta ação remove o participante do site.`
-      )
-    ) {
-      return;
-    }
-
-    setIsSubmitting(true);
-    try {
-      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
-      await deleteDoc(doc(db, 'participants', editingMemberId));
-      await signOut(auth);
-
-      setExtraParticipants((prev) => prev.filter((p) => p.id !== editingMemberId));
-      setEditingMemberId(null);
-      setNewMember(EMPTY_MEMBER_FORM);
-      setMemberAdminPass('');
-      setMemberAdminError('');
-      triggerBotAlert(`Cadastro de ${memberName} excluído com sucesso!`);
-    } catch (err) {
-      await signOut(auth).catch(() => {});
-      setMemberAdminError(
-        err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
-          ? 'Senha de administrador incorreta.'
-          : 'Erro ao excluir participante. Tente novamente.'
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
@@ -1279,7 +1220,6 @@ export default function App() {
       try {
         await createUserWithEmailAndPassword(auth, memberEmail, newMember.password.trim());
       } catch (authErr) {
-        await signOut(auth).catch(() => {});
         if (authErr?.code === 'auth/email-already-in-use') {
           setMemberAdminError('Já existe um usuário Auth cadastrado com esse @.');
           return;
@@ -1290,16 +1230,15 @@ export default function App() {
         }
         throw authErr;
       }
-
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
       const memberData = {
         name: newMember.name.trim(),
         handle: cleanHandle,
         platform: newMember.platform,
-        photoUrl: resolvePublicPhotoUrl(newMember.photoUrl),
+        photoUrl: newMember.photoUrl.trim(),
         mainClub: newMember.mainClub,
-        clubs: Array.isArray(newMember.clubs) ? newMember.clubs : [],
+        clubs: [],
         joinDate: newMember.joinDate.trim() || 'jan/2027',
         favBook: newMember.favBook.trim() || 'A preencher',
         favCharacter: newMember.favCharacter.trim() || 'A preencher',
@@ -1316,11 +1255,24 @@ export default function App() {
       setEditingMemberId(null);
       setMemberAdminPass('');
       setMemberAdminError('');
-      setShowNewMemberPass(false);
-      setNewMember(EMPTY_MEMBER_FORM);
+      setNewMember({
+        name: '',
+        handle: '',
+        password: '',
+        platform: 'instagram',
+        photoUrl: '',
+        mainClub: 'Clube do Ando',
+        clubs: [],
+        joinDate: '',
+        favBook: '',
+        favCharacter: '',
+        favGenre: '',
+        favAuthor: '',
+        stickers: [],
+        stamps: [],
+      });
       triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     } catch (err) {
-      await signOut(auth).catch(() => {});
       setMemberAdminError(
         err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
           ? 'Senha de administrador incorreta.'
@@ -1331,8 +1283,7 @@ export default function App() {
     }
   };
 
-  const resolvedPreviewPhoto = resolvePublicPhotoUrl(newMember.photoUrl);
-
+  // Bloco reutilizável da barra de busca da Rota da Ofensiva
   const renderStreakSearchBox = () => (
     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
       {!activeStreakUser ? (
@@ -1438,6 +1389,7 @@ export default function App() {
     </div>
   );
 
+  // Bloco reutilizável do card "Como funciona a Rota da Ofensiva"
   const renderStreakRulesCard = () => (
     <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
       <h3 className="font-serif italic font-bold text-xl">
@@ -1468,6 +1420,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
+      {/* Notificação */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-950 text-emerald-50 border border-emerald-700 rounded-2xl shadow-2xl p-4 flex items-start gap-3">
           <div className="bg-emerald-500 text-white p-2 rounded-xl shrink-0">
@@ -1644,7 +1597,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Confirmar Conclusão de Desafio */}
+      {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
       {confirmDesencalhandoChallenge && (
         <div
           onClick={() => setConfirmDesencalhandoChallenge(null)}
@@ -1698,7 +1651,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Confirmar Exclusão Admin */}
+      {/* Modal Confirmar Exclusão com Senha de Administrador */}
       {deleteTarget && (
         <div
           onClick={() => {
@@ -2058,7 +2011,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal Carteirinha */}
+      {/* Modal Carteirinha do Participante */}
       {selectedCard && (() => {
         const theme = CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
@@ -2482,7 +2435,6 @@ export default function App() {
             setShowAddMember(false);
             setAdminUnlocked(false);
             setEditingMemberId(null);
-            setShowNewMemberPass(false);
           }}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
         >
@@ -2496,7 +2448,6 @@ export default function App() {
                 setShowAddMember(false);
                 setAdminUnlocked(false);
                 setEditingMemberId(null);
-                setShowNewMemberPass(false);
               }}
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
             >
@@ -2559,8 +2510,12 @@ export default function App() {
                     onClick={() => {
                       setAdminPanelTab('cadastrar');
                       setEditingMemberId(null);
-                      setShowNewMemberPass(false);
-                      setNewMember(EMPTY_MEMBER_FORM);
+                      setNewMember({
+                        name: '', handle: '', password: '', platform: 'instagram',
+                        photoUrl: '', mainClub: 'Clube do Ando', joinDate: '',
+                        favBook: '', favCharacter: '', favGenre: '', favAuthor: '',
+                        stickers: [], stamps: [],
+                      });
                     }}
                     className={`px-4 py-1.5 rounded-full ${
                       adminPanelTab === 'cadastrar' ? 'bg-[#07244b] text-white' : 'text-slate-600'
@@ -2630,40 +2585,12 @@ export default function App() {
                     {adminPanelTab === 'cadastrar' && (
                       <div>
                         <label className="font-bold text-slate-600">Senha (mín. 6 chars) *</label>
-                        <div className="relative mt-1">
-                          <input
-                            type={showNewMemberPass ? 'text' : 'password'}
-                            required
-                            minLength={6}
-                            value={newMember.password}
-                            onChange={(e) => setNewMember({ ...newMember, password: e.target.value })}
-                            className="w-full border border-slate-200 rounded-xl pl-3 pr-10 py-2"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setShowNewMemberPass((prev) => !prev)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#07244b] transition"
-                            aria-label={showNewMemberPass ? 'Ocultar senha' : 'Ver senha'}
-                          >
-                            {showNewMemberPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
+                        <input type="password" required minLength={6} value={newMember.password} onChange={(e) => setNewMember({ ...newMember, password: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
                       </div>
                     )}
                     <div>
                       <label className="font-bold text-slate-600">Clube Principal</label>
-                      <select
-                        value={newMember.mainClub}
-                        onChange={(e) => {
-                          const nextMain = e.target.value;
-                          setNewMember((prev) => ({
-                            ...prev,
-                            mainClub: nextMain,
-                            clubs: (prev.clubs || []).filter((c) => c !== nextMain),
-                          }));
-                        }}
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white"
-                      >
+                      <select value={newMember.mainClub} onChange={(e) => setNewMember({ ...newMember, mainClub: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1 bg-white">
                         <option value="Clube do Ando">Clube do Ando</option>
                         <option value="Clube Entre Linhas">Clube Entre Linhas</option>
                         <option value="Clube Leituras Nacionais">Clube Leituras Nacionais</option>
@@ -2682,22 +2609,8 @@ export default function App() {
                       <input value={newMember.joinDate} onChange={(e) => setNewMember({ ...newMember, joinDate: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="font-bold text-slate-600">
-                        Foto na pasta public (arquivo, título ou URL)
-                      </label>
-                      <input
-                        type="text"
-                        value={newMember.photoUrl}
-                        onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })}
-                        placeholder="Ex: ana-souza.jpg, ana-souza ou https://..."
-                        className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
-                      />
-                      {resolvedPreviewPhoto && (
-                        <p className="text-[11px] text-slate-500 mt-1">
-                          Caminho vinculado:{' '}
-                          <strong className="text-[#07244b]">{resolvedPreviewPhoto}</strong>
-                        </p>
-                      )}
+                      <label className="font-bold text-slate-600">Link da foto</label>
+                      <input value={newMember.photoUrl} onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
                     </div>
                     <div>
                       <label className="font-bold text-slate-600">Livro favorito</label>
@@ -2714,48 +2627,6 @@ export default function App() {
                     <div>
                       <label className="font-bold text-slate-600">Gênero literário</label>
                       <input value={newMember.favGenre} onChange={(e) => setNewMember({ ...newMember, favGenre: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
-                    </div>
-                  </div>
-
-                  {/* Outros clubes que a pessoa faz parte */}
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-[#07244b]">
-                      Outros clubes que participa (aparece na carteirinha)
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                      {[
-                        'Clube do Ando',
-                        'Clube Entre Linhas',
-                        'Clube Leituras Nacionais',
-                        'Clube Intergaláctico',
-                      ].map((clubName) => {
-                        const isMain = newMember.mainClub === clubName;
-                        const active = (newMember.clubs || []).includes(clubName);
-                        return (
-                          <button
-                            key={clubName}
-                            type="button"
-                            disabled={isMain}
-                            onClick={() =>
-                              setNewMember((prev) => ({
-                                ...prev,
-                                clubs: active
-                                  ? prev.clubs.filter((c) => c !== clubName)
-                                  : [...(prev.clubs || []), clubName],
-                              }))
-                            }
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border text-left transition ${
-                              isMain
-                                ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'
-                                : active
-                                ? 'bg-[#07244b] text-[#5ce1e6] border-[#07244b]'
-                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-[#07244b]'
-                            }`}
-                          >
-                            {clubName} {isMain ? '(Principal)' : active ? '✓' : ''}
-                          </button>
-                        );
-                      })}
                     </div>
                   </div>
 
@@ -2847,17 +2718,6 @@ export default function App() {
                       ? 'Salvar alterações do participante'
                       : 'Salvar participante'}
                   </button>
-
-                  {adminPanelTab === 'editar' && editingMemberId && (
-                    <button
-                      type="button"
-                      disabled={isSubmitting}
-                      onClick={handleDeleteMember}
-                      className="w-full inline-flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-semibold py-2.5 rounded-full transition disabled:opacity-60"
-                    >
-                      <Trash2 className="w-4 h-4" /> Excluir cadastro deste participante
-                    </button>
-                  )}
                 </form>
               </div>
             )}
@@ -2901,6 +2761,7 @@ export default function App() {
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-[15px] font-serif font-bold text-[#07244b]">
+            {/* Comunidade */}
             <div className="relative" ref={communityDropdownRef}>
               <button
                 onClick={() => {
@@ -2967,6 +2828,7 @@ export default function App() {
               )}
             </div>
 
+            {/* Clubes com fotos ao lado */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => {
@@ -3050,6 +2912,7 @@ export default function App() {
               Cronograma
             </button>
 
+            {/* Desafios */}
             <div className="relative" ref={projectsDropdownRef}>
               <button
                 onClick={() => {
@@ -3110,6 +2973,7 @@ export default function App() {
             </a>
           </nav>
 
+          {/* Menu Mobile */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -3120,6 +2984,7 @@ export default function App() {
           </button>
         </div>
 
+        {/* Painel do Menu Mobile */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-white text-[#07244b] border-t border-[#07244b]/10 shadow-2xl px-6 py-5 space-y-5 font-sans">
             <div className="space-y-2">
@@ -3286,6 +3151,7 @@ export default function App() {
       {/* ABA INÍCIO */}
       {activeTab === 'inicio' && (
         <>
+          {/* HERO + CARROSSEL */}
           <section
             className="w-full bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/fundo-portal.png')" }}
@@ -3375,8 +3241,7 @@ export default function App() {
                           onClick={() => setActiveMagazine(slide)}
                           className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                         >
-                          <BookOpen className="w-4 h-4" />
-                          Revista do Livro
+                          <BookOpen className="w-4 h-4" /> Revista do Livro
                         </button>
 
                         {slide.maratonaUrl && (
@@ -3386,8 +3251,7 @@ export default function App() {
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                           >
-                            <Sparkles className="w-4 h-4" />
-                            Maratona.app
+                            <Sparkles className="w-4 h-4" /> Maratona.app
                           </a>
                         )}
 
@@ -3396,8 +3260,7 @@ export default function App() {
                           onClick={() => goToBookReviews(slide.bookTitle)}
                           className="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/40 font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
                         >
-                          <MessageSquare className="w-4 h-4" />
-                          Resenhas
+                          <MessageSquare className="w-4 h-4" /> Resenhas
                         </button>
 
                         <a
@@ -3413,6 +3276,7 @@ export default function App() {
                     </div>
                   </div>
 
+                  {/* Barra de progresso de 5 segundos */}
                   <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10">
                     <div
                       key={currentSlide}
@@ -3457,6 +3321,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* 4 QUADRADOS DOS CLUBES */}
           <section className="bg-[#07244b] border-b border-white/10 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -3477,6 +3342,7 @@ export default function App() {
                     <h3 className="font-serif italic font-bold text-xl text-white mb-2">
                       {club.name}
                     </h3>
+
                     <p className="text-xs sm:text-sm text-white/85 leading-relaxed mb-5 flex-1">
                       {club.description}
                     </p>
@@ -3511,6 +3377,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3600,6 +3467,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* PRÓXIMOS EVENTOS */}
           <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3729,6 +3597,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* LIVROS LIDOS COM O CLUBE (4 CATÁLOGOS SEPARADOS) */}
           <section className="bg-slate-100 text-slate-900 py-16">
             <div className="max-w-7xl mx-auto px-6 space-y-12">
               {CLUB_CATALOGS.map((catalog) => (
@@ -3784,6 +3653,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* MURAL DE CONVERSAS (ANTES DA ROTA DA OFENSIVA) */}
           <section className="bg-slate-50 border-t border-b border-slate-200 text-slate-900 py-12">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -3879,7 +3749,7 @@ export default function App() {
                       required
                       value={newPostText}
                       onChange={(e) => setNewPostText(e.target.value)}
-                      placeholder="Escreva seu comentário..."
+                      placeholder="Escreva seu comentário ou resenha..."
                       className="w-full resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                     />
                   </div>
@@ -3954,6 +3824,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* CAIXA AZUL SABADANDO */}
           <section className="bg-[#07244b] border-b border-white/10 py-10">
             <div className="max-w-7xl mx-auto px-6">
               <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
@@ -3979,6 +3850,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* ROTA DA OFENSIVA (3 MESES + REGRAS COMPLETAS) */}
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -4034,6 +3906,7 @@ export default function App() {
             </div>
           </section>
 
+          {/* SOBRE O ANDREY OLIVEIRA */}
           <section className="bg-slate-50 border-t border-slate-200 text-slate-900 py-14">
             <div className="max-w-5xl mx-auto px-6">
               <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
@@ -4068,6 +3941,7 @@ export default function App() {
           style={{ backgroundImage: "url('/fundo-portal.png')" }}
         >
           <main className={`mx-auto px-4 sm:px-6 py-10 pb-20 ${activeTab === 'cronograma' ? 'max-w-7xl' : 'max-w-5xl'}`}>
+            {/* ABA COMUNIDADE / MURAL DE CONVERSAS */}
             {activeTab === 'comunidade' && (
               <div className="max-w-2xl mx-auto space-y-6">
                 <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-4">
@@ -4157,6 +4031,7 @@ export default function App() {
                     )}
                   </div>
 
+                  {/* Opção de Cadastrar Resenha */}
                   <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 space-y-3">
                     <label className="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer">
                       <input
@@ -4206,6 +4081,7 @@ export default function App() {
                             Pesquise ou escolha o livro abaixo (1 resenha por livro e até 2 resenhas por semana, de domingo a sábado):
                           </p>
 
+                          {/* Campo de pesquisa */}
                           <div className="relative">
                             <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
@@ -4227,6 +4103,7 @@ export default function App() {
                             )}
                           </div>
 
+                          {/* Lista agrupada por clube (todos os quadradinhos visíveis) */}
                           {clubEntries.length === 0 ? (
                             <div className="bg-white border border-dashed border-purple-300 rounded-xl p-4 text-center text-xs text-purple-900 font-semibold">
                               Esse livro nunca foi lido na comunidade do Ando.
@@ -4319,6 +4196,7 @@ export default function App() {
                   </div>
                 </form>
 
+                {/* Feed */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between px-1">
                     <p className="text-xs font-semibold text-white/90">
@@ -4578,6 +4456,7 @@ export default function App() {
               </div>
             )}
 
+            {/* ABA RESENHAS */}
             {activeTab === 'resenhas' && (() => {
               const filteredReviewBooks = selectedReviewClubFilter
                 ? reviewsByBook.filter((b) => b.club === selectedReviewClubFilter)
@@ -4627,6 +4506,7 @@ export default function App() {
                     </div>
                   </div>
 
+                  {/* Filtros por clube (igual à aba Participantes) */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     {CLUB_FILTERS.map((club) => {
                       const isSelected = selectedReviewClubFilter === club.id;
@@ -4709,6 +4589,7 @@ export default function App() {
                             }`}
                           >
                             <div className="flex flex-col md:flex-row gap-5 items-start">
+                              {/* Capa à esquerda com logo circular do clube no canto superior esquerdo */}
                               <div className="w-36 sm:w-40 shrink-0 mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
                                 <div className="relative w-36 sm:w-40 h-56 rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br from-[#07244b] to-slate-900 text-white">
                                   {clubInfo && (
@@ -4755,6 +4636,7 @@ export default function App() {
                                 </span>
                               </div>
 
+                              {/* Balões rolando para o lado (altura fixa igual à da capa: h-56) */}
                               <div className="flex-1 min-w-0 w-full">
                                 <div className="flex gap-4 overflow-x-auto pb-3 scroll-smooth">
                                   {book.reviews.map((rev) => {
@@ -4841,8 +4723,10 @@ export default function App() {
               );
             })()}
 
+            {/* ABA CONQUISTAS / RANKING */}
             {activeTab === 'conquistas' && (
               <div className="space-y-6">
+                {/* BLOCO 1: Como ganhar pontos */}
                 <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
@@ -4896,6 +4780,7 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* BLOCO 2: Pódio com os 3 presentes */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
                   <div className="text-center space-y-1">
                     <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
@@ -4949,6 +4834,7 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* BLOCO 3: Ranking */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
@@ -5147,6 +5033,7 @@ export default function App() {
               </div>
             )}
 
+            {/* ABA PARTICIPANTES */}
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...allParticipants].reverse();
               const byClub = selectedClubFilter
@@ -5296,6 +5183,7 @@ export default function App() {
               );
             })()}
 
+            {/* ABA CRONOGRAMA */}
             {activeTab === 'cronograma' && (
               <div className="space-y-6">
                 <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -5443,6 +5331,7 @@ export default function App() {
               </div>
             )}
 
+            {/* ABA ROTA DA OFENSIVA */}
             {activeTab === 'rota' && (
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -5497,166 +5386,203 @@ export default function App() {
               </div>
             )}
 
+            {/* ABA DESENCALHANDO ESTANTE 2027 */}
             {activeTab === 'desencalhando' && (() => {
               const userDoc = activeDesencalhandoUser
                 ? desencalhandoDocs.find((d) => d.id === activeDesencalhandoUser.id)
                 : null;
               const completedList = Array.isArray(userDoc?.completed) ? userDoc.completed : [];
-              const completedIds = new Set(completedList.map((c) => c.challengeId));
               const currentWeekKey = getCurrentSunSatWeekKey();
-              const completedThisWeek = completedList.filter((c) => c.weekKey === currentWeekKey).length;
+              const completedThisWeekCount = completedList.filter((c) => c.weekKey === currentWeekKey).length;
+              const alreadyCompletedThisWeek = completedThisWeekCount >= 2;
 
               return (
-                <div className="space-y-6">
-                  <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                      <div>
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full mb-2">
-                          <BookOpen className="w-3.5 h-3.5" /> Projeto Anual 2027
-                        </span>
-                        <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
-                          Desencalhando a Estante 2027
-                        </h2>
-                        <p className="text-slate-600 text-sm mt-1">
-                          50 desafios divididos em 5 categorias. Cada desafio cumprido vale <strong>+25 pontos</strong> no ranking (limite de <strong>2 desafios por semana</strong>, de domingo a sábado).
-                        </p>
+                <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 50 Desafios Literários
                       </div>
-                      <div className="bg-[#07244b] text-white rounded-2xl px-4 py-3 text-center shrink-0">
-                        <p className="text-[10px] uppercase tracking-wider text-[#5ce1e6] font-bold">
-                          Concluídos
-                        </p>
-                        <p className="text-2xl font-serif italic font-bold leading-none mt-1">
-                          {completedIds.size} / 50
-                        </p>
-                        <p className="text-[10px] text-white/75 mt-1">
-                          Esta semana: {completedThisWeek} / 2
-                        </p>
-                      </div>
-                    </div>
+                      <h2 className="text-3xl font-bold font-serif italic text-[#07244b] tracking-tight">
+                        Desencalhando a Estante 2027
+                      </h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>2 desafios por semana</strong> (de <strong>domingo a sábado</strong>).
+                      </p>
 
-                    {!activeDesencalhandoUser ? (
-                      <div className="relative bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1.5">
-                          Pesquise seu nome para desbloquear seus desafios
-                        </label>
-                        <div className="relative">
-                          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                          <input
-                            type="text"
-                            value={desencalhandoSearch}
-                            onChange={(e) => {
-                              setDesencalhandoSearch(e.target.value);
-                              setDesencalhandoDropdownOpen(true);
-                            }}
-                            onFocus={() => setDesencalhandoDropdownOpen(true)}
-                            placeholder="Digite seu nome ou @..."
-                            className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                          />
-                        </div>
-                        {desencalhandoDropdownOpen && desencalhandoSearch.trim() && (
-                          <div className="absolute left-4 right-4 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-56 overflow-y-auto z-30 divide-y divide-slate-100">
-                            {filteredDesencalhandoParticipants.length === 0 ? (
-                              <p className="p-3 text-xs text-slate-500 text-center">Nenhum participante encontrado.</p>
-                            ) : (
-                              filteredDesencalhandoParticipants.map((p) => (
-                                <button
-                                  key={p.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setPendingDesencalhandoUser(p);
-                                    setDesencalhandoPassInput('');
-                                    setDesencalhandoPassError('');
-                                    setDesencalhandoDropdownOpen(false);
-                                  }}
-                                  className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
-                                >
-                                  <div className="w-9 h-9 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                                    {p.photoUrl ? (
-                                      <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
-                                    ) : (
-                                      p.name.charAt(0).toUpperCase()
-                                    )}
-                                  </div>
-                                  <div>
-                                    <p className="font-bold text-sm text-[#07244b]">{p.name}</p>
-                                    <p className="text-xs text-slate-500">{p.handle}</p>
-                                  </div>
-                                </button>
-                              ))
+                      {/* Busca + senha */}
+                      <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                        {!activeDesencalhandoUser ? (
+                          <div className="relative">
+                            <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1.5">
+                              Pesquisar participante para marcar desafios
+                            </label>
+                            <div className="relative">
+                              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                              <input
+                                type="text"
+                                value={desencalhandoSearch}
+                                onChange={(e) => {
+                                  setDesencalhandoSearch(e.target.value);
+                                  setDesencalhandoDropdownOpen(true);
+                                }}
+                                onFocus={() => setDesencalhandoDropdownOpen(true)}
+                                placeholder="Digite seu nome ou @..."
+                                className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                              />
+                            </div>
+                            {desencalhandoDropdownOpen && desencalhandoSearch.trim().length > 0 && (
+                              <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-60 overflow-y-auto z-30 divide-y divide-slate-100">
+                                {filteredDesencalhandoParticipants.length === 0 ? (
+                                  <p className="p-3 text-xs text-slate-500 text-center">
+                                    Nenhum participante encontrado com "{desencalhandoSearch}".
+                                  </p>
+                                ) : (
+                                  filteredDesencalhandoParticipants.map((p) => (
+                                    <button
+                                      key={p.id}
+                                      type="button"
+                                      onClick={() => {
+                                        setPendingDesencalhandoUser(p);
+                                        setDesencalhandoPassInput('');
+                                        setDesencalhandoPassError('');
+                                        setDesencalhandoDropdownOpen(false);
+                                      }}
+                                      className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
+                                    >
+                                      <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                                        {p.photoUrl ? (
+                                          <img src={p.photoUrl} alt={p.name} className="w-full h-full object-cover" />
+                                        ) : (
+                                          <span className="font-serif italic font-bold text-base">
+                                            {p.name.charAt(0).toUpperCase()}
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div className="min-w-0">
+                                        <p className="font-bold text-sm text-[#07244b] truncate">{p.name}</p>
+                                        <p className="text-xs text-slate-500 truncate">{p.handle}</p>
+                                      </div>
+                                    </button>
+                                  ))
+                                )}
+                              </div>
                             )}
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-11 h-11 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 border-2 border-[#5ce1e6]">
+                                {activeDesencalhandoUser.photoUrl ? (
+                                  <img src={activeDesencalhandoUser.photoUrl} alt={activeDesencalhandoUser.name} className="w-full h-full object-cover" />
+                                ) : (
+                                  <span className="font-serif italic font-bold text-lg">
+                                    {activeDesencalhandoUser.name.charAt(0).toUpperCase()}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                                  Desbloqueado ✓
+                                </p>
+                                <p className="font-bold text-sm text-[#07244b] truncate">
+                                  {activeDesencalhandoUser.name}{' '}
+                                  <span className="font-normal text-slate-500">({activeDesencalhandoUser.handle})</span>
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-1.5 text-center">
+                                <p className="text-[10px] text-emerald-700 font-bold uppercase">Feitos</p>
+                                <p className="text-lg font-bold text-emerald-700 leading-none">{completedList.length}/50</p>
+                              </div>
+                              <div className="bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5 text-center">
+                                <p className="text-[10px] text-[#07244b] font-bold uppercase">Pts</p>
+                                <p className="text-lg font-bold text-[#07244b] leading-none">{completedList.length * 25}</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => setActiveDesencalhandoUser(null)}
+                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition"
+                                title="Trocar participante"
+                              >
+                                <LogOut className="w-4 h-4" />
+                              </button>
+                            </div>
                           </div>
                         )}
                       </div>
-                    ) : (
-                      <div className="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
-                            {activeDesencalhandoUser.photoUrl ? (
-                              <img src={activeDesencalhandoUser.photoUrl} alt={activeDesencalhandoUser.name} className="w-full h-full object-cover" />
-                            ) : (
-                              activeDesencalhandoUser.name.charAt(0).toUpperCase()
-                            )}
-                          </div>
-                          <div>
-                            <p className="text-xs font-bold text-emerald-800">Desbloqueado ✓</p>
-                            <p className="text-sm font-bold text-[#07244b]">
-                              {activeDesencalhandoUser.name} ({activeDesencalhandoUser.handle})
-                            </p>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setActiveDesencalhandoUser(null)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-rose-600 bg-white border border-slate-200 px-3 py-1.5 rounded-full transition"
-                        >
-                          <LogOut className="w-3.5 h-3.5" /> Trocar participante
-                        </button>
+                    </div>
+
+                    <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3 flex flex-col justify-between">
+                      <div className="space-y-2.5">
+                        <h3 className="font-serif italic font-bold text-xl">Regras do Desafio</h3>
+                        <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
+                          <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking.</li>
+                          <li>Limite de <strong>2 desafios por semana</strong> (domingo a sábado).</li>
+                          <li>Cada desafio só pode ser concluído <strong>1 vez</strong>.</li>
+                        </ul>
                       </div>
-                    )}
+                      {activeDesencalhandoUser && (
+                        <div className="bg-white/10 border border-white/15 rounded-2xl p-3 text-xs">
+                          {alreadyCompletedThisWeek ? (
+                            <p className="text-amber-300 font-semibold">
+                              ✓ Você já cumpriu 2 desafios nesta semana! Volte no próximo domingo.
+                            </p>
+                          ) : (
+                            <p className="text-[#5ce1e6] font-semibold">
+                              Você já cumpriu {completedThisWeekCount}/2 desafios nesta semana. Clique em um desafio abaixo para concluir!
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="space-y-6">
+                  {/* Categorias de Desafios */}
+                  <div className="space-y-8">
                     {DESENCALHANDO_CATEGORIES.map((cat) => (
-                      <div key={cat.title} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 shadow-xl space-y-4">
+                      <div key={cat.title} className="space-y-3">
                         <h3 className="font-serif italic font-bold text-xl text-[#07244b] border-b border-slate-200 pb-2">
                           {cat.title}
                         </h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           {cat.items.map((item) => {
-                            const isDone = completedIds.has(item.id);
+                            const isDone = completedList.some((c) => c.challengeId === item.id);
                             return (
                               <button
                                 key={item.id}
                                 type="button"
-                                onClick={() => handleRequestDesencalhandoChallenge(item)}
-                                className={`text-left p-4 rounded-2xl border transition flex items-start gap-3 ${
+                                disabled={isDone || (activeDesencalhandoUser && alreadyCompletedThisWeek)}
+                                onClick={() =>
+                                  handleRequestDesencalhandoChallenge({ ...item, label: cat.title })
+                                }
+                                className={`text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
                                   isDone
-                                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950'
-                                    : 'bg-slate-50 border-slate-200 hover:border-[#07244b] text-slate-800'
+                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                                    : activeDesencalhandoUser && alreadyCompletedThisWeek
+                                    ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                                    : 'bg-slate-50 border-slate-200 hover:border-[#07244b] hover:bg-blue-50/40 text-slate-800'
                                 }`}
                               >
-                                <div
-                                  className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 border ${
-                                    isDone
-                                      ? 'bg-emerald-600 border-emerald-600 text-white'
-                                      : 'border-slate-300 bg-white text-transparent'
-                                  }`}
-                                >
-                                  <CheckCircle2 className="w-4 h-4" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center justify-between gap-2">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#07244b]/70">
-                                      {item.label}
-                                    </span>
-                                    <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full shrink-0">
-                                      {isDone ? 'Concluído ✓' : '+25 pts'}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs sm:text-sm font-medium mt-0.5 leading-snug">
+                                <div className="space-y-1 min-w-0">
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#07244b]/70">
+                                    {item.label}
+                                  </span>
+                                  <p className="text-xs sm:text-sm font-semibold leading-snug">
                                     {item.text}
                                   </p>
                                 </div>
+                                <span
+                                  className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                                    isDone
+                                      ? 'bg-emerald-600 text-white'
+                                      : 'bg-[#07244b]/10 text-[#07244b]'
+                                  }`}
+                                >
+                                  {isDone ? 'Feito ✓' : '+25 pts'}
+                                </span>
                               </button>
                             );
                           })}
@@ -5668,35 +5594,46 @@ export default function App() {
               );
             })()}
 
+            {/* ABA SABADANDO */}
             {activeTab === 'sabadando' && (
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
-                <div className="space-y-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
-                    <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
-                  </span>
-                  <h2 className="font-serif italic font-bold text-3xl text-[#07244b]">
-                    SabadANDO — 12 horas de leitura coletiva
-                  </h2>
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    Todo mês reunimos a comunidade em live na Twitch e Kick para maratonar leituras, bater papo e cumprir metas juntos.
-                  </p>
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+                  <div className="space-y-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
+                      <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal • 12 Horas
+                    </span>
+                    <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-[#07244b]">
+                      SabadANDO — Edição Janeiro 2027
+                    </h2>
+                    <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
+                      Um sábado inteiro dedicado à leitura coletiva, sprints cronometrados, sorteios, figurinhas na roleta e bate-papo ao vivo com a comunidade.
+                    </p>
+                  </div>
+                  <div className="bg-[#07244b] text-white rounded-2xl p-4 text-center shrink-0">
+                    <p className="text-[10px] uppercase tracking-widest text-[#5ce1e6] font-bold">Próxima data</p>
+                    <p className="font-serif italic font-bold text-2xl">16/01/2027</p>
+                    <p className="text-xs text-white/80">Sol de Limão</p>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Próxima Edição</p>
-                    <p className="font-serif italic font-bold text-xl text-[#07244b] mt-1">16 de Janeiro de 2027</p>
-                    <p className="text-xs text-slate-600 mt-1">12 horas de transmissão ao vivo</p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Onde assistir</p>
+                    <p className="text-sm text-slate-700">
+                      Transmissão simultânea na <strong>Twitch</strong> e na <strong>Kick</strong> no canal <strong>@andolivconc</strong>.
+                    </p>
                   </div>
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Livro da Edição</p>
-                    <p className="font-serif italic font-bold text-xl text-[#07244b] mt-1">Sol de Limão</p>
-                    <p className="text-xs text-slate-600 mt-1">Leitura coletiva e sprints</p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Dinâmica</p>
+                    <p className="text-sm text-slate-700">
+                      Blocos de leitura coletiva, metas de páginas e comentários em tempo real no chat.
+                    </p>
                   </div>
-                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Onde Assistir</p>
-                    <p className="font-serif italic font-bold text-xl text-[#07244b] mt-1">Twitch & Kick</p>
-                    <p className="text-xs text-slate-600 mt-1">@andolivconc</p>
+                  <div className="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-1.5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#07244b]">Recompensas</p>
+                    <p className="text-sm text-slate-700">
+                      Participação na roleta de <strong>figurinhas</strong> para o álbum da sua carteirinha.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -5707,3 +5644,5 @@ export default function App() {
     </div>
   );
 }
+
+```
