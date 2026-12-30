@@ -25,7 +25,6 @@ import {
   Trophy,
   Gift,
   Eye,
-  EyeOff,
   Plus,
   MessageSquare,
   Bell,
@@ -42,7 +41,7 @@ import {
   Search,
   Lock,
   LogOut,
- History,
+  History,
   CheckCircle2,
   RefreshCw,
 } from 'lucide-react';
@@ -83,7 +82,6 @@ const STICKERS_CATALOG = Array.from({ length: 12 }, (_, i) => ({
   imageUrl: `/figurinha-${i + 1}.png`,
 }));
 
-
 const STAMPS_CATALOG = MONTH_NAMES.map((month, i) => ({
   id: i + 1,
   name: month,
@@ -100,67 +98,64 @@ const getMemberAuthEmail = (handle) => {
   return `${clean}@clubedoando.app`;
 };
 
+const resolvePublicPhotoUrl = (rawValue) => {
+  const value = String(rawValue || '').trim();
+  if (!value) return '';
+
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  const normalizedSlashes = value.replace(/^\/+/, '');
+  const hasExtension = /\.(png|jpe?g|webp|gif)$/i.test(normalizedSlashes);
+
+  if (hasExtension) {
+    return `/${normalizedSlashes}`;
+  }
+
+  const slug = normalizedSlashes
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
+  return slug ? `/${slug}.jpg` : '';
+};
+
+const EMPTY_MEMBER_FORM = {
+  name: '',
+  handle: '',
+  password: '',
+  platform: 'instagram',
+  photoUrl: '',
+  mainClub: 'Clube do Ando',
+  joinDate: '',
+  favBook: '',
+  favCharacter: '',
+  favGenre: '',
+  favAuthor: '',
+  stickers: [],
+  stamps: [],
+};
+
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
+  const VALID_TABS = [
+    'inicio',
+    'comunidade',
+    'participantes',
+    'resenhas',
+    'conquistas',
+    'cronograma',
+    'rota',
+    'desencalhando',
+    'sabadando',
+  ];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
     return VALID_TABS.includes(hash) ? hash : 'inicio';
   });
-
-  const scrollToSection = (sectionId) => {
-    setActiveTab('inicio');
-    setTimeout(() => {
-      const el = document.getElementById(sectionId);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 80);
-  };
-
-  const scrollToStreakCalendar = () => {
-    setProjectsMenuOpen(false);
-    setClubsMenuOpen(false);
-    scrollToSection('rota-da-ofensiva');
-  };
-  
-  useEffect(() => {
-    if (activeTab === 'inicio') {
-      window.history.replaceState(null, '', window.location.pathname);
-    } else {
-      window.location.hash = activeTab;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [activeTab]);
-
-  // Fechar modais com a tecla ESC
-  useEffect(() => {
-    const handleEsc = (e) => {
-      if (e.key !== 'Escape') return;
-      setActiveMagazine(null);
-      setActiveCatalogBook(null);
-      setActiveAlbum(null);
-      setShowPointsHistory(false);
-      setSelectedCard(null);
-      setCardPasswordTarget(null);
-      setPendingParticipant(null);
-      setPendingDesencalhandoUser(null);
-      setConfirmDesencalhandoChallenge(null);
-      setDeleteTarget(null);
-      setShowAddBook(false);
-      setShowAddMember(false);
-      setAdminUnlocked(false);
-      setEditingMemberId(null);
-      setClubsMenuOpen(false);
-      setCommunityMenuOpen(false);
-      setProjectsMenuOpen(false);
-      setMobileMenuOpen(false);
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, []);
-
- 
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -204,42 +199,28 @@ export default function App() {
   const [desencalhandoDocs, setDesencalhandoDocs] = useState([]);
   const [confirmDesencalhandoChallenge, setConfirmDesencalhandoChallenge] = useState(null);
 
-  // Exclusão com senha de Administrador (comentários e respostas)
+  // Exclusão com senha de Administrador
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [adminPasswordError, setAdminPasswordError] = useState('');
 
- // Painel Admin de Participantes (Cadastrar + Editar + Selos/Figurinhas)
+  // Painel Admin de Participantes
   const [extraParticipants, setExtraParticipants] = useState([]);
   const [showAddMember, setShowAddMember] = useState(false);
   const [adminUnlocked, setAdminUnlocked] = useState(false);
-  const [adminPanelTab, setAdminPanelTab] = useState('cadastrar'); // 'cadastrar' | 'editar'
+  const [adminPanelTab, setAdminPanelTab] = useState('cadastrar');
   const [editMemberSearch, setEditMemberSearch] = useState('');
   const [editingMemberId, setEditingMemberId] = useState(null);
   const [memberAdminPass, setMemberAdminPass] = useState('');
   const [memberAdminError, setMemberAdminError] = useState('');
-  const [newMember, setNewMember] = useState({
-    name: '',
-    handle: '',
-    password: '',
-    platform: 'instagram',
-    photoUrl: '',
-    mainClub: 'Clube do Ando',
-    joinDate: '',
-    favBook: '',
-    favCharacter: '',
-    favGenre: '',
-    favAuthor: '',
-    stickers: [],
-    stamps: [],
-  });
+  const [newMember, setNewMember] = useState(EMPTY_MEMBER_FORM);
 
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
 
   const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
-const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
+  const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -267,10 +248,64 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [isInitialLoading, setIsInitialLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  
   const slide = FEATURED_SLIDES[currentSlide];
 
- const handlePrevSlide = () => {
+  const scrollToSection = (sectionId) => {
+    setActiveTab('inicio');
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+  };
+
+  const scrollToStreakCalendar = () => {
+    setProjectsMenuOpen(false);
+    setClubsMenuOpen(false);
+    scrollToSection('rota-da-ofensiva');
+  };
+
+  useEffect(() => {
+    if (activeTab === 'inicio') {
+      window.history.replaceState(null, '', window.location.pathname);
+      setIsBookReview(false);
+      setSelectedReviewBook('');
+      setReviewBookSearch('');
+    } else {
+      window.location.hash = activeTab;
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [activeTab]);
+
+  // Fechar modais com ESC
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      setActiveMagazine(null);
+      setActiveCatalogBook(null);
+      setActiveAlbum(null);
+      setShowPointsHistory(false);
+      setSelectedCard(null);
+      setCardPasswordTarget(null);
+      setPendingParticipant(null);
+      setPendingDesencalhandoUser(null);
+      setConfirmDesencalhandoChallenge(null);
+      setDeleteTarget(null);
+      setShowAddBook(false);
+      setShowAddMember(false);
+      setAdminUnlocked(false);
+      setEditingMemberId(null);
+      setClubsMenuOpen(false);
+      setCommunityMenuOpen(false);
+      setProjectsMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
+
+  const handlePrevSlide = () => {
     setCurrentSlide((prev) => (prev === 0 ? FEATURED_SLIDES.length - 1 : prev - 1));
   };
 
@@ -278,7 +313,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     setCurrentSlide((prev) => (prev === FEATURED_SLIDES.length - 1 ? 0 : prev + 1));
   };
 
-  // Troca automática do carrossel a cada 5 segundos
   useEffect(() => {
     if (activeTab !== 'inicio') return;
     const timer = setInterval(() => {
@@ -303,7 +337,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Estante de livros lidos
   const [readBooks, setReadBooks] = useState(() => {
     try {
       const saved = localStorage.getItem('clubedoando_read_books');
@@ -319,7 +352,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [newBookCover, setNewBookCover] = useState('');
   const eventsShelfRef = useRef(null);
 
-  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
   useEffect(() => {
     const hasOpenModal = Boolean(
       activeMagazine ||
@@ -337,7 +369,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     );
 
     document.body.style.overflow = hasOpenModal ? 'hidden' : '';
-
     return () => {
       document.body.style.overflow = '';
     };
@@ -362,7 +393,7 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     } catch {}
   }, [readBooks]);
 
- const availableReviewBooks = useMemo(() => {
+  const availableReviewBooks = useMemo(() => {
     const list = [];
     const seen = new Set();
     FEATURED_SLIDES.forEach((s) => {
@@ -417,7 +448,6 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
     };
   };
 
-  // Agrupa automaticamente todas as resenhas publicadas por livro
   const reviewsByBook = useMemo(() => {
     const map = new Map();
     posts
@@ -454,8 +484,13 @@ const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
       setHighlightedPostId(null);
     }, 3500);
   };
-  
-const loadAllData = async (showFeedback = false) => {
+
+  const triggerBotAlert = (message) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const loadAllData = async (showFeedback = false) => {
     setIsRefreshing(true);
     try {
       const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
@@ -478,17 +513,17 @@ const loadAllData = async (showFeedback = false) => {
       if (showFeedback) {
         triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
       }
-  } finally {
+    } finally {
       setIsRefreshing(false);
       setIsInitialLoading(false);
     }
-  }; 
+  };
 
   useEffect(() => {
     loadAllData(false);
   }, []);
-  
- const allParticipants = useMemo(
+
+  const allParticipants = useMemo(
     () => [...PARTICIPANTS, ...extraParticipants],
     [extraParticipants]
   );
@@ -599,11 +634,6 @@ const loadAllData = async (showFeedback = false) => {
       .sort((a, b) => b[rankingMode] - a[rankingMode]);
   }, [allParticipants, streaksDocs, desencalhandoDocs, posts, rankingMode, weekStart, weekEnd]);
 
-  const triggerBotAlert = (message) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
-  };
-
   const isPastJan2027 = (day) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -666,7 +696,7 @@ const loadAllData = async (showFeedback = false) => {
     }).length;
   };
 
- const handleUnlockStreak = async (e) => {
+  const handleUnlockStreak = async (e) => {
     e.preventDefault();
     if (!pendingParticipant) return;
 
@@ -698,7 +728,7 @@ const loadAllData = async (showFeedback = false) => {
     triggerBotAlert('Sessão encerrada. Pesquise outro participante para acessar.');
   };
 
- const handleUnlockDesencalhando = async (e) => {
+  const handleUnlockDesencalhando = async (e) => {
     e.preventDefault();
     if (!pendingDesencalhandoUser) return;
 
@@ -749,7 +779,7 @@ const loadAllData = async (showFeedback = false) => {
       weekKey: currentWeekKey,
     };
 
-   try {
+    try {
       await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
         handle: activeDesencalhandoUser.handle,
         name: activeDesencalhandoUser.name,
@@ -835,7 +865,7 @@ const loadAllData = async (showFeedback = false) => {
     setCardPasswordInput('');
     setCardPasswordError('');
   };
-  
+
   const handleMarkStreakDay = async (monthIndex, day) => {
     if (!activeStreakUser) {
       triggerBotAlert('Pesquise seu nome e digite sua senha antes de marcar a presença!');
@@ -857,7 +887,7 @@ const loadAllData = async (showFeedback = false) => {
     }
     setCheckedDates2027([...checkedDates2027, dateKey]);
 
-  try {
+    try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
         name: activeStreakUser.name,
@@ -899,7 +929,6 @@ const loadAllData = async (showFeedback = false) => {
     eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
   };
 
-
   const handleAddBook = (e) => {
     e.preventDefault();
     if (!newBookTitle.trim()) return;
@@ -929,7 +958,9 @@ const loadAllData = async (showFeedback = false) => {
     }
     if (!newPostText.trim()) return;
 
-    if (isBookReview) {
+    const shouldTreatAsReview = activeTab === 'comunidade' && isBookReview;
+
+    if (shouldTreatAsReview) {
       if (getMemberReviewsThisWeekCount(selectedCommentMember) >= 2) {
         triggerBotAlert('Você já publicou 2 resenhas nesta semana (domingo a sábado). Volte no próximo domingo!');
         return;
@@ -948,7 +979,7 @@ const loadAllData = async (showFeedback = false) => {
     const currentWeekKey = getCurrentSunSatWeekKey();
 
     setIsSubmitting(true);
-   try {
+    try {
       const newPostData = {
         authorId: selectedCommentMember.id,
         author: selectedCommentMember.name,
@@ -959,9 +990,9 @@ const loadAllData = async (showFeedback = false) => {
         weekKey: currentWeekKey,
         content: newPostText.trim(),
         spoiler: newPostSpoiler,
-        isReview: isBookReview,
-        reviewBook: isBookReview ? selectedReviewBook : '',
-        reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
+        isReview: shouldTreatAsReview,
+        reviewBook: shouldTreatAsReview ? selectedReviewBook : '',
+        reviewClub: shouldTreatAsReview ? reviewBookObj?.club || '' : '',
         replies: [],
       };
       const docRef = await addDoc(collection(db, 'comments'), newPostData);
@@ -974,11 +1005,11 @@ const loadAllData = async (showFeedback = false) => {
       setSelectedReviewBook('');
       setReviewBookSearch('');
       triggerBotAlert(
-        isBookReview
+        shouldTreatAsReview
           ? 'Resenha publicada! Você ganhou +30 pontos no ranking!'
           : 'Seu comentário foi publicado no Mural de Conversas!'
       );
-   } catch {
+    } catch {
       triggerBotAlert('Erro ao publicar comentário. Tente novamente.');
     } finally {
       setIsSubmitting(false);
@@ -1007,7 +1038,7 @@ const loadAllData = async (showFeedback = false) => {
     };
 
     setIsSubmitting(true);
-   try {
+    try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
@@ -1098,7 +1129,7 @@ const loadAllData = async (showFeedback = false) => {
       setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
-   } catch {
+    } catch {
       setAdminPasswordError('Senha de administrador incorreta.');
     } finally {
       setIsSubmitting(false);
@@ -1108,9 +1139,9 @@ const loadAllData = async (showFeedback = false) => {
   const handleOpenEditMember = (participant) => {
     setEditingMemberId(participant.id);
     setNewMember({
+      ...EMPTY_MEMBER_FORM,
       name: participant.name || '',
       handle: participant.handle || '',
-      password: '',
       platform: participant.platform || 'instagram',
       photoUrl: participant.photoUrl || '',
       mainClub: participant.mainClub || 'Clube do Ando',
@@ -1145,7 +1176,7 @@ const loadAllData = async (showFeedback = false) => {
         name: newMember.name.trim(),
         handle: cleanHandle,
         platform: newMember.platform,
-        photoUrl: newMember.photoUrl.trim(),
+        photoUrl: resolvePublicPhotoUrl(newMember.photoUrl),
         mainClub: newMember.mainClub,
         joinDate: newMember.joinDate.trim() || 'jan/2027',
         favBook: newMember.favBook.trim() || 'A preencher',
@@ -1203,6 +1234,7 @@ const loadAllData = async (showFeedback = false) => {
       try {
         await createUserWithEmailAndPassword(auth, memberEmail, newMember.password.trim());
       } catch (authErr) {
+        await signOut(auth).catch(() => {});
         if (authErr?.code === 'auth/email-already-in-use') {
           setMemberAdminError('Já existe um usuário Auth cadastrado com esse @.');
           return;
@@ -1213,13 +1245,14 @@ const loadAllData = async (showFeedback = false) => {
         }
         throw authErr;
       }
+
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
       const memberData = {
         name: newMember.name.trim(),
         handle: cleanHandle,
         platform: newMember.platform,
-        photoUrl: newMember.photoUrl.trim(),
+        photoUrl: resolvePublicPhotoUrl(newMember.photoUrl),
         mainClub: newMember.mainClub,
         clubs: [],
         joinDate: newMember.joinDate.trim() || 'jan/2027',
@@ -1238,23 +1271,10 @@ const loadAllData = async (showFeedback = false) => {
       setEditingMemberId(null);
       setMemberAdminPass('');
       setMemberAdminError('');
-      setNewMember({
-        name: '',
-        handle: '',
-        password: '',
-        platform: 'instagram',
-        photoUrl: '',
-        mainClub: 'Clube do Ando',
-        joinDate: '',
-        favBook: '',
-        favCharacter: '',
-        favGenre: '',
-        favAuthor: '',
-        stickers: [],
-        stamps: [],
-      });
-triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
+      setNewMember(EMPTY_MEMBER_FORM);
+      triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     } catch (err) {
+      await signOut(auth).catch(() => {});
       setMemberAdminError(
         err?.code === 'auth/wrong-password' || err?.code === 'auth/invalid-credential'
           ? 'Senha de administrador incorreta.'
@@ -1265,7 +1285,8 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     }
   };
 
-  // Bloco reutilizável da barra de busca da Rota da Ofensiva
+  const resolvedPreviewPhoto = resolvePublicPhotoUrl(newMember.photoUrl);
+
   const renderStreakSearchBox = () => (
     <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
       {!activeStreakUser ? (
@@ -1371,7 +1392,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
     </div>
   );
 
-  // Bloco reutilizável do card "Como funciona a Rota da Ofensiva"
   const renderStreakRulesCard = () => (
     <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
       <h3 className="font-serif italic font-bold text-xl">
@@ -1402,7 +1422,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
-      {/* Notificação */}
       {toast && (
         <div className="fixed bottom-5 right-5 z-50 max-w-sm bg-emerald-950 text-emerald-50 border border-emerald-700 rounded-2xl shadow-2xl p-4 flex items-start gap-3">
           <div className="bg-emerald-500 text-white p-2 rounded-xl shrink-0">
@@ -1416,7 +1435,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       )}
 
       {/* Modal de Senha da Rota da Ofensiva */}
-     {pendingParticipant && (
+      {pendingParticipant && (
         <div
           onClick={() => {
             setPendingParticipant(null);
@@ -1579,7 +1598,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
         </div>
       )}
 
-      {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
+      {/* Modal Confirmar Conclusão de Desafio */}
       {confirmDesencalhandoChallenge && (
         <div
           onClick={() => setConfirmDesencalhandoChallenge(null)}
@@ -1633,7 +1652,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
         </div>
       )}
 
-      {/* Modal Confirmar Exclusão com Senha de Administrador */}
+      {/* Modal Confirmar Exclusão Admin */}
       {deleteTarget && (
         <div
           onClick={() => {
@@ -1726,7 +1745,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       )}
 
       {/* Modal Revista do Livro */}
-     {activeMagazine && (
+      {activeMagazine && (
         <div
           onClick={() => setActiveMagazine(null)}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
@@ -1836,7 +1855,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       )}
 
       {/* Modal Detalhes do Livro do Catálogo */}
-     {activeCatalogBook && (
+      {activeCatalogBook && (
         <div
           onClick={() => setActiveCatalogBook(null)}
           className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4"
@@ -1912,7 +1931,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       )}
 
       {/* Modal de Senha para Acessar a Carteirinha */}
-     {cardPasswordTarget && (
+      {cardPasswordTarget && (
         <div
           onClick={() => {
             setCardPasswordTarget(null);
@@ -1992,8 +2011,8 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           </form>
         </div>
       )}
-      
-      {/* Modal Carteirinha do Participante */}
+
+      {/* Modal Carteirinha */}
       {selectedCard && (() => {
         const theme = CLUB_CARD_THEMES[selectedCard.mainClub] || CLUB_CARD_THEMES.default;
         const pointsStats = getParticipantPointsDetails(selectedCard.id);
@@ -2254,7 +2273,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           ? selectedCard.stickers || []
           : selectedCard.stamps || [];
 
-      return (
+        return (
           <div
             onClick={() => setActiveAlbum(null)}
             className="fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
@@ -2341,7 +2360,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       })()}
 
       {/* Modal Adicionar Livro Lido */}
-     {showAddBook && (
+      {showAddBook && (
         <div
           onClick={() => setShowAddBook(false)}
           className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -2400,7 +2419,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                 className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
               />
             </div>
-           <button
+            <button
               type="submit"
               className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
             >
@@ -2410,7 +2429,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
         </div>
       )}
 
-    {/* Painel Admin de Participantes */}
+      {/* Painel Admin de Participantes */}
       {showAddMember && (
         <div
           onClick={() => {
@@ -2492,12 +2511,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                     onClick={() => {
                       setAdminPanelTab('cadastrar');
                       setEditingMemberId(null);
-                      setNewMember({
-                        name: '', handle: '', password: '', platform: 'instagram',
-                        photoUrl: '', mainClub: 'Clube do Ando', joinDate: '',
-                        favBook: '', favCharacter: '', favGenre: '', favAuthor: '',
-                        stickers: [], stamps: [],
-                      });
+                      setNewMember(EMPTY_MEMBER_FORM);
                     }}
                     className={`px-4 py-1.5 rounded-full ${
                       adminPanelTab === 'cadastrar' ? 'bg-[#07244b] text-white' : 'text-slate-600'
@@ -2591,8 +2605,22 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       <input value={newMember.joinDate} onChange={(e) => setNewMember({ ...newMember, joinDate: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="font-bold text-slate-600">Link da foto</label>
-                      <input value={newMember.photoUrl} onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })} className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1" />
+                      <label className="font-bold text-slate-600">
+                        Foto na pasta public (arquivo, título ou URL)
+                      </label>
+                      <input
+                        type="text"
+                        value={newMember.photoUrl}
+                        onChange={(e) => setNewMember({ ...newMember, photoUrl: e.target.value })}
+                        placeholder="Ex: ana-souza.jpg, ana-souza ou https://..."
+                        className="w-full border border-slate-200 rounded-xl px-3 py-2 mt-1"
+                      />
+                      {resolvedPreviewPhoto && (
+                        <p className="text-[11px] text-slate-500 mt-1">
+                          Caminho vinculado:{' '}
+                          <strong className="text-[#07244b]">{resolvedPreviewPhoto}</strong>
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label className="font-bold text-slate-600">Livro favorito</label>
@@ -2706,7 +2734,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           </div>
         </div>
       )}
-      
+
       {/* BARRA SUPERIOR CIANO / TURQUESA */}
       <header className="bg-[#5ce1e6] text-[#07244b] shadow-md sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
@@ -2743,7 +2771,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           </button>
 
           <nav className="hidden md:flex items-center gap-6 text-[15px] font-serif font-bold text-[#07244b]">
-            {/* Comunidade */}
             <div className="relative" ref={communityDropdownRef}>
               <button
                 onClick={() => {
@@ -2810,7 +2837,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               )}
             </div>
 
-            {/* Clubes com fotos ao lado */}
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => {
@@ -2824,7 +2850,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                 <ChevronDown className={`w-4 h-4 transition-transform ${clubsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
-             {clubsMenuOpen && (
+              {clubsMenuOpen && (
                 <div className="absolute right-0 mt-3 w-72 bg-white text-[#07244b] rounded-2xl shadow-2xl border border-slate-100 py-2 z-50 font-sans">
                   {CLUBS_DROPDOWN.map((club) => {
                     const targetId =
@@ -2894,7 +2920,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               Cronograma
             </button>
 
-            {/* Desafios */}
             <div className="relative" ref={projectsDropdownRef}>
               <button
                 onClick={() => {
@@ -2955,7 +2980,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </a>
           </nav>
 
-          {/* Menu Mobile */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -2966,7 +2990,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           </button>
         </div>
 
-        {/* Painel do Menu Mobile */}
         {mobileMenuOpen && (
           <div className="md:hidden bg-white text-[#07244b] border-t border-[#07244b]/10 shadow-2xl px-6 py-5 space-y-5 font-sans">
             <div className="space-y-2">
@@ -3133,7 +3156,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
       {/* ABA INÍCIO */}
       {activeTab === 'inicio' && (
         <>
-          {/* HERO + CARROSSEL */}
           <section
             className="w-full bg-cover bg-center bg-no-repeat"
             style={{ backgroundImage: "url('/fundo-portal.png')" }}
@@ -3257,11 +3279,10 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                           {slide.isCatarse ? <Heart className="w-4 h-4" /> : <Instagram className="w-4 h-4" />}
                           {slide.instagramLabel}
                         </a>
-                    </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Barra de progresso de 5 segundos */}
                   <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-white/10">
                     <div
                       key={currentSlide}
@@ -3306,7 +3327,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* 4 QUADRADOS DOS CLUBES */}
           <section className="bg-[#07244b] border-b border-white/10 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -3361,7 +3381,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* #FAMÍLIADOANDO */}
           <section className="bg-white border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3451,7 +3470,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* PRÓXIMOS EVENTOS */}
           <section className="bg-slate-50 border-b border-slate-200 text-slate-900 py-14">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3581,7 +3599,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* LIVROS LIDOS COM O CLUBE (4 CATÁLOGOS SEPARADOS) */}
           <section className="bg-slate-100 text-slate-900 py-16">
             <div className="max-w-7xl mx-auto px-6 space-y-12">
               {CLUB_CATALOGS.map((catalog) => (
@@ -3637,7 +3654,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* MURAL DE CONVERSAS (ANTES DA ROTA DA OFENSIVA) */}
           <section className="bg-slate-50 border-t border-b border-slate-200 text-slate-900 py-12">
             <div className="max-w-7xl mx-auto px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -3695,14 +3711,14 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                               >
                                 <div className="w-6 h-6 rounded-full bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0 overflow-hidden">
                                   {p.photoUrl ? (
-                              <img
-                                src={p.photoUrl}
-                                alt={p.name}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
+                                    <img
+                                      src={p.photoUrl}
+                                      alt={p.name}
+                                      loading="lazy"
+                                      decoding="async"
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
                                     p.name.charAt(0).toUpperCase()
                                   )}
                                 </div>
@@ -3733,7 +3749,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       required
                       value={newPostText}
                       onChange={(e) => setNewPostText(e.target.value)}
-                      placeholder="Escreva seu comentário ou resenha..."
+                      placeholder="Escreva seu comentário..."
                       className="w-full resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                     />
                   </div>
@@ -3747,7 +3763,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       />
                       Spoiler
                     </label>
-                   <button
+                    <button
                       type="submit"
                       disabled={isSubmitting}
                       className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
@@ -3757,7 +3773,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                   </div>
                 </form>
 
-               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
                     <div className="flex items-center gap-2">
@@ -3773,7 +3789,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       </button>
                     </div>
                   </div>
-                 {isInitialLoading ? (
+                  {isInitialLoading ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200 gap-2">
                       <RefreshCw className="w-5 h-5 text-[#07244b]/50 animate-spin" />
                       <p className="text-xs font-semibold text-slate-500">Carregando comentários...</p>
@@ -3808,33 +3824,31 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* CAIXA AZUL SABADANDO */}
-<section className="bg-[#07244b] border-b border-white/10 py-10">
-  <div className="max-w-7xl mx-auto px-6">
-    <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
-      <div className="space-y-2 max-w-2xl text-center md:text-left">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
-          <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
-        </span>
-        <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
-          SabadANDO: 12 horas de leitura coletiva
-        </h2>
-        <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-          No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Sol de Limão</strong>. Venha passar o sábado lendo e conversando com a comunidade!
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => setActiveTab('sabadando')}
-        className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-      >
-        Ver página do SabadANDO
-      </button>
-    </div>
-  </div>
-</section>
-          
-          {/* ROTA DA OFENSIVA (3 MESES + REGRAS COMPLETAS) */}
+          <section className="bg-[#07244b] border-b border-white/10 py-10">
+            <div className="max-w-7xl mx-auto px-6">
+              <div className="bg-gradient-to-r from-[#0c3a75] via-[#0a2f60] to-[#07244b] border border-[#5ce1e6]/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="space-y-2 max-w-2xl text-center md:text-left">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full">
+                    <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+                  </span>
+                  <h2 className="font-serif italic font-bold text-2xl sm:text-3xl text-white">
+                    SabadANDO: 12 horas de leitura coletiva
+                  </h2>
+                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                    No dia <strong>16/01</strong>, temos o nosso primeiro SabadANDO do ano na Twitch e Kick com a leitura de <strong>Sol de Limão</strong>. Venha passar o sábado lendo e conversando com a comunidade!
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('sabadando')}
+                  className="shrink-0 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
+                >
+                  Ver página do SabadANDO
+                </button>
+              </div>
+            </div>
+          </section>
+
           <section id="rota-da-ofensiva" className="bg-white text-slate-900 py-16 scroll-mt-20">
             <div className="max-w-7xl mx-auto px-6 space-y-10">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -3890,7 +3904,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
             </div>
           </section>
 
-          {/* SOBRE O ANDREY OLIVEIRA */}
           <section className="bg-slate-50 border-t border-slate-200 text-slate-900 py-14">
             <div className="max-w-5xl mx-auto px-6">
               <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row items-center gap-6">
@@ -3925,7 +3938,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
           style={{ backgroundImage: "url('/fundo-portal.png')" }}
         >
           <main className={`mx-auto px-4 sm:px-6 py-10 pb-20 ${activeTab === 'cronograma' ? 'max-w-7xl' : 'max-w-5xl'}`}>
-            {/* ABA COMUNIDADE / MURAL DE CONVERSAS */}
             {activeTab === 'comunidade' && (
               <div className="max-w-2xl mx-auto space-y-6">
                 <form onSubmit={handleCreatePost} className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl space-y-4">
@@ -3953,7 +3965,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                               <p className="p-3 text-xs text-slate-500 text-center">Nenhum membro encontrado.</p>
                             ) : (
                               filteredCommentParticipants.map((p) => (
-                               <button
+                                <button
                                   key={p.id}
                                   type="button"
                                   onClick={() => {
@@ -4015,7 +4027,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                     )}
                   </div>
 
-                  {/* Opção de Cadastrar Resenha */}
                   <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3.5 space-y-3">
                     <label className="flex items-center gap-2 text-xs font-bold text-purple-900 cursor-pointer">
                       <input
@@ -4065,7 +4076,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                             Pesquise ou escolha o livro abaixo (1 resenha por livro e até 2 resenhas por semana, de domingo a sábado):
                           </p>
 
-                          {/* Campo de pesquisa */}
                           <div className="relative">
                             <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
                             <input
@@ -4087,7 +4097,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                             )}
                           </div>
 
-                          {/* Lista agrupada por clube (todos os quadradinhos visíveis) */}
                           {clubEntries.length === 0 ? (
                             <div className="bg-white border border-dashed border-purple-300 rounded-xl p-4 text-center text-xs text-purple-900 font-semibold">
                               Esse livro nunca foi lido na comunidade do Ando.
@@ -4170,7 +4179,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       />
                       Contém spoiler
                     </label>
-                   <button
+                    <button
                       type="submit"
                       disabled={isSubmitting}
                       className="inline-flex items-center gap-1.5 bg-[#07244b] hover:bg-[#0c3366] text-white text-sm font-semibold px-5 py-2 rounded-full transition disabled:opacity-60"
@@ -4180,7 +4189,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                   </div>
                 </form>
 
-                {/* Feed */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between px-1">
                     <p className="text-xs font-semibold text-white/90">
@@ -4207,239 +4215,239 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       Ainda não há publicações no mural. Seja a primeira pessoa a comentar!
                     </div>
                   ) : (
-                  posts.map((post) => {
-                    const isHidden = post.spoiler && !revealedSpoilers[post.id];
-                   return (
-                      <div
-                        key={post.id}
-                        id={`post-${post.id}`}
-                        className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl transition-all duration-300 ${
-                          highlightedPostId === post.id
-                            ? 'ring-4 ring-[#5ce1e6] scale-[1.01]'
-                            : ''
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
-                              {post.photoUrl ? (
-                                <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
-                              ) : (
-                                post.avatar
-                              )}
-                            </div>
-                            <div>
-                              <p className="font-semibold text-sm">{post.author}</p>
-                              <p className="text-xs text-slate-500">
-                                {post.handle} • {formatTimeAgo(post.createdAt)}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            {post.isReview && (
-                              <span className="text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
-                                Resenha: {post.reviewBook} (+30)
-                              </span>
-                            )}
-                            {post.spoiler && (
-                              <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
-                                Spoiler
-                              </span>
-                            )}
-                            <button
-                              onClick={() => {
-                                setDeleteTarget({ type: 'post', post });
-                                setAdminPasswordInput('');
-                                setAdminPasswordError('');
-                              }}
-                              title="Apagar comentário (Admin)"
-                              className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                       </div>
-
-                        {post.isReview && post.reviewBook && (() => {
-                          const meta = findBookMeta(post.reviewBook);
-                          return (
-                            <div className="mb-3 flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
-                              {meta.cover && (
-                                <img
-                                  src={meta.cover}
-                                  alt={post.reviewBook}
-                                  className="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0"
-                                />
-                              )}
-                              <div className="min-w-0">
-                                <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
-                                  Resenha do livro {meta.month ? `• ${meta.month}` : ''}
-                                </p>
-                                <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
-                                  {post.reviewBook}
-                                </p>
-                                {meta.author && (
-                                  <p className="text-[11px] text-slate-500 truncate">{meta.author}</p>
+                    posts.map((post) => {
+                      const isHidden = post.spoiler && !revealedSpoilers[post.id];
+                      return (
+                        <div
+                          key={post.id}
+                          id={`post-${post.id}`}
+                          className={`bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-5 shadow-xl transition-all duration-300 ${
+                            highlightedPostId === post.id
+                              ? 'ring-4 ring-[#5ce1e6] scale-[1.01]'
+                              : ''
+                          }`}
+                        >
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 rounded-full bg-blue-100 text-[#07244b] font-bold flex items-center justify-center overflow-hidden">
+                                {post.photoUrl ? (
+                                  <img src={post.photoUrl} alt={post.author} className="w-full h-full object-cover" />
+                                ) : (
+                                  post.avatar
                                 )}
                               </div>
-                            </div>
-                          );
-                        })()}
-
-                        {isHidden ? (
-                          <div className="bg-slate-100 rounded-2xl p-4 text-center">
-                            <button
-                              onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
-                            >
-                              <Eye className="w-3.5 h-3.5" /> Revelar spoiler
-                            </button>
-                          </div>
-                        ) : (
-                          <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
-                        )}
-
-                        <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setReplyingTo(replyingTo === post.id ? null : post.id);
-                              setSelectedReplyMember(null);
-                              setReplyMemberSearch('');
-                              setReplyText('');
-                              setReplySpoiler(false);
-                            }}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                            {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
-                          </button>
-                        </div>
-
-                        {replyingTo === post.id && (
-                          <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-                            {!selectedReplyMember ? (
-                              <div className="relative">
-                                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                                <input
-                                  type="text"
-                                  value={replyMemberSearch}
-                                  onChange={(e) => {
-                                    setReplyMemberSearch(e.target.value);
-                                    setReplyMemberDropdownOpen(true);
-                                  }}
-                                  placeholder="Pesquisar seu nome ou @..."
-                                  className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                                />
-                                {replyMemberDropdownOpen && replyMemberSearch.trim() && (
-                                  <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
-                                    {filteredReplyParticipants.map((p) => (
-                                      <button
-                                        key={p.id}
-                                        type="button"
-                                        onClick={() => {
-                                          setSelectedReplyMember(p);
-                                          setReplyMemberDropdownOpen(false);
-                                        }}
-                                        className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
-                                      >
-                                        <span className="font-bold">{p.name}</span>
-                                        <span className="text-slate-400">{p.handle}</span>
-                                      </button>
-                                    ))}
-                                  </div>
-                                )}
+                              <div>
+                                <p className="font-semibold text-sm">{post.author}</p>
+                                <p className="text-xs text-slate-500">
+                                  {post.handle} • {formatTimeAgo(post.createdAt)}
+                                </p>
                               </div>
-                            ) : (
-                              <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
-                                <span className="font-bold text-[#07244b]">
-                                  {selectedReplyMember.name} ({selectedReplyMember.handle})
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {post.isReview && (
+                                <span className="text-[11px] font-bold bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                                  Resenha: {post.reviewBook} (+30)
                                 </span>
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedReplyMember(null)}
-                                  className="text-rose-600 font-semibold"
-                                >
-                                  Trocar
-                                </button>
-                              </div>
-                            )}
-
-                            <textarea
-                              rows="2"
-                              required
-                              value={replyText}
-                              onChange={(e) => setReplyText(e.target.value)}
-                              placeholder={`Responder a ${post.author}...`}
-                              className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
-                            />
-                            <div className="flex items-center justify-between">
-                              <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
-                                <input
-                                  type="checkbox"
-                                  checked={replySpoiler}
-                                  onChange={(e) => setReplySpoiler(e.target.checked)}
-                                  className="rounded text-[#07244b]"
-                                />
-                                Contém spoiler
-                              </label>
-                             <button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                              )}
+                              {post.spoiler && (
+                                <span className="text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-0.5 rounded-full">
+                                  Spoiler
+                                </span>
+                              )}
+                              <button
+                                onClick={() => {
+                                  setDeleteTarget({ type: 'post', post });
+                                  setAdminPasswordInput('');
+                                  setAdminPasswordError('');
+                                }}
+                                title="Apagar comentário (Admin)"
+                                className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
                               >
-                                <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
+                                <Trash2 className="w-4 h-4" />
                               </button>
                             </div>
-                          </form>
-                        )}
+                          </div>
 
-                        {post.replies?.length > 0 && (
-                          <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
-                            {post.replies.map((reply) => (
-                              <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
-                                <div className="flex items-center justify-between mb-1.5">
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
-                                      {reply.photoUrl ? (
-                                        <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
-                                      ) : (
-                                        reply.avatar
-                                      )}
+                          {post.isReview && post.reviewBook && (() => {
+                            const meta = findBookMeta(post.reviewBook);
+                            return (
+                              <div className="mb-3 flex items-center gap-3 bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                                {meta.cover && (
+                                  <img
+                                    src={meta.cover}
+                                    alt={post.reviewBook}
+                                    className="w-12 h-16 object-cover rounded-lg shadow-sm shrink-0"
+                                  />
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700">
+                                    Resenha do livro {meta.month ? `• ${meta.month}` : ''}
+                                  </p>
+                                  <p className="font-serif italic font-bold text-sm text-[#07244b] truncate">
+                                    {post.reviewBook}
+                                  </p>
+                                  {meta.author && (
+                                    <p className="text-[11px] text-slate-500 truncate">{meta.author}</p>
+                                  )}
+                                </div>
+                              </div>
+                            );
+                          })()}
+
+                          {isHidden ? (
+                            <div className="bg-slate-100 rounded-2xl p-4 text-center">
+                              <button
+                                onClick={() => setRevealedSpoilers({ ...revealedSpoilers, [post.id]: true })}
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b]"
+                              >
+                                <Eye className="w-3.5 h-3.5" /> Revelar spoiler
+                              </button>
+                            </div>
+                          ) : (
+                            <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{post.content}</p>
+                          )}
+
+                          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReplyingTo(replyingTo === post.id ? null : post.id);
+                                setSelectedReplyMember(null);
+                                setReplyMemberSearch('');
+                                setReplyText('');
+                                setReplySpoiler(false);
+                              }}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] hover:bg-blue-50 px-3 py-1.5 rounded-full transition"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5" />
+                              {replyingTo === post.id ? 'Cancelar resposta' : 'Responder'}
+                            </button>
+                          </div>
+
+                          {replyingTo === post.id && (
+                            <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                              {!selectedReplyMember ? (
+                                <div className="relative">
+                                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                  <input
+                                    type="text"
+                                    value={replyMemberSearch}
+                                    onChange={(e) => {
+                                      setReplyMemberSearch(e.target.value);
+                                      setReplyMemberDropdownOpen(true);
+                                    }}
+                                    placeholder="Pesquisar seu nome ou @..."
+                                    className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                                  />
+                                  {replyMemberDropdownOpen && replyMemberSearch.trim() && (
+                                    <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                                      {filteredReplyParticipants.map((p) => (
+                                        <button
+                                          key={p.id}
+                                          type="button"
+                                          onClick={() => {
+                                            setSelectedReplyMember(p);
+                                            setReplyMemberDropdownOpen(false);
+                                          }}
+                                          className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
+                                        >
+                                          <span className="font-bold">{p.name}</span>
+                                          <span className="text-slate-400">{p.handle}</span>
+                                        </button>
+                                      ))}
                                     </div>
-                                    <div>
-                                      <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
-                                      <p className="text-[11px] text-slate-500">
-                                        {reply.handle} • {formatTimeAgo(reply.createdAt)}
-                                      </p>
-                                    </div>
-                                  </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <div className="flex items-center justify-between bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs">
+                                  <span className="font-bold text-[#07244b]">
+                                    {selectedReplyMember.name} ({selectedReplyMember.handle})
+                                  </span>
                                   <button
                                     type="button"
-                                    onClick={() => {
-                                      setDeleteTarget({ type: 'reply', post, reply });
-                                      setAdminPasswordInput('');
-                                      setAdminPasswordError('');
-                                    }}
-                                    title="Apagar resposta (Admin)"
-                                    className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                    onClick={() => setSelectedReplyMember(null)}
+                                    className="text-rose-600 font-semibold"
                                   >
-                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Trocar
                                   </button>
                                 </div>
-                                <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
+                              )}
+
+                              <textarea
+                                rows="2"
+                                required
+                                value={replyText}
+                                onChange={(e) => setReplyText(e.target.value)}
+                                placeholder={`Responder a ${post.author}...`}
+                                className="w-full bg-white resize-none border border-slate-200 rounded-xl p-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+                              />
+                              <div className="flex items-center justify-between">
+                                <label className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={replySpoiler}
+                                    onChange={(e) => setReplySpoiler(e.target.checked)}
+                                    className="rounded text-[#07244b]"
+                                  />
+                                  Contém spoiler
+                                </label>
+                                <button
+                                  type="submit"
+                                  disabled={isSubmitting}
+                                  className="inline-flex items-center gap-1 bg-[#07244b] hover:bg-[#0c3366] text-white text-xs font-semibold px-4 py-1.5 rounded-full transition disabled:opacity-60"
+                                >
+                                  <Plus className="w-3.5 h-3.5" /> {isSubmitting ? 'Publicando...' : 'Publicar resposta'}
+                                </button>
                               </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  }))}
+                            </form>
+                          )}
+
+                          {post.replies?.length > 0 && (
+                            <div className="mt-4 pl-4 border-l-2 border-[#5ce1e6] space-y-3">
+                              {post.replies.map((reply) => (
+                                <div key={reply.id} className="bg-slate-50 rounded-2xl p-3.5">
+                                  <div className="flex items-center justify-between mb-1.5">
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-7 h-7 rounded-full bg-[#07244b] text-white text-xs font-bold flex items-center justify-center overflow-hidden">
+                                        {reply.photoUrl ? (
+                                          <img src={reply.photoUrl} alt={reply.author} className="w-full h-full object-cover" />
+                                        ) : (
+                                          reply.avatar
+                                        )}
+                                      </div>
+                                      <div>
+                                        <p className="font-semibold text-xs text-slate-900">{reply.author}</p>
+                                        <p className="text-[11px] text-slate-500">
+                                          {reply.handle} • {formatTimeAgo(reply.createdAt)}
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setDeleteTarget({ type: 'reply', post, reply });
+                                        setAdminPasswordInput('');
+                                        setAdminPasswordError('');
+                                      }}
+                                      title="Apagar resposta (Admin)"
+                                      className="p-1.5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                  <p className="text-xs text-slate-700 leading-relaxed">{reply.content}</p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}
 
-           {/* ABA RESENHAS */}
             {activeTab === 'resenhas' && (() => {
               const filteredReviewBooks = selectedReviewClubFilter
                 ? reviewsByBook.filter((b) => b.club === selectedReviewClubFilter)
@@ -4466,7 +4474,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                       </p>
                     </div>
 
-<div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => loadAllData(true)}
@@ -4477,19 +4485,18 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                         Atualizar
                       </button>
                       <button
-  type="button"
-  onClick={() => {
-    setIsBookReview(true);
-    setActiveTab('comunidade');
-  }}
-  className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
->
-  + Publicar resenha
-</button>
+                        type="button"
+                        onClick={() => {
+                          setIsBookReview(true);
+                          setActiveTab('comunidade');
+                        }}
+                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                      >
+                        + Publicar resenha
+                      </button>
                     </div>
                   </div>
 
-                  {/* Filtros por clube (igual à aba Participantes) */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                     {CLUB_FILTERS.map((club) => {
                       const isSelected = selectedReviewClubFilter === club.id;
@@ -4540,7 +4547,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                     )}
                   </div>
 
-                 {isInitialLoading ? (
+                  {isInitialLoading ? (
                     <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
                       <RefreshCw className="w-7 h-7 text-[#07244b] animate-spin" />
                       <p className="font-bold text-sm text-[#07244b]">Carregando resenhas...</p>
@@ -4572,7 +4579,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                             }`}
                           >
                             <div className="flex flex-col md:flex-row gap-5 items-start">
-                              {/* Capa à esquerda com logo circular do clube no canto superior esquerdo */}
                               <div className="w-36 sm:w-40 shrink-0 mx-auto md:mx-0 flex flex-col items-center md:items-start text-center md:text-left">
                                 <div className="relative w-36 sm:w-40 h-56 rounded-2xl overflow-hidden shadow-lg bg-gradient-to-br from-[#07244b] to-slate-900 text-white">
                                   {clubInfo && (
@@ -4619,7 +4625,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                                 </span>
                               </div>
 
-                              {/* Balões rolando para o lado (altura fixa igual à da capa: h-56) */}
                               <div className="flex-1 min-w-0 w-full">
                                 <div className="flex gap-4 overflow-x-auto pb-3 scroll-smooth">
                                   {book.reviews.map((rev) => {
@@ -4706,10 +4711,8 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               );
             })()}
 
-            {/* ABA CONQUISTAS / RANKING */}
             {activeTab === 'conquistas' && (
               <div className="space-y-6">
-                {/* BLOCO 1: Como ganhar pontos */}
                 <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[#5ce1e6]" />
@@ -4743,8 +4746,8 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
-  Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong> e até <strong>2 resenhas por semana</strong> (de domingo a sábado).
-</p>
+                        Vá no <strong>Mural de Conversas</strong>, marque a opção <strong>“Cadastrar resenha de livro lido”</strong>, escolha o livro e publique. Vale <strong>1 resenha por livro</strong> e até <strong>2 resenhas por semana</strong> (de domingo a sábado).
+                      </p>
                     </div>
 
                     <div className="bg-white/10 border border-white/15 rounded-2xl p-4 space-y-2">
@@ -4763,7 +4766,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                   </div>
                 </div>
 
-                {/* BLOCO 2: Pódio com os 3 presentes */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
                   <div className="text-center space-y-1">
                     <h2 className="font-bold text-2xl sm:text-3xl flex items-center justify-center gap-2 font-serif italic text-[#07244b]">
@@ -4817,7 +4819,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                   </div>
                 </div>
 
-                {/* BLOCO 3: Ranking */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-3">
@@ -4840,7 +4841,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                         {isRefreshing ? 'Atualizando...' : 'Atualizar'}
                       </button>
                     </div>
-                    
+
                     <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
                       <button
                         type="button"
@@ -4904,17 +4905,17 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                           Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
                           <strong>{formatDateKeyBR(weekEnd)}</strong>
                         </span>
-                       <button
-  type="button"
-  onClick={() => {
-    const range = getCurrentSunSatRange();
-    setWeekStart(range.start);
-    setWeekEnd(range.end);
-  }}
-  className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
->
-  Voltar para a semana atual (dom–sáb)
-</button> 
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const range = getCurrentSunSatRange();
+                            setWeekStart(range.start);
+                            setWeekEnd(range.end);
+                          }}
+                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+                        >
+                          Voltar para a semana atual (dom–sáb)
+                        </button>
                       </div>
                     </div>
                   )}
@@ -5015,8 +5016,7 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                 </div>
               </div>
             )}
-            
-            {/* ABA PARTICIPANTES */}
+
             {activeTab === 'participantes' && (() => {
               const orderedParticipants = [...allParticipants].reverse();
               const byClub = selectedClubFilter
@@ -5166,7 +5166,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               );
             })()}
 
-            {/* ABA CRONOGRAMA */}
             {activeTab === 'cronograma' && (
               <div className="space-y-6">
                 <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 shadow-xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -5314,7 +5313,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               </div>
             )}
 
-            {/* ABA ROTA DA OFENSIVA */}
             {activeTab === 'rota' && (
               <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-8">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -5369,7 +5367,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               </div>
             )}
 
-            {/* ABA DESENCALHANDO ESTANTE 2027 */}
             {activeTab === 'desencalhando' && (() => {
               const userDoc = activeDesencalhandoUser
                 ? desencalhandoDocs.find((d) => d.id === activeDesencalhandoUser.id)
@@ -5393,7 +5390,6 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                         Tire os livros parados da estante! Cada desafio cumprido vale <strong>+25 pontos</strong> no Ranking. É permitido cumprir <strong>2 desafios por semana</strong> (de <strong>domingo a sábado</strong>).
                       </p>
 
-                      {/* Busca + senha */}
                       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
                         {!activeDesencalhandoUser ? (
                           <div className="relative">
@@ -5469,14 +5465,15 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                                   Desbloqueado ✓
                                 </p>
                                 <p className="font-bold text-sm text-[#07244b] truncate">
-                                  {activeDesencalhandoUser.name}
+                                  {activeDesencalhandoUser.name}{' '}
+                                  <span className="font-normal text-slate-500">({activeDesencalhandoUser.handle})</span>
                                 </p>
                               </div>
                             </div>
 
                             <div className="flex items-center gap-2 shrink-0">
                               <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-1.5 text-center">
-                                <p className="text-[10px] text-emerald-700 font-bold uppercase">Feitos</p>
+                                <p className="text-[10px] text-emerald-700 font-bold uppercase">Concluídos</p>
                                 <p className="text-lg font-bold text-emerald-700 leading-none">{completedList.length}/50</p>
                               </div>
                               <div className="bg-slate-100 border border-slate-200 rounded-2xl px-3.5 py-1.5 text-center">
@@ -5485,8 +5482,11 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                               </div>
                               <button
                                 type="button"
-                                onClick={() => setActiveDesencalhandoUser(null)}
-                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 transition"
+                                onClick={() => {
+                                  setActiveDesencalhandoUser(null);
+                                  triggerBotAlert('Sessão encerrada.');
+                                }}
+                                className="p-2 rounded-full bg-white border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 transition"
                                 title="Trocar participante"
                               >
                                 <LogOut className="w-4 h-4" />
@@ -5498,62 +5498,68 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
                     </div>
 
                     <div className="lg:col-span-5 bg-[#07244b] text-white rounded-3xl p-6 shadow-md space-y-3">
-                      <h3 className="font-serif italic font-bold text-xl">
-                        Regras do Desafio
-                      </h3>
+                      <h3 className="font-serif italic font-bold text-xl">Regras do Desafio</h3>
                       <ul className="space-y-2 text-xs sm:text-sm text-white/90 leading-relaxed list-disc pl-4">
-                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking Semanal, Mensal e Geral.</li>
-                        <li>Você pode concluir apenas <strong>2 desafios por semana</strong> (ciclo de <strong>domingo a sábado</strong>).</li>
-                        <li>Ao concluir um desafio, ele fica marcado como feito e a trava semanal é ativada até o próximo domingo.</li>
+                        <li>Cada desafio concluído vale <strong>+25 pontos</strong> no Ranking.</li>
+                        <li>Limite de <strong>2 desafios por semana</strong> (de domingo a sábado).</li>
+                        <li>Cada desafio só pode ser marcado uma vez.</li>
+                        <li>Após confirmar, apenas o Ando pode corrigir marcações.</li>
                       </ul>
-                      {activeDesencalhandoUser && alreadyCompletedThisWeek && (
-                        <div className="bg-amber-500/20 border border-amber-300/50 text-amber-100 rounded-2xl p-3 text-xs font-semibold">
-                          Você já cumpriu seus desafios desta semana (domingo a sábado). Volte no próximo domingo para marcar mais dois desafios!
-                        </div>
-                      )}
                     </div>
                   </div>
 
-                  {/* 5 Blocos com os 50 desafios */}
-                  <div className="space-y-8">
+                  <div className="space-y-6">
                     {DESENCALHANDO_CATEGORIES.map((category) => (
                       <div key={category.id} className="space-y-3">
                         <h3 className="font-serif italic font-bold text-xl text-[#07244b] border-b border-slate-200 pb-2">
                           {category.title}
                         </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                          {category.challenges.map((ch) => {
-                            const isDone = completedList.some((c) => c.challengeId === ch.id);
-                            const isLocked = !isDone && alreadyCompletedThisWeek && activeDesencalhandoUser;
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {category.challenges.map((challenge) => {
+                            const doneRecord = completedList.find((c) => c.challengeId === challenge.id);
+                            const isDone = Boolean(doneRecord);
+                            const isBlockedByWeekLimit =
+                              Boolean(activeDesencalhandoUser) && !isDone && alreadyCompletedThisWeek;
+
                             return (
                               <button
-                                key={ch.id}
+                                key={challenge.id}
                                 type="button"
-                                disabled={isDone || isLocked}
-                                onClick={() => handleRequestDesencalhandoChallenge(ch)}
-                                className={`rounded-2xl border p-4 text-left flex flex-col justify-between gap-2 transition ${
+                                disabled={!activeDesencalhandoUser || isDone || isBlockedByWeekLimit}
+                                onClick={() => handleRequestDesencalhandoChallenge(challenge)}
+                                className={`text-left p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${
                                   isDone
-                                    ? 'bg-emerald-50 border-emerald-400 text-emerald-950 shadow-sm'
-                                    : isLocked
+                                    ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                                    : isBlockedByWeekLimit
                                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
-                                    : 'bg-white border-slate-200 hover:border-[#07244b] hover:shadow-md cursor-pointer'
+                                    : activeDesencalhandoUser
+                                    ? 'bg-white border-slate-200 hover:border-[#07244b] hover:shadow-sm cursor-pointer'
+                                    : 'bg-slate-50 border-slate-200 text-slate-500 cursor-not-allowed'
                                 }`}
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span
-                                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                                      isDone
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-[#07244b]/10 text-[#07244b]'
-                                    }`}
-                                  >
-                                    {ch.label}
+                                <div className="space-y-1 min-w-0">
+                                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-[#07244b]/10 text-[#07244b] px-2 py-0.5 rounded-full">
+                                    {challenge.label}
                                   </span>
-                                  {isDone && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
+                                  <p className="text-xs sm:text-sm font-semibold leading-snug">
+                                    {challenge.text}
+                                  </p>
+                                  {isDone && doneRecord.date && (
+                                    <p className="text-[11px] text-emerald-700 font-medium">
+                                      Concluído em {formatDateKeyBR(doneRecord.date)}
+                                    </p>
+                                  )}
                                 </div>
-                                <p className="text-xs font-semibold leading-snug">{ch.text}</p>
-                                <span className="text-[10px] font-bold text-slate-500">
-                                  {isDone ? 'Concluído ✓ (+25 pts)' : isLocked ? 'Aguarde domingo' : 'Clique para concluir (+25)'}
+                                <span
+                                  className={`shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${
+                                    isDone
+                                      ? 'bg-emerald-600 text-white'
+                                      : isBlockedByWeekLimit
+                                      ? 'bg-slate-200 text-slate-500'
+                                      : 'bg-[#07244b] text-[#5ce1e6]'
+                                  }`}
+                                >
+                                  {isDone ? 'Feito ✓' : isBlockedByWeekLimit ? 'Limite/sem' : '+25 pts'}
                                 </span>
                               </button>
                             );
@@ -5566,66 +5572,38 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
               );
             })()}
 
-            {/* ABA SABADANDO */}
             {activeTab === 'sabadando' && (
-              <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-10 shadow-xl space-y-6 max-w-4xl mx-auto">
-                <div className="flex flex-col md:flex-row gap-8 items-center">
-                  <div className="w-56 sm:w-64 shrink-0 rounded-2xl overflow-hidden shadow-xl border-2 border-[#07244b]/15 bg-[#07244b] text-white">
-                    {!brokenImages['sabadando-cover'] ? (
-                      <img
-                        src="/foto-sol-limao.jpg"
-                        alt="Sol de Limão"
-                        onError={() =>
-                          setBrokenImages((prev) => ({ ...prev, 'sabadando-cover': true }))
-                        }
-                        className="w-full aspect-[2/3] object-cover"
-                      />
-                    ) : (
-                      <div className="aspect-[2/3] p-6 flex flex-col justify-between bg-gradient-to-br from-[#07244b] via-[#0c3a75] to-sky-900">
-                        <span className="text-[11px] font-bold uppercase tracking-widest bg-[#5ce1e6] text-[#07244b] px-3 py-1 rounded-full w-fit">
-                          16 de Janeiro
-                        </span>
-                        <div>
-                          <p className="text-xs text-[#5ce1e6] font-semibold mb-1">Leitura do SabadANDO</p>
-                          <h3 className="font-serif italic font-bold text-2xl leading-snug">
-                            Sol de Limão
-                          </h3>
-                        </div>
-                      </div>
-                    )}
+              <div className="space-y-6">
+                <div className="bg-white/95 backdrop-blur-sm text-[#07244b] rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="space-y-2">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
+                        <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
+                      </span>
+                      <h2 className="font-serif italic font-bold text-3xl sm:text-4xl">
+                        SabadANDO — 12 horas de leitura
+                      </h2>
+                      <p className="text-slate-600 text-sm max-w-2xl">
+                        A nossa maratona mensal de leitura coletiva! Em <strong>16/01</strong>, a leitura escolhida é <strong>Sol de Limão</strong>.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="space-y-4 text-center md:text-left">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-[#5ce1e6]/40 text-[#07244b] px-3 py-1 rounded-full">
-                      <Sparkles className="w-3.5 h-3.5" /> Maratona Mensal em Live
-                    </span>
-                    <h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-[#07244b]">
-                      SabadANDO — 12 horas de leitura
-                    </h2>
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      O <strong>SabadANDO</strong> é a nossa maratona mensal de leitura coletiva transmitida na Twitch e Kick, com 12 horas de sprints, bate-papo, música e muita companhia literária!
-                    </p>
-                    <p className="text-sm text-slate-700 leading-relaxed">
-                      No dia <strong>16 de janeiro de 2027</strong>, o livro escolhido para nos acompanhar durante o SabadANDO é <strong>Sol de Limão</strong>.
-                    </p>
-
-                    <div className="flex flex-wrap justify-center md:justify-start gap-3 pt-2">
-                      <a
-                        href="https://www.twitch.tv/andolivconc"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 bg-[#07244b] hover:bg-[#0c3366] text-white font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
-                      >
-                        <Twitch className="w-4 h-4" /> Acompanhar na Twitch
-                      </a>
-                      <a
-                        href={INDICATIONS_FORM_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-2.5 rounded-full transition shadow-sm"
-                      >
-                        <BookOpen className="w-4 h-4" /> Indicar próximo livro
-                      </a>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Próxima Edição</p>
+                      <p className="font-serif italic font-bold text-lg text-[#07244b]">16 de Janeiro de 2027</p>
+                      <p className="text-xs text-slate-600">12 horas de leitura coletiva em live</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Livro da Vez</p>
+                      <p className="font-serif italic font-bold text-lg text-[#07244b]">Sol de Limão</p>
+                      <p className="text-xs text-slate-600">Leitura compartilhada durante o sábado</p>
+                    </div>
+                    <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Onde Assistir</p>
+                      <p className="font-serif italic font-bold text-lg text-[#07244b]">Twitch & Kick</p>
+                      <p className="text-xs text-slate-600">Canal oficial do @andolivconc</p>
                     </div>
                   </div>
                 </div>
@@ -5635,96 +5613,28 @@ triggerBotAlert(`${newMember.name.trim()} cadastrado(a) com sucesso!`);
         </div>
       )}
 
-      {/* RODAPÉ OFICIAL COMPLETO */}
-
-<footer className="bg-[#07244b] border-t border-white/10 text-white py-14">
-
-<div className="max-w-7xl mx-auto px-6 space-y-10">
-
-<div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-
-<div className="space-y-2 max-w-xl">
-
-<h2 className="font-serif italic font-bold text-3xl sm:text-4xl text-white">
-
-Que tal ler a próxima história com a gente?
-
-</h2>
-
-<p className="text-sm sm:text-base text-white/80">
-
-A participação nos nossos clubes é gratuita e você escolhe entre encontros presenciais em Aracaju ou virtuais no Google Meet. Nosso único clube pago é o exclusivo para os catarsers.
-
-</p>
-
-</div>
-
-
-
-<div className="flex flex-wrap items-center gap-3 shrink-0">
-
-<a
-
-href={FORM_URL}
-
-target="_blank"
-
-rel="noopener noreferrer"
-
-className="inline-flex items-center gap-2 bg-[#5ce1e6] hover:bg-[#49cdd2] text-[#07244b] font-bold text-sm px-6 py-3 rounded-full transition shadow-sm"
-
->
-
-Quero fazer parte <ChevronRight className="w-4 h-4" />
-
-</a>
-
-
-
-<a
-
-href="https://www.instagram.com/andolivconc/"
-
-target="_blank"
-
-rel="noopener noreferrer"
-
-className="inline-flex items-center gap-2 bg-transparent hover:bg-white/10 text-white border border-white/40 font-semibold text-sm px-6 py-3 rounded-full transition"
-
->
-
-<Instagram className="w-4 h-4" /> Seguir @andolivconc
-
-</a>
-
-</div>
-
-</div>
-
-
-
-<div className="border-t border-white/15 pt-8 space-y-4 text-xs sm:text-sm text-white/70 leading-relaxed max-w-4xl">
-
-<p>
-
-Os <strong className="text-white/90">Clubes do Ando</strong> são um projeto literário independente e comunitário idealizado por Andrey Oliveira, criado para incentivar o hábito da leitura, trocar ideias sobre livros e conectar leitores. As atividades não possuem caráter comercial de curso ou consultoria, nem geram vínculo profissional entre a organização e os participantes.
-
-</p>
-
-<p className="text-white/55 text-xs">
-
-Aracaju • Sergipe • Portal Oficial #ClubeDoAndo • 2027
-
-</p>
-
-</div>
-
-</div>
-
-</footer>
-
-</div>
-
-);
-
+      {/* RODAPÉ */}
+      <footer className="bg-[#051a36] border-t border-white/10 text-white/80 py-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <div className="flex items-center gap-3">
+            <img src="/logo.jpg" alt="Clubes do Ando" className="w-8 h-8 rounded-full object-cover" />
+            <span>
+              <strong className="text-white font-serif italic">Clubes do Ando</strong> • Comunidade Literária
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href={FORM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#5ce1e6] transition">
+              Cadastro
+            </a>
+            <a href={INDICATIONS_FORM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#5ce1e6] transition">
+              Indicações
+            </a>
+            <button type="button" onClick={() => setActiveTab('cronograma')} className="hover:text-[#5ce1e6] transition">
+              Cronograma
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
 }
