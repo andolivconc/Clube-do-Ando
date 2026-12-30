@@ -9,7 +9,7 @@ import {
   setDoc,
   arrayUnion,
   doc,
-  onSnapshot,
+  getDocs,
   orderBy,
   query,
 } from 'firebase/firestore';
@@ -39,8 +39,9 @@ import {
   Search,
   Lock,
   LogOut,
-  History,
+ History,
   CheckCircle2,
+  RefreshCw,
 } from 'lucide-react';
 import {
   ADMIN_EMAIL,
@@ -111,7 +112,70 @@ export default function App() {
     } else {
       window.location.hash = activeTab;
     }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [activeTab]);
+
+  // Fechar modais com a tecla ESC
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key !== 'Escape') return;
+      setActiveMagazine(null);
+      setActiveCatalogBook(null);
+      setActiveAlbum(null);
+      setShowPointsHistory(false);
+      setSelectedCard(null);
+      setCardPasswordTarget(null);
+      setPendingParticipant(null);
+      setPendingDesencalhandoUser(null);
+      setConfirmDesencalhandoChallenge(null);
+      setDeleteTarget(null);
+      setShowAddBook(false);
+      setShowAddMember(false);
+      setClubsMenuOpen(false);
+      setCommunityMenuOpen(false);
+      setProjectsMenuOpen(false);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, []);
+
+  // Travar a rolagem da página de fundo enquanto qualquer modal estiver aberto
+  useEffect(() => {
+    const hasOpenModal = Boolean(
+      activeMagazine ||
+        activeCatalogBook ||
+        activeAlbum ||
+        showPointsHistory ||
+        selectedCard ||
+        cardPasswordTarget ||
+        pendingParticipant ||
+        pendingDesencalhandoUser ||
+        confirmDesencalhandoChallenge ||
+        deleteTarget ||
+        showAddBook ||
+        showAddMember
+    );
+
+    document.body.style.overflow = hasOpenModal ? 'hidden' : '';
+
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [
+    activeMagazine,
+    activeCatalogBook,
+    activeAlbum,
+    showPointsHistory,
+    selectedCard,
+    cardPasswordTarget,
+    pendingParticipant,
+    pendingDesencalhandoUser,
+    confirmDesencalhandoChallenge,
+    deleteTarget,
+    showAddBook,
+    showAddMember,
+  ]);
 
   const [clubsMenuOpen, setClubsMenuOpen] = useState(false);
   const [communityMenuOpen, setCommunityMenuOpen] = useState(false);
@@ -208,6 +272,8 @@ export default function App() {
 
   const [toast, setToast] = useState(null);
   const [brokenImages, setBrokenImages] = useState({});
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   const slide = FEATURED_SLIDES[currentSlide];
 
@@ -360,54 +426,39 @@ export default function App() {
     }, 3500);
   };
   
-  useEffect(() => {
-    const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const loadedPosts = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setPosts(loadedPosts);
-    });
-    return () => unsubscribe();
-  }, []);
+const loadAllData = async (showFeedback = false) => {
+    setIsRefreshing(true);
+    try {
+      const [commentsSnap, streaksSnap, desencSnap, participantsSnap] = await Promise.all([
+        getDocs(query(collection(db, 'comments'), orderBy('createdAt', 'desc'))),
+        getDocs(collection(db, 'streaks')),
+        getDocs(collection(db, 'desencalhando')),
+        getDocs(collection(db, 'participants')),
+      ]);
+
+      setPosts(commentsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setStreaksDocs(streaksSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setDesencalhandoDocs(desencSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+      setExtraParticipants(participantsSnap.docs.map((docItem) => ({ id: docItem.id, ...docItem.data() })));
+
+      if (showFeedback) {
+        triggerBotAlert('Dados atualizados com sucesso!');
+      }
+    } catch (err) {
+      console.error('Erro ao carregar dados:', err);
+      if (showFeedback) {
+        triggerBotAlert('Não foi possível atualizar agora. Tente novamente.');
+      }
+  } finally {
+      setIsRefreshing(false);
+      setIsInitialLoading(false);
+    }
+  }; 
 
   useEffect(() => {
-    const q = query(collection(db, 'streaks'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setStreaksDocs(rows);
-    });
-    return () => unsubscribe();
+    loadAllData(false);
   }, []);
-
-  useEffect(() => {
-    const q = query(collection(db, 'desencalhando'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setDesencalhandoDocs(rows);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    const q = query(collection(db, 'participants'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const rows = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setExtraParticipants(rows);
-    });
-    return () => unsubscribe();
-  }, []);
-
+  
  const allParticipants = useMemo(
     () => [...PARTICIPANTS, ...extraParticipants],
     [extraParticipants]
@@ -657,7 +708,7 @@ export default function App() {
       weekKey: currentWeekKey,
     };
 
-    try {
+   try {
       await updateDoc(doc(db, 'desencalhando', activeDesencalhandoUser.id), {
         handle: activeDesencalhandoUser.handle,
         name: activeDesencalhandoUser.name,
@@ -668,6 +719,25 @@ export default function App() {
           name: activeDesencalhandoUser.name,
           completed: [entry],
         });
+      });
+      setDesencalhandoDocs((prev) => {
+        const exists = prev.some((d) => d.id === activeDesencalhandoUser.id);
+        if (exists) {
+          return prev.map((d) =>
+            d.id === activeDesencalhandoUser.id
+              ? { ...d, completed: [...(d.completed || []), entry] }
+              : d
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: activeDesencalhandoUser.id,
+            handle: activeDesencalhandoUser.handle,
+            name: activeDesencalhandoUser.name,
+            completed: [entry],
+          },
+        ];
       });
       triggerBotAlert(`Desafio "${challenge.text}" concluído! +25 pontos no ranking!`);
     } catch {
@@ -742,7 +812,7 @@ export default function App() {
     }
     setCheckedDates2027([...checkedDates2027, dateKey]);
 
-    try {
+  try {
       await updateDoc(doc(db, 'streaks', activeStreakUser.id), {
         handle: activeStreakUser.handle,
         name: activeStreakUser.name,
@@ -753,6 +823,25 @@ export default function App() {
           name: activeStreakUser.name,
           dates: [dateKey],
         });
+      });
+      setStreaksDocs((prev) => {
+        const exists = prev.some((d) => d.id === activeStreakUser.id);
+        if (exists) {
+          return prev.map((d) =>
+            d.id === activeStreakUser.id
+              ? { ...d, dates: Array.from(new Set([...(d.dates || []), dateKey])) }
+              : d
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: activeStreakUser.id,
+            handle: activeStreakUser.handle,
+            name: activeStreakUser.name,
+            dates: [dateKey],
+          },
+        ];
       });
       triggerBotAlert(`Dia ${day}/${String(monthIndex + 1).padStart(2, '0')} marcado! +10 pts no ranking!`);
     } catch {
@@ -816,8 +905,8 @@ export default function App() {
     const reviewBookObj = availableReviewBooks.find((b) => b.title === selectedReviewBook);
     const currentWeekKey = getCurrentSunSatWeekKey();
 
-    try {
-      await addDoc(collection(db, 'comments'), {
+   try {
+      const newPostData = {
         authorId: selectedCommentMember.id,
         author: selectedCommentMember.name,
         handle: selectedCommentMember.handle,
@@ -830,7 +919,10 @@ export default function App() {
         isReview: isBookReview,
         reviewBook: isBookReview ? selectedReviewBook : '',
         reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
-      });
+        replies: [],
+      };
+      const docRef = await addDoc(collection(db, 'comments'), newPostData);
+      setPosts((prev) => [{ id: docRef.id, ...newPostData }, ...prev]);
       setSelectedCommentMember(null);
       setCommentMemberSearch('');
       setNewPostText('');
@@ -868,10 +960,15 @@ export default function App() {
       spoiler: replySpoiler,
     };
 
-    try {
+   try {
       await updateDoc(doc(db, 'comments', postId), {
         replies: arrayUnion(newReply),
       });
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId ? { ...p, replies: [...(p.replies || []), newReply] } : p
+        )
+      );
       setSelectedReplyMember(null);
       setReplyMemberSearch('');
       setReplyText('');
@@ -892,6 +989,7 @@ export default function App() {
 
       if (deleteTarget.type === 'post') {
         await deleteDoc(doc(db, 'comments', deleteTarget.post.id));
+        setPosts((prev) => prev.filter((p) => p.id !== deleteTarget.post.id));
         triggerBotAlert('Comentário/resenha removido pelo administrador.');
       } else if (deleteTarget.type === 'reply') {
         const updatedReplies = (deleteTarget.post.replies || []).filter(
@@ -900,6 +998,11 @@ export default function App() {
         await updateDoc(doc(db, 'comments', deleteTarget.post.id), {
           replies: updatedReplies,
         });
+        setPosts((prev) =>
+          prev.map((p) =>
+            p.id === deleteTarget.post.id ? { ...p, replies: updatedReplies } : p
+          )
+        );
         triggerBotAlert('Resposta removida pelo administrador.');
       } else if (deleteTarget.type === 'point') {
         const { item } = deleteTarget;
@@ -911,6 +1014,11 @@ export default function App() {
           await updateDoc(doc(db, 'desencalhando', item.meta.participantId), {
             completed: updatedCompleted,
           });
+          setDesencalhandoDocs((prev) =>
+            prev.map((d) =>
+              d.id === item.meta.participantId ? { ...d, completed: updatedCompleted } : d
+            )
+          );
           triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
         } else if (item.type === 'streak') {
           const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
@@ -920,12 +1028,18 @@ export default function App() {
           await updateDoc(doc(db, 'streaks', item.meta.participantId), {
             dates: updatedDates,
           });
+          setStreaksDocs((prev) =>
+            prev.map((d) =>
+              d.id === item.meta.participantId ? { ...d, dates: updatedDates } : d
+            )
+          );
           if (activeStreakUser?.id === item.meta.participantId) {
             setCheckedDates2027(updatedDates);
           }
           triggerBotAlert('Presença removida da Rota da Ofensiva (-10 pts).');
         } else if (item.type === 'review') {
           await deleteDoc(doc(db, 'comments', item.meta.reviewId));
+          setPosts((prev) => prev.filter((p) => p.id !== item.meta.reviewId));
           triggerBotAlert('Resenha removida (-30 pts).');
         }
       }
@@ -953,7 +1067,7 @@ export default function App() {
     try {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
-      await addDoc(collection(db, 'participants'), {
+     const memberData = {
         name: newMember.name.trim(),
         handle: cleanHandle,
         password: newMember.password.trim(),
@@ -968,7 +1082,9 @@ export default function App() {
         favAuthor: newMember.favAuthor.trim() || 'A preencher',
         stickers: [],
         stamps: [],
-      });
+      };
+      const docRef = await addDoc(collection(db, 'participants'), memberData);
+      setExtraParticipants((prev) => [...prev, { id: docRef.id, ...memberData }]);
 
       await signOut(auth);
       setShowAddMember(false);
@@ -3272,12 +3388,28 @@ export default function App() {
                   </div>
                 </form>
 
-                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
+               <div className="lg:col-span-5 bg-white border border-slate-200 rounded-3xl p-4 shadow-sm flex flex-col">
                   <div className="flex items-center justify-between mb-2.5">
                     <p className="text-xs font-bold text-[#07244b]">Mais recentes</p>
-                    <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] text-slate-400 font-medium">{posts.length}</span>
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        title="Atualizar comentários"
+                        className="p-1 rounded-full text-slate-400 hover:text-[#07244b] hover:bg-slate-100 transition disabled:opacity-50"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                      </button>
+                    </div>
                   </div>
-                  {posts.length === 0 ? (
+                 {isInitialLoading ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200 gap-2">
+                      <RefreshCw className="w-5 h-5 text-[#07244b]/50 animate-spin" />
+                      <p className="text-xs font-semibold text-slate-500">Carregando comentários...</p>
+                    </div>
+                  ) : posts.length === 0 ? (
                     <div className="flex-1 flex flex-col items-center justify-center text-center py-6 px-3 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
                       <MessageSquare className="w-5 h-5 text-[#07244b]/40 mb-1.5" />
                       <p className="text-xs font-semibold text-slate-600">Ainda não há comentários.</p>
@@ -3680,7 +3812,32 @@ export default function App() {
 
                 {/* Feed */}
                 <div className="space-y-4">
-                  {posts.map((post) => {
+                  <div className="flex items-center justify-between px-1">
+                    <p className="text-xs font-semibold text-white/90">
+                      {posts.length} {posts.length === 1 ? 'publicação' : 'publicações'} no mural
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => loadAllData(true)}
+                      disabled={isRefreshing}
+                      className="inline-flex items-center gap-1.5 bg-white/95 hover:bg-white text-[#07244b] font-semibold text-xs px-3.5 py-1.5 rounded-full transition shadow-sm disabled:opacity-60"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                      {isRefreshing ? 'Atualizando...' : 'Atualizar'}
+                    </button>
+                  </div>
+
+                  {isInitialLoading ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
+                      <RefreshCw className="w-6 h-6 text-[#07244b] animate-spin" />
+                      <p className="text-sm font-semibold text-[#07244b]">Carregando mural...</p>
+                    </div>
+                  ) : posts.length === 0 ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-8 shadow-xl text-center text-sm">
+                      Ainda não há publicações no mural. Seja a primeira pessoa a comentar!
+                    </div>
+                  ) : (
+                  posts.map((post) => {
                     const isHidden = post.spoiler && !revealedSpoilers[post.id];
                    return (
                       <div
@@ -3906,7 +4063,7 @@ export default function App() {
                         )}
                       </div>
                     );
-                  })}
+                  }))}
                 </div>
               </div>
             )}
@@ -3938,13 +4095,24 @@ export default function App() {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('comunidade')}
-                      className="shrink-0 bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
-                    >
-                      + Publicar resenha
-                    </button>
+<div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        className="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-[#07244b] font-semibold text-xs px-4 py-2.5 rounded-full transition disabled:opacity-60"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                        Atualizar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('comunidade')}
+                        className="bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold text-xs sm:text-sm px-5 py-2.5 rounded-full transition"
+                      >
+                        + Publicar resenha
+                      </button>
+                    </div>
                   </div>
 
                   {/* Filtros por clube (igual à aba Participantes) */}
@@ -3998,7 +4166,12 @@ export default function App() {
                     )}
                   </div>
 
-                  {sortedReviewBooks.length === 0 ? (
+                 {isInitialLoading ? (
+                    <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl flex flex-col items-center justify-center gap-2 text-center">
+                      <RefreshCw className="w-7 h-7 text-[#07244b] animate-spin" />
+                      <p className="font-bold text-sm text-[#07244b]">Carregando resenhas...</p>
+                    </div>
+                  ) : sortedReviewBooks.length === 0 ? (
                     <div className="bg-white/95 text-slate-600 rounded-3xl p-10 shadow-xl text-center space-y-2">
                       <BookOpen className="w-8 h-8 text-[#07244b]/40 mx-auto" />
                       <p className="font-bold text-base text-[#07244b]">
@@ -4273,15 +4446,27 @@ export default function App() {
                 {/* BLOCO 3: Ranking */}
                 <div className="bg-white/95 backdrop-blur-sm text-slate-900 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
-                        Acompanhe o ranking da Comunidade do Ando
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Classificação atualizada em tempo real com todos os membros pontuados.
-                      </p>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <div>
+                        <h3 className="font-bold text-xl sm:text-2xl font-serif italic text-[#07244b]">
+                          Acompanhe o ranking da Comunidade do Ando
+                        </h3>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Classificação com todos os membros pontuados.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => loadAllData(true)}
+                        disabled={isRefreshing}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#07244b] bg-slate-100 hover:bg-slate-200 border border-slate-200 px-3 py-1.5 rounded-full transition disabled:opacity-60"
+                        title="Atualizar dados do ranking"
+                      >
+                        <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+                        {isRefreshing ? 'Atualizando...' : 'Atualizar'}
+                      </button>
                     </div>
-
+                    
                     <div className="flex bg-slate-100 p-1 rounded-full text-xs font-semibold w-fit">
                       <button
                         type="button"
