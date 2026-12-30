@@ -2312,6 +2312,46 @@ const allParticipants = [
     });
   };
 
+  const handleMigrateParticipantsToFirestore = async () => {
+    try {
+      await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
+
+      for (const p of PARTICIPANTS) {
+        const otherClubs = Array.isArray(p.clubs)
+          ? p.clubs.filter((c) => c !== p.mainClub)
+          : [];
+
+        await setDoc(
+          doc(db, 'participants', p.id),
+          {
+            name: p.name,
+            handle: p.handle,
+            password: String(p.password || ''),
+            platform: p.platform || 'instagram',
+            photoUrl: p.photoUrl || '',
+            mainClub: p.mainClub || 'Clube do Ando',
+            clubs: otherClubs,
+            joinDate: p.joinDate || 'jan/2025',
+            favBook: p.favBook || 'A preencher',
+            favCharacter: p.favCharacter || 'A preencher',
+            favGenre: p.favGenre || 'A preencher',
+            favAuthor: p.favAuthor || 'A preencher',
+            stickers: Array.isArray(p.stickers) ? p.stickers : [],
+            stamps: Array.isArray(p.stamps) ? p.stamps : [],
+            hidden: false,
+          },
+          { merge: true }
+        );
+      }
+
+      await signOut(auth);
+      triggerBotAlert(`${PARTICIPANTS.length} participantes enviados para o Firestore!`);
+    } catch (err) {
+      console.error(err);
+      setMemberAdminError('Erro na migração. Confira a senha do admin e as regras do Firestore.');
+    }
+  };
+
   const handleAddMember = async (e) => {
     e.preventDefault();
     if (!newMember.name.trim() || !newMember.handle.trim() || !newMember.password.trim()) {
@@ -3866,12 +3906,20 @@ const allParticipants = [
               <p className="text-xs text-rose-600 font-semibold">{memberAdminError}</p>
             )}
 
-           <div className="flex flex-col gap-2.5 pt-2">
+          <div className="flex flex-col gap-2.5 pt-2">
               <button
                 type="submit"
                 className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
               >
                 {editingMemberId ? 'Salvar alterações' : 'Salvar participante'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleMigrateParticipantsToFirestore}
+                className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 rounded-full transition"
+              >
+                Migrar array PARTICIPANTS para o Firestore (1x)
               </button>
 
               {editingMemberId && (
