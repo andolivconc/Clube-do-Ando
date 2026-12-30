@@ -43,7 +43,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 
-// TROQUE PELA SUA SENHA SECRETA DE ADMINISTRADOR
+
 const ADMIN_EMAIL = 'andolivconc@gmail.com';
 
 const FORM_URL = 'https://forms.gle/NaKnyoD1MCdWcZaLA';
@@ -1219,9 +1219,12 @@ export default function App() {
     return VALID_TABS.includes(hash) ? hash : 'inicio';
   });
 
+  const pendingScrollRef = useRef(null);
+
   const scrollToSection = (sectionId) => {
     setActiveTab('inicio');
-    setTimeout(() => {
+    if (pendingScrollRef.current) clearTimeout(pendingScrollRef.current);
+    pendingScrollRef.current = setTimeout(() => {
       const el = document.getElementById(sectionId);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1319,14 +1322,13 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
-  const getCurrentSatFriRange = () => {
+  const getCurrentSunSatRange = () => {
     const now = new Date();
     const dayOfWeek = now.getDay(); // 0=Dom, 1=Seg, ..., 6=Sáb
-    const diffToSaturday = dayOfWeek === 6 ? 0 : -(dayOfWeek + 1);
     const start = new Date(now);
-    start.setDate(now.getDate() + diffToSaturday);
+    start.setDate(now.getDate() - dayOfWeek); // Domingo
     const end = new Date(start);
-    end.setDate(start.getDate() + 6); // Sexta-feira
+    end.setDate(start.getDate() + 6); // Sábado
 
     const toISO = (d) =>
       `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1334,8 +1336,8 @@ export default function App() {
     return { start: toISO(start), end: toISO(end) };
   };
 
-  const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
-  const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
+  const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
+  const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -1540,13 +1542,17 @@ export default function App() {
   
   useEffect(() => {
     const q = query(collection(db, 'comments'), orderBy('createdAt', 'desc'));
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const loadedPosts = snapshot.docs.map((docItem) => ({
-        id: docItem.id,
-        ...docItem.data(),
-      }));
-      setPosts(loadedPosts);
-    });
+    const unsubscribe = onSnapshot(
+      q,
+      (snapshot) => {
+        const loadedPosts = snapshot.docs.map((docItem) => ({
+          id: docItem.id,
+          ...docItem.data(),
+        }));
+        setPosts(loadedPosts);
+      },
+      (err) => console.error('Erro ao ouvir comments:', err)
+    );
     return () => unsubscribe();
   }, []);
 
@@ -1586,7 +1592,16 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  const allParticipants = [...PARTICIPANTS, ...extraParticipants];
+  const hiddenParticipantIds = new Set(
+  extraParticipants
+    .filter((p) => p?.hidden === true && p?.id)
+    .map((p) => p.id)
+);
+
+const allParticipants = [
+  ...PARTICIPANTS.filter((p) => !hiddenParticipantIds.has(p.id) && p.hidden !== true),
+  ...extraParticipants.filter((p) => p?.hidden !== true),
+];
 
   const currentMonthKey = (() => {
     const now = new Date();
@@ -2242,11 +2257,11 @@ export default function App() {
       await signInWithEmailAndPassword(auth, ADMIN_EMAIL, memberAdminPass);
 
       if (editingMemberId && editingMemberIsStatic) {
-        const staticIdx = PARTICIPANTS.findIndex((sp) => sp.id === editingMemberId);
-        if (staticIdx !== -1) {
-          PARTICIPANTS[staticIdx] = { ...PARTICIPANTS[staticIdx], ...payload };
-        }
-        await setDoc(doc(db, 'participants', editingMemberId), payload, { merge: true });
+        await setDoc(
+          doc(db, 'participants', editingMemberId),
+          { ...payload, hidden: false },
+          { merge: true }
+        );
         triggerBotAlert(`${payload.name} atualizado(a) com sucesso!`);
       } else if (editingMemberId) {
         await updateDoc(doc(db, 'participants', editingMemberId), payload);
@@ -2275,11 +2290,11 @@ export default function App() {
       if (isExtra) {
         await deleteDoc(doc(db, 'participants', participant.id));
       } else {
-        const staticIdx = PARTICIPANTS.findIndex((sp) => sp.id === participant.id);
-        if (staticIdx !== -1) {
-          PARTICIPANTS.splice(staticIdx, 1);
-        }
-        await deleteDoc(doc(db, 'participants', participant.id)).catch(() => {});
+        await setDoc(
+          doc(db, 'participants', participant.id),
+          { hidden: true },
+          { merge: true }
+        );
       }
       await signOut(auth);
       setConfirmDeleteMember(null);
@@ -3506,7 +3521,11 @@ export default function App() {
                     type="text"
                     value={memberAdminSearch}
                     onFocus={() => setMemberAdminDropdownOpen(true)}
-                    onBlur={() => setTimeout(() => setMemberAdminDropdownOpen(false), 150)}
+                   onBlur={(e) => {
+  if (!e.currentTarget.parentElement?.parentElement?.contains(e.relatedTarget)) {
+    setMemberAdminDropdownOpen(false);
+  }
+}}
                     onChange={(e) => {
                       setMemberAdminSearch(e.target.value);
                       setMemberAdminDropdownOpen(true);
@@ -5892,7 +5911,7 @@ export default function App() {
                       <div className="flex flex-wrap items-end gap-3">
                         <div>
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                            De (Sábado)
+                            De (Domingo)
                           </label>
                           <input
                             type="date"
@@ -5903,7 +5922,7 @@ export default function App() {
                         </div>
                         <div>
                           <label className="block text-[11px] font-bold uppercase tracking-wider text-[#07244b] mb-1">
-                            Até (Sexta)
+                            Até (Sábado)
                           </label>
                           <input
                             type="date"
@@ -5922,13 +5941,13 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => {
-                            const range = getCurrentSatFriRange();
+                            const range = getCurrentSunSatRange();
                             setWeekStart(range.start);
                             setWeekEnd(range.end);
                           }}
                           className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
                         >
-                          Voltar para a semana atual (sáb–sex)
+                          Voltar para a semana atual (dom-sáb)
                         </button>
                       </div>
                     </div>
