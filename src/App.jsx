@@ -1309,7 +1309,7 @@ export default function App() {
     });
 
     userReviews.forEach((rev) => {
-      const d = rev.createdAt ? new Date(rev.createdAt) : new Date();
+      const d = new Date(toMillis(rev.createdAt));
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const isInWeek =
@@ -1375,9 +1375,10 @@ export default function App() {
     .filter((m) => m[rankingMode] > 0)
     .sort((a, b) => b[rankingMode] - a[rankingMode]);
 
-  const formatTimeAgo = (createdAt) => {
+ const formatTimeAgo = (createdAt) => {
     if (!createdAt) return 'agora';
-    const diffSeconds = Math.floor((Date.now() - createdAt) / 1000);
+    const ms = toMillis(createdAt);
+    const diffSeconds = Math.max(0, Math.floor((Date.now() - ms) / 1000));
     if (diffSeconds < 60) return 'agora mesmo';
     const diffMinutes = Math.floor(diffSeconds / 60);
     if (diffMinutes < 60) return `há ${diffMinutes} min`;
@@ -1477,7 +1478,7 @@ const handleSelectMemberForAdminEdit = (member) => {
 
       if (p.weekKey) return p.weekKey === currentWeekKey;
       if (!p.createdAt) return false;
-      const d = new Date(p.createdAt);
+      const d = new Date(toMillis(p.createdAt));
       const sunday = new Date(d);
       sunday.setDate(d.getDate() - d.getDay());
       const postWeekKey = `${sunday.getFullYear()}-${String(sunday.getMonth() + 1).padStart(2, '0')}-${String(sunday.getDate()).padStart(2, '0')}`;
@@ -1812,6 +1813,7 @@ const handleSelectMemberForAdminEdit = (member) => {
       } else if (deleteTarget.type === 'point') {
         const { item } = deleteTarget;
         if (item.type === 'desencalhando') {
+          if (!item.meta?.participantId) return;
           const userDoc = desencalhandoDocs.find((d) => d.id === item.meta.participantId);
           const updatedCompleted = (userDoc?.completed || []).filter(
             (c) => c.challengeId !== item.meta.challengeId
@@ -1821,6 +1823,7 @@ const handleSelectMemberForAdminEdit = (member) => {
           });
           triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
         } else if (item.type === 'streak') {
+          if (!item.meta?.participantId) return;
           const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
           const updatedDates = (streakDoc?.dates || []).filter(
             (dt) => dt !== item.meta.dateKey
@@ -1833,11 +1836,11 @@ const handleSelectMemberForAdminEdit = (member) => {
           }
           triggerBotAlert('Presença removida da Rota da Ofensiva (-10 pts).');
         } else if (item.type === 'review') {
+          if (!item.meta?.reviewId) return;
           await deleteDoc(doc(db, 'comments', item.meta.reviewId));
           triggerBotAlert('Resenha removida (-30 pts).');
         }
       }
-
      setDeleteTarget(null);
       setAdminPasswordInput('');
       setAdminPasswordError('');
@@ -2156,7 +2159,9 @@ const handleSelectMemberForAdminEdit = (member) => {
     </div>
   );
 
-  const memberAdminDropdownRef = useRef(null);
+ const memberAdminDropdownRef = useRef(null);
+  const commentMemberDropdownRef = useRef(null);
+  const replyMemberDropdownRef = useRef(null);
 
   useEffect(() => {
     if (!memberAdminDropdownOpen) return;
@@ -2183,6 +2188,58 @@ const handleSelectMemberForAdminEdit = (member) => {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [memberAdminDropdownOpen]);
+
+  useEffect(() => {
+    if (!commentMemberDropdownOpen) return;
+
+    const handlePointerDownOutside = (event) => {
+      if (
+        commentMemberDropdownRef.current &&
+        !commentMemberDropdownRef.current.contains(event.target)
+      ) {
+        setCommentMemberDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setCommentMemberDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDownOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDownOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [commentMemberDropdownOpen]);
+
+  useEffect(() => {
+    if (!replyMemberDropdownOpen) return;
+
+    const handlePointerDownOutside = (event) => {
+      if (
+        replyMemberDropdownRef.current &&
+        !replyMemberDropdownRef.current.contains(event.target)
+      ) {
+        setReplyMemberDropdownOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setReplyMemberDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDownOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDownOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [replyMemberDropdownOpen]);
 
   return (
     <div className="min-h-screen bg-[#07244b] text-white font-sans selection:bg-[#5ce1e6] selection:text-[#07244b]">
@@ -4522,13 +4579,13 @@ const handleSelectMemberForAdminEdit = (member) => {
                   <div className="space-y-2">
                     <p className="text-xs font-bold text-[#07244b]">Publicar como membro cadastrado</p>
                     {!selectedCommentMember ? (
-<div className="relative">
+
+                     <div ref={commentMemberDropdownRef} className="relative">
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           value={commentMemberSearch}
                           onFocus={() => setCommentMemberDropdownOpen(true)}
-                          onBlur={() => setTimeout(() => setCommentMemberDropdownOpen(false), 150)}
                           onChange={(e) => {
                             setCommentMemberSearch(e.target.value);
                             setCommentMemberDropdownOpen(true);
@@ -4537,12 +4594,14 @@ const handleSelectMemberForAdminEdit = (member) => {
                           className="w-full border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                         />
                         {commentMemberDropdownOpen && commentMemberSearch.trim() && (
-                          <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                          <div
+                            role="listbox"
+                            className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100"
+                          >
                             {filteredCommentParticipants.map((p) => (
                               <button
                                 key={p.id}
                                 type="button"
-                                onMouseDown={(e) => e.preventDefault()}
                                 onClick={() => {
                                   setSelectedCommentMember(p);
                                   setCommentMemberDropdownOpen(false);
@@ -4562,7 +4621,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                             ))}
                           </div>
                         )}
-                      </div>
+                      </div> 
                     ) : (
                       <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5">
                         <span className="text-xs font-bold text-[#07244b] truncate">
@@ -5120,13 +5179,12 @@ const handleSelectMemberForAdminEdit = (member) => {
                         {replyingTo === post.id && (
                           <form onSubmit={(e) => handleReplySubmit(e, post.id)} className="mt-3 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
                             {!selectedReplyMember ? (
-                              <div className="relative">
+                             <div ref={replyMemberDropdownRef} className="relative">
                                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                                 <input
                                   type="text"
                                   value={replyMemberSearch}
                                   onFocus={() => setReplyMemberDropdownOpen(true)}
-                                  onBlur={() => setTimeout(() => setReplyMemberDropdownOpen(false), 150)}
                                   onChange={(e) => {
                                     setReplyMemberSearch(e.target.value);
                                     setReplyMemberDropdownOpen(true);
@@ -5135,12 +5193,14 @@ const handleSelectMemberForAdminEdit = (member) => {
                                   className="w-full bg-white border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[#07244b]"
                                 />
                                 {replyMemberDropdownOpen && replyMemberSearch.trim() && (
-                                  <div className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100">
+                                  <div
+                                    role="listbox"
+                                    className="absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-xl max-h-40 overflow-y-auto z-30 divide-y divide-slate-100"
+                                  >
                                     {filteredReplyParticipants.map((p) => (
                                       <button
                                         key={p.id}
                                         type="button"
-                                        onMouseDown={(e) => e.preventDefault()}
                                         onClick={() => {
                                           setSelectedReplyMember(p);
                                           setReplyMemberDropdownOpen(false);
