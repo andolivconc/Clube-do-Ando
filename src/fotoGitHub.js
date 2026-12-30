@@ -1,6 +1,7 @@
-const GITHUB_OWNER = 'SEU_USUARIO_OU_ORG';
-const GITHUB_REPO = 'SEU_REPO_DE_FOTOS';
+const GITHUB_OWNER = 'SEU_USUARIO_REAL_DO_GITHUB';
+const GITHUB_REPO = 'SEU_REPO_REAL_DE_FOTOS';
 const GITHUB_BRANCH = 'main';
+const GITHUB_FOLDER = ''; // ex.: 'fotos' ou deixe '' se estiver na raiz
 
 export function normalizarSlugFoto(valor = '') {
   return String(valor || '')
@@ -35,9 +36,11 @@ export function getUrlsFotoGitHub(srcOrSlug = '') {
 
   const addVariants = (path) => {
     if (!path) return;
+    const prefix = GITHUB_FOLDER ? `${GITHUB_FOLDER.replace(/^\/+|\/+$/g, '')}/` : '';
+    const fullPath = path.startsWith(prefix) ? path : `${prefix}${path}`;
     candidates.push(
-      `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${path}`,
-      `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${path}`
+      `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${fullPath}`,
+      `https://cdn.jsdelivr.net/gh/${GITHUB_OWNER}/${GITHUB_REPO}@${GITHUB_BRANCH}/${fullPath}`
     );
   };
 
