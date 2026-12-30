@@ -60,7 +60,7 @@ import {
   MONTH_NAMES,
   formatDateKeyBR,
   getCurrentSunSatWeekKey,
-  getCurrentSatFriRange,
+  getCurrentSunSatRange,
   parseBookMonthSortValue,
   formatTimeAgo,
 } from './utils/dates';
@@ -247,8 +247,8 @@ export default function App() {
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
 
-  const [weekStart, setWeekStart] = useState(() => getCurrentSatFriRange().start);
-  const [weekEnd, setWeekEnd] = useState(() => getCurrentSatFriRange().end);
+  const [weekStart, setWeekStart] = useState(() => getCurrentSunSatRange().start);
+const [weekEnd, setWeekEnd] = useState(() => getCurrentSunSatRange().end);
   const [posts, setPosts] = useState([]);
   const [revealedSpoilers, setRevealedSpoilers] = useState({});
 
@@ -4626,17 +4626,17 @@ const loadAllData = async (showFeedback = false) => {
                           Filtrando de <strong>{formatDateKeyBR(weekStart)}</strong> até{' '}
                           <strong>{formatDateKeyBR(weekEnd)}</strong>
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const range = getCurrentSatFriRange();
-                            setWeekStart(range.start);
-                            setWeekEnd(range.end);
-                          }}
-                          className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
-                        >
-                          Voltar para a semana atual (sáb–sex)
-                        </button>
+                       <button
+  type="button"
+  onClick={() => {
+    const range = getCurrentSunSatRange();
+    setWeekStart(range.start);
+    setWeekEnd(range.end);
+  }}
+  className="text-[11px] font-bold text-[#07244b] underline underline-offset-2 hover:opacity-75 w-fit"
+>
+  Voltar para a semana atual (dom–sáb)
+</button> 
                       </div>
                     </div>
                   )}
