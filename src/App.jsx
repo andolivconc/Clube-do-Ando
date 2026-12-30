@@ -13,8 +13,6 @@ import {
   orderBy,
   query,
 } from 'firebase/firestore';
-import { db } from './firebase';
-import { getUrlsFotoGitHub, normalizarSlugFoto } from './fotoGitHub';
 import {
   ChevronDown,
   ChevronLeft,
