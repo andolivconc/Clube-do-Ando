@@ -133,8 +133,8 @@ const DESENCALHANDO_BADGES = [
     id: 'foguete',
     emoji: '🚀',
     title: 'Leitor Foguete',
-    target: 24,
-    description: 'Você é Leitor Foguete ao concluir 24 desafios, lendo em média 2 livros por mês.',
+    target: ,
+    description: 'Você é Leitor Foguete ao concluir  desafios, lendo em média 2 livros por mês.',
     unlockedStyle: 'bg-gradient-to-br from-sky-100 to-blue-100 border-sky-400 text-sky-950 shadow-md',
   },
   {
@@ -195,7 +195,7 @@ const DESENCALHANDO_CATEGORIES = [
       { id: 21, label: 'DESAFIO 1', text: 'O comprado por impulso' },
       { id: 22, label: 'DESAFIO 2', text: 'O comprado em promoção' },
       { id: 23, label: 'DESAFIO 3', text: 'O ganhado de presente' },
-      { id: 24, label: 'DESAFIO 4', text: 'O comprado por indicação' },
+      { id: , label: 'DESAFIO 4', text: 'O comprado por indicação' },
       { id: 25, label: 'DESAFIO 5', text: 'O comprado por causa da capa' },
       { id: 26, label: 'DESAFIO 6', text: 'O comprado por causa do título' },
       { id: 27, label: 'DESAFIO 7', text: 'O comprado por causa do autor' },
@@ -600,43 +600,43 @@ const CLUB_CATALOGS = [
       {
         title: 'Impostora',
         author: 'R. F. Kuang',
-        month: 'Agosto/2024',
+        month: 'Agosto/20',
         cover: '/capa-impostora.jpg',
       },
       {
         title: 'Lições Sobre Afogamentos',
         author: 'Ava Reid',
-        month: 'Julho/2024',
+        month: 'Julho/20',
         cover: '/capa-licoes-afogamentos.jpg',
       },
       {
         title: 'A Sociedade Supersecreta das Bruxas Rebeldes',
         author: 'Sangu Mandanna',
-        month: 'Junho/2024',
+        month: 'Junho/20',
         cover: '/capa-sociedade-bruxas.jpg',
       },
       {
         title: 'Nunca Saia Sozinho',
         author: 'Charlie Donlea',
-        month: 'Maio/2024',
+        month: 'Maio/20',
         cover: '/capa-nunca-sozinho.jpg',
       },
       {
         title: 'Ensaios Sobre a Cegueira',
         author: 'José Saramago',
-        month: 'Março/2024',
+        month: 'Março/20',
         cover: '/capa-ensaios-cegueira.jpg',
       },
       {
         title: 'A Empregada',
         author: 'Freida McFadden',
-        month: 'Fevereiro/2024',
+        month: 'Fevereiro/20',
         cover: '/capa-empregada.jpg',
       },
       {
         title: 'Não Conte a Ninguém',
         author: 'Harlan Coben',
-        month: 'Janeiro/2024',
+        month: 'Janeiro/20',
         cover: '/capa-nao-conte.jpg',
       },
       {
@@ -692,19 +692,19 @@ const CLUB_CATALOGS = [
       {
         title: 'O Pior dos Noivos',
         author: 'Hanna Linette',
-        month: 'Março/2024',
+        month: 'Março/20',
         cover: '/capa-pior-noivos.jpg',
       },
       {
         title: 'Enquanto a Morte nos Acolhe',
         author: 'Felipe Mateus',
-        month: 'Fevereiro/2024',
+        month: 'Fevereiro/20',
         cover: '/capa-enquanto-morte.jpg',
       },
       {
         title: 'E Foi Assim Que Tudo Mudou',
         author: 'Thais Bergmann',
-        month: 'Janeiro/2024',
+        month: 'Janeiro/20',
         cover: '/capa-assim-mudou.jpg',
       },
       {
@@ -866,8 +866,8 @@ const CLUB_CARD_THEMES = {
     footerText: 'text-purple-100/80',
   },
   default: {
-    bg: 'from-[#07244b] via-[#0c3a75] to-[#04152d] border-sky-300/30',
-    badge: 'bg-[#5ce1e6] text-[#07244b]',
+    bg: 'from-[#074b] via-[#0c3a75] to-[#04152d] border-sky-300/30',
+    badge: 'bg-[#5ce1e6] text-[#074b]',
     photoBorder: 'border-[#5ce1e6]',
     labelText: 'text-sky-300',
     footerText: 'text-sky-200/75',
@@ -1058,7 +1058,7 @@ export default function App() {
   // Ranking e comentários
   const [streaksDocs, setStreaksDocs] = useState([]);
   const [rankingMode, setRankingMode] = useState('mensal');
-  const [participantsVisibleCount, setParticipantsVisibleCount] = useState(24);
+  const [participantsVisibleCount, setParticipantsVisibleCount] = useState(12);
   const [postsVisibleCount, setPostsVisibleCount] = useState(10);
   const [reviewBooksVisibleCount, setReviewBooksVisibleCount] = useState(5);
   const [rankingVisibleCount, setRankingVisibleCount] = useState(5);
