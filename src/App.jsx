@@ -1090,6 +1090,19 @@ export default function App() {
   const [isBookReview, setIsBookReview] = useState(false);
   const [selectedReviewBook, setSelectedReviewBook] = useState('');
   const [reviewBookSearch, setReviewBookSearch] = useState('');
+  const [selectedReviewClub, setSelectedReviewClub] = useState('');
+  const [reviewBooksLimit, setReviewBooksLimit] = useState(4);
+
+  // Senha obrigatória no Mural de Conversas (comentários e respostas)
+  const [pendingCommentMember, setPendingCommentMember] = useState(null);
+  const [commentPasswordInput, setCommentPasswordInput] = useState('');
+  const [commentPasswordError, setCommentPasswordError] = useState('');
+  const [verifiedCommentMemberId, setVerifiedCommentMemberId] = useState(null);
+
+  const [pendingReplyMember, setPendingReplyMember] = useState(null);
+  const [replyPasswordInput, setReplyPasswordInput] = useState('');
+  const [replyPasswordError, setReplyPasswordError] = useState('');
+  const [verifiedReplyMemberId, setVerifiedReplyMemberId] = useState(null);
 
   // Respostas
   const [replyingTo, setReplyingTo] = useState(null);
@@ -1740,11 +1753,46 @@ const handleSelectMemberForAdminEdit = (member) => {
     eventsShelfRef.current.scrollBy({ left: direction === 'left' ? -260 : 260, behavior: 'smooth' });
   };
 
+  const handleUnlockCommentMember = (e) => {
+    e.preventDefault();
+    if (!pendingCommentMember) return;
+    if (!verifyParticipantPassword(pendingCommentMember, commentPasswordInput)) {
+      setCommentPasswordError('Senha incorreta. Digite a senha do participante.');
+      return;
+    }
+    const safeMember = stripParticipantSecret(pendingCommentMember);
+    setSelectedCommentMember(safeMember);
+    setVerifiedCommentMemberId(safeMember.id);
+    setPendingCommentMember(null);
+    setCommentPasswordInput('');
+    setCommentPasswordError('');
+    setCommentMemberDropdownOpen(false);
+    setCommentMemberSearch('');
+    triggerBotAlert(`Usuário ${safeMember.name} verificado para publicar.`);
+  };
+
+  const handleUnlockReplyMember = (e) => {
+    e.preventDefault();
+    if (!pendingReplyMember) return;
+    if (!verifyParticipantPassword(pendingReplyMember, replyPasswordInput)) {
+      setReplyPasswordError('Senha incorreta. Digite a senha do participante.');
+      return;
+    }
+    const safeMember = stripParticipantSecret(pendingReplyMember);
+    setSelectedReplyMember(safeMember);
+    setVerifiedReplyMemberId(safeMember.id);
+    setPendingReplyMember(null);
+    setReplyPasswordInput('');
+    setReplyPasswordError('');
+    setReplyMemberDropdownOpen(false);
+    setReplyMemberSearch('');
+    triggerBotAlert(`Usuário ${safeMember.name} verificado para responder.`);
+  };
 
   const handleCreatePost = async (e) => {
     e.preventDefault();
-    if (!selectedCommentMember) {
-      triggerBotAlert('Pesquise e selecione seu usuário de membro antes de publicar!');
+    if (!selectedCommentMember || verifiedCommentMemberId !== selectedCommentMember.id) {
+      triggerBotAlert('Selecione seu usuário e valide sua senha antes de publicar!');
       return;
     }
     if (!newPostText.trim()) return;
@@ -1755,7 +1803,7 @@ const handleSelectMemberForAdminEdit = (member) => {
         return;
       }
       if (!selectedReviewBook) {
-        triggerBotAlert('Escolha o livro que você está resenhando!');
+        triggerBotAlert('Escolha o clube e o livro que você está resenhando!');
         return;
       }
       if (hasMemberReviewedBook(selectedCommentMember, selectedReviewBook)) {
@@ -1780,13 +1828,16 @@ const handleSelectMemberForAdminEdit = (member) => {
         spoiler: newPostSpoiler,
         isReview: isBookReview,
         reviewBook: isBookReview ? selectedReviewBook : '',
-        reviewClub: isBookReview ? reviewBookObj?.club || '' : '',
+        reviewClub: isBookReview ? reviewBookObj?.club || selectedReviewClub || '' : '',
       });
       setSelectedCommentMember(null);
+      setVerifiedCommentMemberId(null);
       setCommentMemberSearch('');
       setNewPostText('');
       setNewPostSpoiler(false);
       setIsBookReview(false);
+      setSelectedReviewClub('');
+      setReviewBooksLimit(4);
       setSelectedReviewBook('');
       setReviewBookSearch('');
       triggerBotAlert(
@@ -1801,8 +1852,8 @@ const handleSelectMemberForAdminEdit = (member) => {
 
   const handleReplySubmit = async (e, postId) => {
     e.preventDefault();
-    if (!selectedReplyMember) {
-      triggerBotAlert('Pesquise e selecione seu usuário de membro para responder!');
+    if (!selectedReplyMember || verifiedReplyMemberId !== selectedReplyMember.id) {
+      triggerBotAlert('Selecione seu usuário e valide sua senha para responder!');
       return;
     }
     if (!replyText.trim()) return;
@@ -1824,6 +1875,7 @@ const handleSelectMemberForAdminEdit = (member) => {
         replies: arrayUnion(newReply),
       });
       setSelectedReplyMember(null);
+      setVerifiedReplyMemberId(null);
       setReplyMemberSearch('');
       setReplyText('');
       setReplySpoiler(false);
@@ -2432,6 +2484,132 @@ const handleSelectMemberForAdminEdit = (member) => {
         </div>
       )}
 
+{/* Modal de Senha do Mural de Conversas (Publicar) */}
+      {pendingCommentMember && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUnlockCommentMember}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPendingCommentMember(null);
+                setCommentPasswordInput('');
+                setCommentPasswordError('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                <SmartImage
+                  src={pendingCommentMember.photoUrl}
+                  slug={pendingCommentMember.handle || pendingCommentMember.name}
+                  alt={pendingCommentMember.name}
+                  className="w-full h-full object-cover"
+                  fallback={<span className="font-serif italic font-bold text-xl">{pendingCommentMember.name?.charAt(0).toUpperCase()}</span>}
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#07244b] truncate">{pendingCommentMember.name}</p>
+                <p className="text-xs text-slate-500 truncate">{pendingCommentMember.handle}</p>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Digite sua senha para publicar
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={commentPasswordInput}
+                onChange={(e) => {
+                  setCommentPasswordInput(e.target.value);
+                  setCommentPasswordError('');
+                }}
+                placeholder="Sua senha pessoal"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+              {commentPasswordError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{commentPasswordError}</p>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Confirmar usuário
+            </button>
+          </form>
+        </div>
+      )}
+
+      {/* Modal de Senha do Mural de Conversas (Responder) */}
+      {pendingReplyMember && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <form
+            onSubmit={handleUnlockReplyMember}
+            className="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl relative space-y-4"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setPendingReplyMember(null);
+                setReplyPasswordInput('');
+                setReplyPasswordError('');
+              }}
+              className="absolute top-4 right-4 p-2 rounded-full hover:bg-slate-100 text-slate-500"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#07244b] text-[#5ce1e6] flex items-center justify-center shrink-0">
+                <SmartImage
+                  src={pendingReplyMember.photoUrl}
+                  slug={pendingReplyMember.handle || pendingReplyMember.name}
+                  alt={pendingReplyMember.name}
+                  className="w-full h-full object-cover"
+                  fallback={<span className="font-serif italic font-bold text-xl">{pendingReplyMember.name?.charAt(0).toUpperCase()}</span>}
+                />
+              </div>
+              <div className="min-w-0">
+                <p className="font-bold text-sm text-[#07244b] truncate">{pendingReplyMember.name}</p>
+                <p className="text-xs text-slate-500 truncate">{pendingReplyMember.handle}</p>
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-600 mb-1 flex items-center gap-1.5">
+                <Lock className="w-3.5 h-3.5" /> Digite sua senha para responder
+              </label>
+              <input
+                type="password"
+                required
+                autoFocus
+                value={replyPasswordInput}
+                onChange={(e) => {
+                  setReplyPasswordInput(e.target.value);
+                  setReplyPasswordError('');
+                }}
+                placeholder="Sua senha pessoal"
+                className="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#07244b]"
+              />
+              {replyPasswordError && (
+                <p className="text-xs text-rose-600 font-semibold mt-1.5">{replyPasswordError}</p>
+              )}
+            </div>
+            <button
+              type="submit"
+              className="w-full bg-[#07244b] hover:bg-[#0c3366] text-white font-semibold py-2.5 rounded-full transition"
+            >
+              Confirmar usuário
+            </button>
+          </form>
+        </div>
+      )}
+      
       {/* Modal Confirmar Conclusão de Desafio (Desencalhando a Estante) */}
       {confirmDesencalhandoChallenge && (
         <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -4595,7 +4773,9 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 key={p.id}
                                 type="button"
                                 onClick={() => {
-                                  setSelectedCommentMember(p);
+                                  setPendingCommentMember(p);
+                                  setCommentPasswordInput('');
+                                  setCommentPasswordError('');
                                   setCommentMemberDropdownOpen(false);
                                 }}
                                 className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
@@ -4621,8 +4801,12 @@ const handleSelectMemberForAdminEdit = (member) => {
                         </span>
                         <button
                           type="button"
-                          onClick={() => setSelectedCommentMember(null)}
-                          className="text-[11px] text-rose-600 font-semibold"
+                          onClick={() => {
+                            setSelectedCommentMember(null);
+                            setVerifiedCommentMemberId(null);
+                            setSelectedReviewBook('');
+                          }}
+                          className="text-xs font-semibold text-rose-600 hover:underline"
                         >
                           Trocar
                         </button>
@@ -4841,9 +5025,10 @@ const handleSelectMemberForAdminEdit = (member) => {
                                   key={p.id}
                                   type="button"
                                   onClick={() => {
-                                    setSelectedCommentMember(p);
+                                    setPendingCommentMember(p);
+                                    setCommentPasswordInput('');
+                                    setCommentPasswordError('');
                                     setCommentMemberDropdownOpen(false);
-                                    setCommentMemberSearch('');
                                   }}
                                   className="w-full flex items-center gap-3 p-3 hover:bg-blue-50 text-left transition"
                                 >
@@ -4916,20 +5101,15 @@ const handleSelectMemberForAdminEdit = (member) => {
                       const reachedWeeklyLimit = selectedCommentMember && reviewsThisWeek >= 2;
                       const term = reviewBookSearch.trim().toLowerCase();
 
+                      const clubBooks = selectedReviewClub
+                        ? availableReviewBooks.filter((b) => b.club === selectedReviewClub)
+                        : [];
+
                       const filteredBooks = term
-                        ? availableReviewBooks.filter((b) =>
-                            b.title.toLowerCase().includes(term)
-                          )
-                        : availableReviewBooks;
+                        ? clubBooks.filter((b) => b.title.toLowerCase().includes(term))
+                        : clubBooks;
 
-                      const groupedByClub = filteredBooks.reduce((acc, book) => {
-                        const clubKey = book.club || 'Outros Livros';
-                        if (!acc[clubKey]) acc[clubKey] = [];
-                        acc[clubKey].push(book);
-                        return acc;
-                      }, {});
-
-                      const clubEntries = Object.entries(groupedByClub);
+                      const visibleBooks = filteredBooks.slice(0, reviewBooksLimit);
 
                       return (
                         <div className="space-y-3">
@@ -4939,46 +5119,95 @@ const handleSelectMemberForAdminEdit = (member) => {
                             </div>
                           )}
 
-                          <p className="text-[11px] text-purple-800">
-                            Pesquise ou escolha o livro abaixo (1 resenha por livro e até 2 resenhas por semana, de domingo a sábado):
+                          <p className="text-[11px] text-purple-800 font-semibold">
+                            1. Clique na foto do clube onde você vai deixar a resenha:
                           </p>
 
-                          {/* Campo de pesquisa */}
-                          <div className="relative">
-                            <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                            <input
-                              type="text"
-                              value={reviewBookSearch}
-                              onChange={(e) => setReviewBookSearch(e.target.value)}
-                              placeholder="Pesquisar livro..."
-                              className="w-full bg-white border border-purple-200 rounded-xl pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600"
-                            />
-                            {reviewBookSearch && (
-                              <button
-                                type="button"
-                                onClick={() => setReviewBookSearch('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                                aria-label="Limpar busca"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            )}
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            {CLUB_FILTERS.map((club) => {
+                              const isClubSelected = selectedReviewClub === club.id;
+                              return (
+                                <button
+                                  key={club.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedReviewClub(club.id);
+                                    setSelectedReviewBook('');
+                                    setReviewBookSearch('');
+                                    setReviewBooksLimit(4);
+                                  }}
+                                  className={`rounded-2xl p-2.5 border-2 flex flex-col items-center gap-1.5 transition ${
+                                    isClubSelected
+                                      ? 'bg-purple-600 text-white border-purple-800 shadow-md'
+                                      : 'bg-white text-[#07244b] border-purple-200 hover:border-purple-400'
+                                  }`}
+                                >
+                                  <div className="w-14 h-14 rounded-full overflow-hidden bg-[#07244b] ring-2 ring-white/50 shrink-0">
+                                    <img
+                                      src={club.logo}
+                                      alt={club.name}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  </div>
+                                  <span className="text-[11px] font-bold text-center leading-tight">
+                                    {club.name}
+                                  </span>
+                                </button>
+                              );
+                            })}
                           </div>
 
-                          {/* Lista agrupada por clube (todos os quadradinhos visíveis) */}
-                          {clubEntries.length === 0 ? (
-                            <div className="bg-white border border-dashed border-purple-300 rounded-xl p-4 text-center text-xs text-purple-900 font-semibold">
-                              Esse livro nunca foi lido na comunidade do Ando.
-                            </div>
-                          ) : (
-                            <div className="space-y-4">
-                              {clubEntries.map(([clubName, books]) => (
-                                <div key={clubName} className="space-y-1.5">
-                                  <p className="text-[11px] font-bold uppercase tracking-wider text-purple-900 border-b border-purple-200 pb-1">
-                                    {clubName} ({books.length})
-                                  </p>
+                          {selectedReviewClub && (
+                            <div className="space-y-2.5 pt-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-[11px] text-purple-900 font-bold">
+                                  2. Escolha o livro ({selectedReviewClub}):
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedReviewClub('');
+                                    setSelectedReviewBook('');
+                                    setReviewBooksLimit(4);
+                                  }}
+                                  className="text-[11px] font-semibold text-purple-700 hover:underline"
+                                >
+                                  Trocar clube
+                                </button>
+                              </div>
+
+                              <div className="relative">
+                                <Search className="w-3.5 h-3.5 text-purple-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                                <input
+                                  type="text"
+                                  value={reviewBookSearch}
+                                  onChange={(e) => {
+                                    setReviewBookSearch(e.target.value);
+                                    setReviewBooksLimit(4);
+                                  }}
+                                  placeholder="Pesquisar livro deste clube..."
+                                  className="w-full bg-white border border-purple-200 rounded-xl pl-8 pr-8 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-purple-600"
+                                />
+                                {reviewBookSearch && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setReviewBookSearch('')}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    aria-label="Limpar busca"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
+                                  </button>
+                                )}
+                              </div>
+
+                              {visibleBooks.length === 0 ? (
+                                <div className="bg-white border border-dashed border-purple-300 rounded-xl p-4 text-center text-xs text-purple-900 font-semibold">
+                                  Nenhum livro encontrado neste clube com esse termo.
+                                </div>
+                              ) : (
+                                <>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                    {books.map((book) => {
+                                    {visibleBooks.map((book) => {
                                       const alreadyReviewed = hasMemberReviewedBook(selectedCommentMember, book.title);
                                       const isSelected = selectedReviewBook === book.title;
                                       const isDisabled = alreadyReviewed || reachedWeeklyLimit;
@@ -5016,8 +5245,23 @@ const handleSelectMemberForAdminEdit = (member) => {
                                       );
                                     })}
                                   </div>
-                                </div>
-                              ))}
+
+                                  {filteredBooks.length > reviewBooksLimit && (
+                                    <div className="pt-1 flex items-center justify-between gap-2">
+                                      <span className="text-[11px] text-purple-800 font-medium">
+                                        Mostrando {visibleBooks.length} de {filteredBooks.length}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => setReviewBooksLimit((prev) => prev + 4)}
+                                        className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-1.5 rounded-full transition"
+                                      >
+                                        Ver mais (+4)
+                                      </button>
+                                    </div>
+                                  )}
+                                </>
+                              )}
                             </div>
                           )}
                         </div>
@@ -5159,6 +5403,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                             onClick={() => {
                               setReplyingTo(replyingTo === post.id ? null : post.id);
                               setSelectedReplyMember(null);
+                              setVerifiedReplyMemberId(null);
                               setReplyMemberSearch('');
                               setReplyText('');
                               setReplySpoiler(false);
@@ -5196,7 +5441,9 @@ const handleSelectMemberForAdminEdit = (member) => {
                                         key={p.id}
                                         type="button"
                                         onClick={() => {
-                                          setSelectedReplyMember(p);
+                                          setPendingReplyMember(p);
+                                          setReplyPasswordInput('');
+                                          setReplyPasswordError('');
                                           setReplyMemberDropdownOpen(false);
                                         }}
                                         className="w-full flex items-center gap-2 p-2 hover:bg-blue-50 text-left text-xs"
@@ -5213,9 +5460,12 @@ const handleSelectMemberForAdminEdit = (member) => {
                                 <span className="font-bold text-[#07244b]">
                                   {selectedReplyMember.name} ({selectedReplyMember.handle})
                                 </span>
-                                <button
+                               <button
                                   type="button"
-                                  onClick={() => setSelectedReplyMember(null)}
+                                  onClick={() => {
+                                    setSelectedReplyMember(null);
+                                    setVerifiedReplyMemberId(null);
+                                  }}
                                   className="text-rose-600 font-semibold"
                                 >
                                   Trocar
