@@ -5932,7 +5932,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                         </span>
 
                         <div className="w-full bg-white border border-slate-200 rounded-2xl p-3 text-xs text-slate-600 font-medium leading-relaxed mt-auto">
-                          O prêmio oficial da rodada semanal será exposto em janeiro.
+                          Os três primeiros colocados em cada semana recebem um pack de poderes (sprint extra + fofoca extra + tempo de foco) e os dez primeiros colocados do mês concorrem ao sorteio de livro na wishlist no valor de até R$: 40,00 reais.
                         </div>
                       </div>
                     ))}
