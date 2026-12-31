@@ -927,7 +927,7 @@ const stripParticipantSecret = (participant) => {
 };
 
 export default function App() {
-  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'conquistas', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
+  const VALID_TABS = ['inicio', 'comunidade', 'participantes', 'resenhas', 'ranking', 'cronograma', 'rota', 'desencalhando', 'sabadando'];
 
   const [activeTab, setActiveTab] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -3947,15 +3947,15 @@ const handleSelectMemberForAdminEdit = (member) => {
 
             <button
               onClick={() => {
-                setActiveTab('conquistas');
+                setActiveTab('ranking');
                 setClubsMenuOpen(false);
                 setProjectsMenuOpen(false);
               }}
               className={`hover:opacity-75 transition ${
-                activeTab === 'conquistas' ? 'underline underline-offset-8 decoration-2' : ''
+                activeTab === 'ranking' ? 'underline underline-offset-8 decoration-2' : ''
               }`}
             >
-              Conquistas
+              ranking
             </button>
 
             <button
@@ -4175,12 +4175,12 @@ const handleSelectMemberForAdminEdit = (member) => {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveTab('conquistas');
+                  setActiveTab('ranking');
                   setMobileMenuOpen(false);
                 }}
                 className="block w-full text-left font-serif font-bold text-base py-1"
               >
-                Conquistas
+                ranking
               </button>
               <button
                 type="button"
@@ -5828,8 +5828,8 @@ const handleSelectMemberForAdminEdit = (member) => {
               );
             })()}  
 
-            {/* ABA CONQUISTAS / RANKING */}
-            {activeTab === 'conquistas' && (
+            {/* ABA ranking / RANKING */}
+            {activeTab === 'ranking' && (
               <div className="space-y-6">
                 {/* BLOCO 1: Como ganhar pontos */}
                 <div className="bg-[#07244b] text-white rounded-3xl p-6 sm:p-8 shadow-xl space-y-4">
