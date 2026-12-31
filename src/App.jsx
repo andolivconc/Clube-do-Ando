@@ -133,8 +133,8 @@ const DESENCALHANDO_BADGES = [
     id: 'foguete',
     emoji: '🚀',
     title: 'Leitor Foguete',
-    target: ,
-    description: 'Você é Leitor Foguete ao concluir  desafios, lendo em média 2 livros por mês.',
+    target: 24,
+    description: 'Você é Leitor Foguete ao concluir 24 desafios, lendo em média 2 livros por mês.',
     unlockedStyle: 'bg-gradient-to-br from-sky-100 to-blue-100 border-sky-400 text-sky-950 shadow-md',
   },
   {
@@ -195,7 +195,7 @@ const DESENCALHANDO_CATEGORIES = [
       { id: 21, label: 'DESAFIO 1', text: 'O comprado por impulso' },
       { id: 22, label: 'DESAFIO 2', text: 'O comprado em promoção' },
       { id: 23, label: 'DESAFIO 3', text: 'O ganhado de presente' },
-      { id: , label: 'DESAFIO 4', text: 'O comprado por indicação' },
+      { id: 24, label: 'DESAFIO 4', text: 'O comprado por indicação' },
       { id: 25, label: 'DESAFIO 5', text: 'O comprado por causa da capa' },
       { id: 26, label: 'DESAFIO 6', text: 'O comprado por causa do título' },
       { id: 27, label: 'DESAFIO 7', text: 'O comprado por causa do autor' },
@@ -6042,7 +6042,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                       ))}
                     </div>
 
-                    {filteredParticipants.length > 24 && (
+                    {filteredParticipants.length > 12 && (
                       <div className="flex flex-col items-center gap-2">
                         <p className="text-xs font-semibold text-white/90">
                           Mostrando {Math.min(participantsVisibleCount, filteredParticipants.length)} de {filteredParticipants.length}
@@ -6050,10 +6050,10 @@ const handleSelectMemberForAdminEdit = (member) => {
                         {participantsVisibleCount < filteredParticipants.length && (
                           <button
                             type="button"
-                            onClick={() => setParticipantsVisibleCount((prev) => prev + 24)}
+                            onClick={() => setParticipantsVisibleCount((prev) => prev + 12)}
                             className="bg-white hover:bg-blue-50 text-[#07244b] font-bold text-xs px-6 py-2.5 rounded-full shadow-lg transition"
                           >
-                            Ver mais (+24)
+                            Ver mais (+12)
                           </button>
                         )}
                       </div>
