@@ -1924,7 +1924,7 @@ const handleSelectMemberForAdminEdit = (member) => {
           await updateDoc(doc(db, 'desencalhando', item.meta.participantId), {
             completed: updatedCompleted,
           });
-          triggerBotAlert('Desafio removido! -25 pts e semana liberada para o participante.');
+          triggerBotAlert('Desafio removido! -25 pts e desafio liberado para o participante cadastrar.');
         } else if (item.type === 'streak') {
           if (!item.meta?.participantId) return;
           const streakDoc = streaksDocs.find((d) => d.id === item.meta.participantId);
@@ -5875,7 +5875,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                           <CheckCircle2 className="w-4 h-4" /> Desencalhando 2027
                         </p>
                         <span className="text-xs font-bold bg-[#5ce1e6] text-[#07244b] px-2.5 py-0.5 rounded-full">
-                          +25 pts por semana
+                          +25 pts por desafio limitado a 2 por semana
                         </span>
                       </div>
                       <p className="text-xs text-white/85 leading-relaxed">
