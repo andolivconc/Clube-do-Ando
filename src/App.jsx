@@ -3955,7 +3955,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                 activeTab === 'ranking' ? 'underline underline-offset-8 decoration-2' : ''
               }`}
             >
-              ranking
+              Ranking
             </button>
 
             <button
@@ -4180,7 +4180,7 @@ const handleSelectMemberForAdminEdit = (member) => {
                 }}
                 className="block w-full text-left font-serif font-bold text-base py-1"
               >
-                ranking
+                Ranking
               </button>
               <button
                 type="button"
